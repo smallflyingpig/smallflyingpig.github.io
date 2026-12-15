@@ -11,12 +11,14 @@ test('current LLM identity and recent research appear before historical biograph
     const html = read(file);
     const about = html.match(/<section id="about"[\s\S]*?<\/section>/)[0];
     assert.match(about, /class="bio-lead"/);
-    assert.ok(about.indexOf('class="bio-lead"') < about.indexOf('class="bio-content"'));
+    assert.ok(html.indexOf('class="bio-lead"') < html.indexOf('class="bio-content"'));
     assert.match(about, /href="#pub-muse"/);
     assert.match(about, /href="#pub-geora"/);
     assert.match(html, /class="pub-card pub-featured" id="pub-muse"/);
     assert.match(html, /class="pub-card pub-featured" id="pub-geora"/);
-    assert.match(html, /<main class="main-content">\s*<div class="mobile-identity">/);
+    assert.match(about, /<img [^>]*class="portrait"/);
+    assert.equal((about.match(/class="writing"/g) || []).length, 3);
+    assert.ok(html.indexOf('class="writing"') < html.indexOf('id="news"'));
   }
 });
 
@@ -44,7 +46,7 @@ test('ACL award is present in both awards sections without altering disputed his
 test('section anchors clear the fixed header and mobile profile remains visible', () => {
   const css = read('css/main.css');
   assert.match(css, /\.section, \.pub-card\[id\] \{ scroll-margin-top: calc\(var\(--top-nav-height\) \+ 20px\); \}/);
-  assert.match(css, /@media \(max-width: 768px\)[\s\S]*?\.mobile-identity \{ display: flex;/);
+  assert.match(css, /@media .*768px[^]*?portrait .*76px/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css, /a:focus-visible, button:focus-visible/);
 });

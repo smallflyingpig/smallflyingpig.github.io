@@ -83,7 +83,7 @@ test('reference sections contain real links instead of placeholders or dead pros
   }
 });
 
-test('blog pages use the accessible responsive sidebar controller', () => {
+test('blog pages use the shared navigation menu in the header', () => {
   const pages = [
     path.join(root, 'blog/index.html'),
     ...readdirSync(path.join(root, 'blog/posts'))
@@ -93,9 +93,9 @@ test('blog pages use the accessible responsive sidebar controller', () => {
 
   for (const page of pages) {
     const html = readFileSync(page, 'utf8');
-    assert.match(html, /<button class="sidebar-toggle" id="sidebarToggle"/);
-    assert.match(html, /<button class="sidebar-backdrop" id="sidebarBackdrop"/);
-    assert.match(html, /<script src="[^"\n]*js\/sidebar\.js"><\/script>/);
+    assert.match(html, /<nav class="top-nav"[^]*?<button id="menu" aria-expanded="false" aria-controls="primary"/);
+    assert.match(html, /<script src="[^"]*js\/site\.js"><\/script>/);
+    assert.doesNotMatch(html, /sidebar-toggle/);
     assert.doesNotMatch(html, /onclick="toggleSidebar\(\)"/);
   }
 });

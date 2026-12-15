@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -18 400 248" fill="none">
+<defs>
+  <linearGradient id="ink"><stop stop-color="#416284" stop-opacity="0"/><stop offset=".29" stop-color="#486e88"/><stop offset=".72" stop-color="#183954"/><stop offset="1" stop-color="#354a58" stop-opacity="0"/></linearGradient>
+  <pattern id="points" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r=".85" fill="#728ca0" opacity=".45"/></pattern>
+  <path id="curve" d="M0 131C83 30 133 242 213 108S334 10 400 133" stroke="url(#ink)" stroke-width=".92"/>
+  <g id="band">
+    <use href="#curve"/><use href="#curve" transform="rotate(1.15 200 112)"/>
+    <use href="#curve" transform="rotate(2.3 200 112)"/><use href="#curve" transform="rotate(3.45 200 112)"/>
+    <use href="#curve" transform="rotate(4.6 200 112)"/>
+  </g>
+</defs>
+<path d="M45 15h320v200H45z" fill="url(#points)"/>
+<g opacity=".76">
+<use href="#band" transform="rotate(-17.25 200 112)"/><use href="#band" transform="rotate(-11.5 200 112)"/>
+<use href="#band" transform="rotate(-5.75 200 112)"/><use href="#band"/>
+<use href="#band" transform="rotate(5.75 200 112)"/><use href="#band" transform="rotate(11.5 200 112)"/>
+</g>
+<path d="M22 173Q74 154 100 130T193 72T307 100L368 143" stroke="#b18b3f" stroke-width="1.5"/>
+<g fill="#b18b3f" stroke="#faf9f6" stroke-width="2"><circle cx="100" cy="130" r="5"/><circle cx="193" cy="72" r="6"/><circle cx="307" cy="100" r="5"/></g>
+</svg>

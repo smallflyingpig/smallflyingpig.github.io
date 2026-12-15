@@ -202,15 +202,39 @@ test('blog index uses real filter buttons, explicit states, and an external cont
   assert.match(html, /<script src="\.\.\/js\/blog\.js"><\/script>/);
 });
 
-test('every blog page identifies the person on mobile and marks English as unavailable', () => {
-  const pages = ['blog/index.html', ...readdirSync(path.join(root, 'blog/posts')).filter(name => name.endsWith('.html')).map(name => `blog/posts/${name}`)];
+test('every blog page identifies the author and separates navigation language from post content', () => {
+  const pages = ['blog/index.html', ...readdirSync(path.join(root, 'blog/posts')).filter(name => name.endsWith('.html')).map(name => 'blog/posts/' + name)];
   for (const page of pages) {
     const html = readFileSync(path.join(root, page), 'utf8');
-    const switcher = html.match(/<div class="language-switch"[\s\S]*?<\/div>/)?.[0];
-    assert.match(switcher, /<span[^>]*aria-current="true"[^>]*>中文<\/span>/, page);
-    assert.match(switcher, /<span[^>]*class="language-option unavailable"[^>]*aria-disabled="true"[^>]*title="英文博客暂未提供"[^>]*>EN<\/span>/, page);
-    assert.doesNotMatch(switcher, /<a\b/, page);
-    assert.match(html, /<main class="main-content">\s*<div class="mobile-identity">/, page);
-    assert.match(html, /class="mobile-identity-title">Senior Engineer @ Meituan<\/p>/, page);
+    assert.match(html, /class="brand"[^]*?Jiguo Li/);
+    assert.match(html, /class="language-switch" aria-label="导航语言"[^]*?href="\?lang=en">EN/);
+    assert.match(html, /<html lang="zh-CN">/);
   }
+});
+
+test('text search combines with tags and clears without dropping posts', async () => {
+  const {doc,get} = createPage();
+  const input = doc.createElement('input');
+  const lookup = doc.getElementById;
+  doc.getElementById = id => id === 'search' ? input : lookup(id);
+  await initBlog(doc, () => Promise.resolve(response(fixtures))).ready;
+  input.value = '早期';
+  input.listeners.get('input')[0]();
+  assert.equal(get('blogGrid').children.length, 1);
+  button({get}, 'tagFilter', 'tag', 'LLM').click();
+  assert.equal(get('blogGrid').children.length, 0);
+  get('clearFilters').click();
+  assert.equal(input.value, '');
+  assert.equal(get('blogGrid').children.length, 3);
+});
+
+test('a search typed before the index script starts is retained', async () => {
+  const {doc,get} = createPage();
+  const input = doc.createElement('input');
+  input.value = '技术';
+  const lookup = doc.getElementById;
+  doc.getElementById = id => id === 'search' ? input : lookup(id);
+  await initBlog(doc, () => Promise.resolve(response(fixtures))).ready;
+  assert.equal(input.value, '技术');
+  assert.equal(get('blogGrid').children.length, 2);
 });

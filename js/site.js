@@ -1,0 +1,147 @@
+function initMenu(document, win, nav, menu) {
+  function close() { menu.setAttribute('aria-expanded', 'false'); }
+  menu.addEventListener('click', () => {
+    menu.setAttribute('aria-expanded', menu.getAttribute('aria-expanded') !== 'true');
+  });
+  document.addEventListener('click', e => { if (!menu.contains(e.target)) close(); });
+  document.addEventListener('focusin', e => { if (!nav.contains(e.target)) close(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+      close();
+      menu.focus();
+    }
+  });
+  win.matchMedia('(max-width:768px)').addEventListener('change', close);
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = {initMenu};
+if (typeof document !== 'undefined') (() => {
+  const nav = document.querySelector('.top-nav');
+  const menu = document.getElementById('menu');
+  const links = [...nav.querySelectorAll('.primary-nav a')];
+  const home = document.querySelector('.home');
+  const archive = document.querySelector('.archive');
+  const language = nav.querySelector('.language-switch');
+  const switcher = language.querySelector('a');
+  const current = language.querySelector('span');
+  const query = new URLSearchParams(location.search);
+  const langKey = 'navigationLanguage';
+  let lang = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
+  try {
+    if (!home) lang = query.get('lang') || localStorage.getItem(langKey) || lang;
+    localStorage.setItem(langKey, lang === 'en' ? 'en' : 'zh');
+  } catch { /* Storage is optional. */ }
+
+  if (home) {
+    const syncHash = () => { switcher.hash = location.hash; };
+    switcher.addEventListener('click', () => {
+      const sections = [...home.querySelectorAll('.section, .pub-card[id]')];
+      const visible = sections.filter(el => el.getBoundingClientRect().top <= 116).pop();
+      switcher.hash = visible && scrollY > 100 ? visible.id : '';
+    });
+    syncHash();
+    window.addEventListener('hashchange', syncHash);
+  } else {
+    const english = lang === 'en';
+    const root = archive ? '../' : '../../';
+    const homePath = root + (english ? 'index.html' : 'index_ch.html');
+    nav.querySelector('.brand').href = homePath;
+    links[0].href = homePath;
+    links[2].href = homePath + '#pub';
+    links[3].href = homePath + '#profile';
+    if (english) {
+      nav.lang = 'en';
+      menu.setAttribute('aria-label', 'Navigation');
+      language.setAttribute('aria-label', 'Navigation language');
+      document.getElementById('primary').setAttribute('aria-label','Navigation');
+      links.forEach((a,i) => { a.textContent = ['Home','Blog','Research','About'][i]; });
+      current.textContent = 'EN';
+      switcher.textContent = '中文';
+      const label = (selector, text) => {
+        const el = document.querySelector(selector);
+        if (el) el.textContent = text;
+      };
+      label('.article-toc-label', 'Contents');
+      label('.blog-back','← Back to blog');
+      if (archive) {
+        label('#pageTitle', 'Blog');
+        label('.blog-intro', 'Notes in Chinese on language models, papers and engineering.');
+        label('.filters summary','Filter posts');
+        label('#categoryLabel','Categories');
+        label('#archiveLabel','Years');
+        label('#tagLabel','Tags');
+        label('#clearFilters','Clear filters');
+        label('#retryLoad','Retry');
+        label('#postStatus','Loading posts…');
+        const input = document.getElementById('search');
+        input.placeholder = 'Search titles, summaries or tags';
+        input.setAttribute('aria-label','Search posts');
+      }
+    }
+    const next = new URL(location.href);
+    next.searchParams.set('lang', english ? 'zh' : 'en');
+    switcher.href = next.href;
+    switcher.title = english ? '切换导航语言，正文为中文' : 'English navigation · Articles in Chinese';
+    switcher.addEventListener('click', () => {
+      const url = new URL(location.href);
+      url.searchParams.set('lang', english ? 'zh' : 'en');
+      switcher.href = url.href;
+    });
+    const back = document.querySelector('.blog-back');
+    if (back) {
+      const ref = document.referrer && new URL(document.referrer);
+      const list = new URL(back.href);
+      if (ref && ref.origin === list.origin && ref.pathname === list.pathname) {
+        ref.searchParams.delete('lang');
+        back.href = links[1].href = ref.href;
+      }
+    }
+  }
+
+  initMenu(document, window, nav, menu);
+
+  const toc = document.querySelector('.article-toc');
+  const progress = document.getElementById('progress');
+  if (toc) {
+    const panel = toc.querySelector('details');
+    const wide = matchMedia('(min-width:1050px)');
+    const resize = () => { panel.open = wide.matches; };
+    resize();
+    wide.addEventListener('change', resize);
+    toc.addEventListener('click', e => {
+      if (!wide.matches && e.target.closest('a')) panel.open = false;
+    });
+  }
+  const targets = (home ? [links[2], links[3]] : [...document.querySelectorAll('.toc a[href^="#"]')])
+    .map(a => [a, document.getElementById(decodeURIComponent(a.hash.slice(1)))])
+    .filter(([, el]) => el);
+  let active = links.find(a => a.classList.contains('active'));
+  function update() {
+    if (progress) {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      progress.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, scrollY / max) : 0) + ')';
+    }
+    let next = home ? links[0] : null;
+    for (const [a,el] of targets) {
+      if (el.getBoundingClientRect().top <= 116) next = a;
+    }
+    if (next === active || (!home && !toc)) return;
+    if (home || active?.closest('.toc')) {
+      active?.classList.remove('active');
+      active?.removeAttribute('aria-current');
+    }
+    active = next;
+    if (next) {
+      next.classList.add('active');
+      next.setAttribute('aria-current','location');
+      if (toc && toc.querySelector('details').open && toc.clientHeight && next.getBoundingClientRect().bottom > toc.getBoundingClientRect().bottom)
+        toc.scrollTop += next.getBoundingClientRect().bottom - toc.getBoundingClientRect().bottom + 30;
+      if (toc && toc.querySelector('details').open && next.getBoundingClientRect().top < toc.getBoundingClientRect().top)
+        toc.scrollTop -= toc.getBoundingClientRect().top - next.getBoundingClientRect().top + 30;
+    }
+  }
+  update();
+  window.addEventListener('scroll', update, {passive:true});
+  window.addEventListener('resize', update);
+  window.addEventListener('load', update);
+})();

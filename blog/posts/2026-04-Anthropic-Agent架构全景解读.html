@@ -28,47 +28,24 @@ MathJax = {
 </head>
 <body class="blog-post-page">
 <nav class="top-nav">
-  <div class="primary-nav" aria-label="主导航">
-    <a href="../../index_ch.html">主页</a>
-    <a href="../index.html" class="active">博客</a>
-  </div>
-  <div class="language-switch" aria-label="语言切换">
-    <span class="language-option active" aria-current="true">中文</span>
-    <span class="language-option unavailable" aria-disabled="true" aria-label="EN（英文博客暂未提供）" title="英文博客暂未提供">EN</span>
+  <div class="bar">
+    <a class="brand" href="../../index_ch.html"><svg width="31" height="32" viewBox="0 0 32 32" aria-hidden="true"><path stroke="currentColor" stroke-width="3" fill="none" d="M2 19a6 6 0 0 0 12 0V5H6m15 0v20h10"/><circle cx="28" cy="9" r="3" fill="#ba913e"/></svg>Jiguo Li</a>
+    <button id="menu" aria-expanded="false" aria-controls="primary" aria-label="导航菜单"><span></span></button>
+    <div class="primary-nav" id="primary" aria-label="主导航">
+      <a href="../../index_ch.html">主页</a>
+      <a href="../../blog/index.html" class="active" aria-current="page">博客</a>
+      <a href="../../index_ch.html#pub">研究</a>
+      <a href="../../index_ch.html#profile">关于</a>
+    </div>
+    <div class="language-switch" aria-label="导航语言">
+      <span aria-current="true">中文</span>
+      <a href="?lang=en">EN</a>
+    </div>
   </div>
 </nav>
-<div class="page-wrapper">
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-      <img src="../../img/jiguo.png" alt="Jiguo Li" class="sidebar-photo">
-      <h1 class="sidebar-name">Jiguo Li</h1>
-      <p class="sidebar-title">Senior Engineer @ Meituan</p>
-      <div class="profile-links">
-        <a href="https://github.com/smallflyingpig" class="profile-link">Github</a>
-        <a href="https://scholar.google.com/citations?user=NfQeyQ4AAAAJ" class="profile-link">Scholar</a>
-      </div>
-    </div>
-  </aside>
-  <button class="sidebar-toggle" id="sidebarToggle" type="button"
-          aria-controls="sidebar" aria-expanded="false" aria-label="打开页面导航">☰</button>
-  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button"
-          aria-label="关闭页面导航" tabindex="-1"></button>
-  <div class="main-content-wrapper">
-    <main class="main-content">
-      <div class="mobile-identity">
-        <img src="../../img/jiguo.png" alt="" width="56" height="56">
-        <div>
-          <p class="mobile-identity-name">Jiguo Li</p>
-          <p class="mobile-identity-title">Senior Engineer @ Meituan</p>
-        </div>
-      </div>
-      <article class="blog-detail-content">
-        <header class="blog-detail-header">
-          <h1 class="blog-detail-title">Anthropic Agent 架构全景解读</h1>
-          <div class="blog-card-meta"><time class="blog-card-date" datetime="2026-04-01">2026-04-01</time><span class="blog-card-cat tech">技术</span></div>
-          <div class="blog-card-tags"><span class="tag-item">LLM</span> <span class="tag-item">AI</span> <span class="tag-item">Papers</span></div>
-        </header>
-        <nav class="article-toc" aria-label="文章目录"><div class="article-toc-label">本文目录</div><div class="toc">
+<div id="progress" aria-hidden="true"></div>
+<main class="reading">
+    <nav class="article-toc" aria-label="文章目录"><details open><summary class="article-toc-label">本文目录</summary><div class="toc">
 <ul>
 <li><a href="#一从-llm-到-agent到底多了什么">一、从 LLM 到 Agent：到底多了什么？</a></li>
 <li><a href="#二harness到底什么意思">二、Harness：到底什么意思？</a><ul>
@@ -100,7 +77,13 @@ MathJax = {
 <li><a href="#参考文献">参考文献</a></li>
 </ul>
 </div>
-</nav>
+</details></nav>
+      <article class="blog-detail-content">
+        <header class="blog-detail-header">
+          <h1 class="blog-detail-title">Anthropic Agent 架构全景解读</h1>
+          <div class="blog-card-meta"><time class="blog-card-date" datetime="2026-04-01">2026-04-01</time><span class="blog-card-cat tech">技术</span></div>
+          <div class="blog-card-tags"><span class="tag-item">LLM</span> <span class="tag-item">AI</span> <span class="tag-item">Papers</span></div>
+        </header>
         <div class="math-render-warning" id="mathRenderWarning" role="status">公式组件加载失败，请刷新页面后重试。</div>
         <div class="blog-detail-body"><blockquote>
 <p>本文基于 Anthropic 官方论文 <em>Scaling Managed Agents: Decoupling the Brain from the Hands</em>（2026.02）及 Claude Agent SDK 文档，系统梳理 Agent 架构中各模块的定义、边界与协作关系。<br />
@@ -582,14 +565,12 @@ Subagent: 一个完整的 Agent——有自己的 Loop、工具集、多轮推�
 </ul></div>
         <a href="../index.html" class="blog-back">← 返回博客列表</a>
       </article>
-    </main>
-  </div>
-</div>
+</main>
 <script>
 document.getElementById('MathJax-script').addEventListener('error', function() {
   document.getElementById('mathRenderWarning').classList.add('visible');
 });
 </script>
-<script src="../../js/sidebar.js"></script>
+<script src="../../js/site.js"></script>
 </body>
 </html>

@@ -32,8 +32,8 @@ function assertSplitNavigation(relativePath, { labels, language }) {
 }
 
 test('bilingual homepages separate page navigation from language preference', () => {
-  assertSplitNavigation('index.html', { labels: ['Home', 'Blog'], language: 'EN' });
-  assertSplitNavigation('index_ch.html', { labels: ['主页', '博客'], language: '中文' });
+  assertSplitNavigation('index.html', { labels: ['Home', 'Blog', 'Research', 'About'], language: 'EN' });
+  assertSplitNavigation('index_ch.html', { labels: ['主页', '博客', '研究', '关于'], language: '中文' });
 
   const chineseNav = topNavigation(read('index_ch.html'), 'index_ch.html');
   assert.doesNotMatch(chineseNav, />Home<[^]*>主页</, 'Chinese navigation must not expose two home tabs');
@@ -48,7 +48,7 @@ test('Chinese blog pages keep the language switch separate from the active Blog 
   ];
 
   for (const page of pages) {
-    assertSplitNavigation(page, { labels: ['主页', '博客'], language: '中文' });
+    assertSplitNavigation(page, { labels: ['主页', '博客', '研究', '关于'], language: '中文' });
     const nav = topNavigation(read(page), page);
     assert.match(nav, /<a\b[^>]*class="active"[^>]*>博客<\/a>/, `${page}: Blog section must remain active`);
   }

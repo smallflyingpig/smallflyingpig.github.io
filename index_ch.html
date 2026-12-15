@@ -70,70 +70,53 @@
 <body>
 
 <nav class="top-nav">
-  <div class="primary-nav" aria-label="主导航">
-    <a href="index_ch.html" class="active" aria-current="page">主页</a>
-    <a href="blog/index.html">博客</a>
-  </div>
-  <div class="language-switch" aria-label="语言切换">
-    <span class="language-option active" aria-current="true">中文</span>
-    <a class="language-option" href="index.html" hreflang="en">EN</a>
+  <div class="bar">
+    <a class="brand" href="index_ch.html"><svg width="31" height="32" viewBox="0 0 32 32" aria-hidden="true"><path stroke="currentColor" stroke-width="3" fill="none" d="M2 19a6 6 0 0 0 12 0V5H6m15 0v20h10"/><circle cx="28" cy="9" r="3" fill="#ba913e"/></svg>Jiguo Li</a>
+    <button id="menu" aria-expanded="false" aria-controls="primary" aria-label="导航菜单"><span></span></button>
+    <div class="primary-nav" id="primary" aria-label="主导航">
+      <a href="index_ch.html" class="active" aria-current="page">主页</a>
+      <a href="blog/index.html">博客</a>
+      <a href="#pub">研究</a>
+      <a href="#profile">关于</a>
+    </div>
+    <div class="language-switch" aria-label="导航语言">
+      <span aria-current="true">中文</span>
+      <a href="index.html">EN</a>
+    </div>
   </div>
 </nav>
-
-<div class="page-wrapper">
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-      <img src="img/jiguo.png" alt="黎吉国" class="sidebar-photo">
-      <h1 class="sidebar-name">黎吉国</h1>
-      <p class="sidebar-title">高级工程师 @ 美团</p>
-      <div class="profile-links">
-        <a href="https://github.com/smallflyingpig" class="profile-link">Github</a>
-        <a href="https://scholar.google.com/citations?user=NfQeyQ4AAAAJ" class="profile-link">Scholar</a>
+<main class="home">
+  <section id="about" class="section">
+    <div class="intro">
+      <img title="高级工程师 @ 美团" class="portrait" src="img/jiguo.png" alt="黎吉国" width="122" height="170">
+      <div class="bio">
+        <h1>黎吉国 <small>Jiguo Li</small></h1>
+        <p class="bio-lead">目前在美团担任高级工程师，从事大语言模型相关研发工作。</p>
+        <p>我关注训练数据如何影响模型的推理、编程和工具使用能力。</p>
+        <div class="social"><a href="https://github.com/smallflyingpig">GitHub ↗</a><a href="https://scholar.google.com/citations?user=NfQeyQ4AAAAJ">Google Scholar ↗</a></div>
+      </div>
+      <img src="img/field.svg" class="field" alt="">
+    </div>
+    <div class="selections">
+      <div>
+        <div class="row"><h2>精选文章</h2><a href="blog/index.html">全部文章 →</a></div>
+        <a class="writing" href="blog/posts/code-data-and-intelligence.html"><time>2026.12.15</time><strong>从代码数据的组织，一窥智能的形成与演进</strong></a>
+        <a class="writing" href="blog/posts/2026-04-World%20Model%EF%BC%9A%E8%BF%87%E5%8E%BB%E3%80%81%E7%8E%B0%E5%9C%A8%E5%92%8C%E6%9C%AA%E6%9D%A5.html"><time>2026.04.01</time><strong>World Model：过去、现在和未来</strong></a>
+        <a class="writing" href="blog/posts/2026-04-LLM%20RL%20PPO%26GRPO%20%E5%8D%81%E9%97%AE%E5%8D%81%E7%AD%94.html"><time>2026.04.01</time><strong>大模型强化学习 PPO 与 GRPO 十问十答</strong></a>
+      </div>
+      <div>
+        <div class="row"><h2>代表工作</h2><a href="#pub">全部论文 ↓</a></div>
+        <a class="paper" href="#pub-geora"><strong>GeoRA</strong><span>ACL 2026</span><em>✦ Outstanding Paper</em><p>Geometry-Aware Low-Rank Adaptation for RLVR</p></a>
+        <a class="paper" href="#pub-muse"><strong>MUSE</strong><span>EMNLP 2026</span><p>Multi-Domain Chinese User Simulation via Self-Evolving Profiles and Rubric-Guided Alignment</p></a>
       </div>
     </div>
-    <div class="section-nav-title">章节</div>
-    <ul class="section-nav">
-      <li><a href="#about">简介</a></li>
-      <li><a href="#news">新闻</a></li>
-      <li><a href="#work">工作经历</a></li>
-      <li><a href="#pub">论文</a></li>
-      <li><a href="#patents">专利</a></li>
-      <li><a href="#awards">获奖荣誉</a></li>
-      <li><a href="#services">社会服务</a></li>
-      <li><a href="#links">友情链接</a></li>
-    </ul>
-  </aside>
-
-  <button class="sidebar-toggle" id="sidebarToggle" type="button"
-          aria-controls="sidebar" aria-expanded="false" aria-label="打开页面导航">☰</button>
-  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button"
-          aria-label="关闭页面导航" tabindex="-1"></button>
-
-  <div class="main-content-wrapper">
-    <main class="main-content">
-      <div class="mobile-identity">
-        <img src="img/jiguo.png" alt="" width="48" height="48">
-        <div><p class="mobile-identity-name">黎吉国</p><p class="mobile-identity-role">高级工程师 @ 美团</p></div>
-      </div>
-
-      <section id="about" class="section">
-        <h2 class="section-title">简介</h2>
-        <p class="bio-lead">目前在美团担任高级工程师，从事大语言模型相关研发工作。</p>
-        <div class="research-highlights" aria-label="近期研究">
-          <a href="#pub-muse"><span class="highlight-name">MUSE</span><span>EMNLP 2026</span></a>
-          <a href="#pub-geora"><span class="highlight-name">GeoRA</span><span>ACL 2026 · Outstanding Paper</span></a>
-        </div>
-        <p class="bio-content">
-          我于2016年毕业于<a href="https://www.hust.edu.cn/">华中科技大学</a>自动化专业并获得学士学位。2016-2022年在<a href="http://www.ict.ac.cn">中国科学院计算技术研究所</a>计算机应用技术专业攻读博士学位，导师为<a href="http://www.jdl.ac.cn/htm-gaowen/index_en.htm">高文</a>教授和<a href="https://eecs.pku.edu.cn/info/1503/6704.htm">马思伟</a>教授。2022年取得博士学位后加入复旦大学担任博士后研究员，合作导师为<a href="http://www.it.fudan.edu.cn/En/Data/View/1799">郑立荣</a>教授，随即获得"上海市超级博士后"激励计划资助。2023年初加入京东集团担任CV/NLP算法工程师。
-        </p>
-      </section>
-
-      <section id="news" class="section">
+  </section>
+  <section id="news" class="section">
         <h2 class="section-title">新闻</h2>
         <div class="timeline">
           <div class="timeline-item"><span class="timeline-date">2026.08</span><p class="timeline-content">论文 <a href="https://arxiv.org/abs/2604.13828"><strong>MUSE</strong></a> 被 <strong>EMNLP 2026</strong> 接收。</p></div>
           <div class="timeline-item"><span class="timeline-date">2026.07</span><p class="timeline-content">论文 <a href="https://aclanthology.org/2026.acl-long.1110/"><strong>GeoRA</strong></a> 被 <strong>ACL 2026</strong> 长文接收，并获评 <strong>Outstanding Paper</strong>。</p></div>
-          <div class="timeline-item"><span class="timeline-date">2023.11</span><p class="timeline-content">加入美团点评担任高级算法工程师，主要关注大语言模型相关技术及其应用。</p></div>
+          <details><summary>早期动态</summary><div class="timeline-item"><span class="timeline-date">2023.11</span><p class="timeline-content">加入美团点评担任高级算法工程师，主要关注大语言模型相关技术及其应用。</p></div>
           <div class="timeline-item"><span class="timeline-date">2023.11</span><p class="timeline-content">获得第一届全国数字健康创新应用大赛医学人工智能主题赛<strong>二等奖</strong>。</p></div>
           <div class="timeline-item"><span class="timeline-date">2023.08</span><p class="timeline-content">一篇关于跨模态压缩的论文被<strong>IEEE TMM</strong>接收。</p></div>
           <div class="timeline-item"><span class="timeline-date">2023.08</span><p class="timeline-content">两项专利获得授权。</p></div>
@@ -146,22 +129,9 @@
           <div class="timeline-item"><span class="timeline-date">2021.07</span><p class="timeline-content">论文被<strong>ACM MM 2021</strong>接收。</p></div>
           <div class="timeline-item"><span class="timeline-date">2020.06</span><p class="timeline-content">论文被<strong>IEEE JSTSP</strong>接收。</p></div>
           <div class="timeline-item"><span class="timeline-date">2018.12</span><p class="timeline-content">创业公司"维境视讯"被字节跳动收购，进入字节跳动实习。</p></div>
-        </div>
+        </details></div>
       </section>
-
-      <section id="work" class="section">
-        <h2 class="section-title">工作经历</h2>
-        <div class="timeline">
-          <div class="timeline-item"><span class="timeline-date">2023.11 -至今</span><p class="timeline-content">美团点评 高级算法工程师</p></div>
-          <div class="timeline-item"><span class="timeline-date">2023.05 - 2023.11</span><p class="timeline-content">京东集团 CV/NLP算法工程师</p></div>
-          <div class="timeline-item"><span class="timeline-date">2022.07 - 2023.04</span><p class="timeline-content">莱陆科技 技术总监</p></div>
-          <div class="timeline-item"><span class="timeline-date">2022.03 - 2022.06</span><p class="timeline-content">京东集团 算法实习生</p></div>
-          <div class="timeline-item"><span class="timeline-date">2018.09 - 2020.09</span><p class="timeline-content">字节跳动 研发实习生</p></div>
-          <div class="timeline-item"><span class="timeline-date">2016.09 - 2018.09</span><p class="timeline-content">维境视讯 算法实习生</p></div>
-        </div>
-      </section>
-
-      <section id="pub" class="section">
+  <section id="pub" class="section">
         <h2 class="section-title">论文</h2>
         <div class="pub-grid">
           <div class="pub-card pub-featured" id="pub-muse"><h3 class="pub-title"><a href="https://arxiv.org/abs/2604.13828">MUSE: Multi-Domain Chinese User Simulation via Self-Evolving Profiles and Rubric-Guided Alignment</a></h3><p class="pub-authors">Zihao Liu, Hantao Zhou, <strong>Jiguo Li</strong>, Jun Xu, Jiuchong Gao, Jinghua Hao, Renqing He, Peng Wang</p><span class="pub-venue badge-ccf-b">EMNLP 2026</span></div>
@@ -177,21 +147,24 @@
           <div class="pub-card"><h3 class="pub-title"><a href="https://www.sciengine.com/doi/10.1360/N112017-00243">一种鱼眼视频全景拼接中的亮度补偿算法</a></h3><p class="pub-authors"><strong>黎吉国</strong>, 王悦, 张新峰, 马思伟, 高文</p><span class="pub-venue badge-ccf-a">中国科学：信息科学 2018</span></div>
         </div>
       </section>
-
-      <section id="patents" class="section">
-        <h2 class="section-title">专利</h2>
-        <ul class="simple-list">
-          <li>基于语音的图像生成方法、装置和电子设备 (授权)</li>
-          <li>数据压缩的方法、装置、设备及存储介质 (公开)</li>
-          <li>音频对抗扰动的测试方法、设备及存储介质 (公开)</li>
-          <li>一种全景视频处理制作系统及方法 (公开)</li>
-          <li>一种系统延时确定方法、装置、设备和存储介质 (授权)</li>
-          <li>声音识别方法、装置以及存储指令的计算机可读存储介质 (公开)</li>
-          <li>一种基于因素分解的从文本到图像的跨模态生成方法 (公开)</li>
-        </ul>
+  <section id="profile" class="section">
+    <h2 class="section-title">个人经历</h2>
+    <p class="bio-content">
+          我于2016年毕业于<a href="https://www.hust.edu.cn/">华中科技大学</a>自动化专业并获得学士学位。2016-2022年在<a href="http://www.ict.ac.cn">中国科学院计算技术研究所</a>计算机应用技术专业攻读博士学位，导师为<a href="http://www.jdl.ac.cn/htm-gaowen/index_en.htm">高文</a>教授和<a href="https://eecs.pku.edu.cn/info/1503/6704.htm">马思伟</a>教授。2022年取得博士学位后加入复旦大学担任博士后研究员，合作导师为<a href="http://www.it.fudan.edu.cn/En/Data/View/1799">郑立荣</a>教授，随即获得"上海市超级博士后"激励计划资助。2023年初加入京东集团担任CV/NLP算法工程师。
+        </p>
+  </section>
+  <section id="work" class="section">
+        <h2 class="section-title">工作经历</h2>
+        <div class="timeline">
+          <div class="timeline-item"><span class="timeline-date">2023.11 -至今</span><p class="timeline-content">美团点评 高级算法工程师</p></div>
+          <div class="timeline-item"><span class="timeline-date">2023.05 - 2023.11</span><p class="timeline-content">京东集团 CV/NLP算法工程师</p></div>
+          <div class="timeline-item"><span class="timeline-date">2022.07 - 2023.04</span><p class="timeline-content">莱陆科技 技术总监</p></div>
+          <div class="timeline-item"><span class="timeline-date">2022.03 - 2022.06</span><p class="timeline-content">京东集团 算法实习生</p></div>
+          <div class="timeline-item"><span class="timeline-date">2018.09 - 2020.09</span><p class="timeline-content">字节跳动 研发实习生</p></div>
+          <div class="timeline-item"><span class="timeline-date">2016.09 - 2018.09</span><p class="timeline-content">维境视讯 算法实习生</p></div>
+        </div>
       </section>
-
-      <section id="awards" class="section">
+  <section id="awards" class="section">
         <h2 class="section-title">获奖荣誉</h2>
         <ul class="simple-list">
           <li>2026.07 - <a href="https://aclanthology.org/2026.acl-long.1110/">ACL 2026 Outstanding Paper 奖 — GeoRA</a></li>
@@ -203,8 +176,19 @@
           <li>2013.08 - 全国大学生智能汽车竞赛华南赛区一等奖</li>
         </ul>
       </section>
-
-      <section id="services" class="section">
+  <section id="patents" class="section">
+        <h2 class="section-title">专利</h2>
+        <ul class="simple-list">
+          <li>基于语音的图像生成方法、装置和电子设备 (授权)</li>
+          <li>数据压缩的方法、装置、设备及存储介质 (公开)</li>
+          <li>音频对抗扰动的测试方法、设备及存储介质 (公开)</li>
+          <li>一种全景视频处理制作系统及方法 (公开)</li>
+          <li>一种系统延时确定方法、装置、设备和存储介质 (授权)</li>
+          <li>声音识别方法、装置以及存储指令的计算机可读存储介质 (公开)</li>
+          <li>一种基于因素分解的从文本到图像的跨模态生成方法 (公开)</li>
+        </ul>
+      </section>
+  <section id="services" class="section">
         <h2 class="section-title">社会服务</h2>
         <ul class="simple-list">
           <li>IEEE T-CSVT 审稿人</li>
@@ -212,8 +196,7 @@
           <li>CVPR, ICASSP, ICME 审稿人 (2020-2023)</li>
         </ul>
       </section>
-
-      <section id="links" class="section">
+  <section id="links" class="section">
         <h2 class="section-title">友情链接</h2>
         <div class="links-cloud">
           <a href="https://scholar.google.com/citations?user=VTQZF6EAAAAJ">毛琪博士</a>
@@ -231,8 +214,7 @@
           <a href="https://dblp.org/pid/33/4822-32.html">王悦博士</a>
         </div>
       </section>
-
-      <footer class="footer-logos">
+  <footer class="footer-logos">
         <a href="http://www.lailotech.com"><img src="img/logo.png" alt="Lailo" class="footer-logo"></a>
         <a href="http://www.fudan.edu.cn"><img src="img/fudan.jfif" alt="复旦" class="footer-logo"></a>
         <a href="http://www.pku.edu.cn"><img src="img/pku.png" alt="北大" class="footer-logo"></a>
@@ -240,15 +222,10 @@
         <a href="http://www.ucas.edu.cn"><img src="img/UCAS.jpg" alt="国科大" class="footer-logo"></a>
         <a href="http://www.hust.edu.cn"><img src="img/HUST.jpg" alt="华科" class="footer-logo"></a>
       </footer>
-      <p class="site-visit-counter">
+<p class="site-visit-counter">
         <img src="https://hits.sh/smallflyingpig.github.io.svg?label=%E7%B4%AF%E8%AE%A1%E8%AE%BF%E9%97%AE&amp;extraCount=10000&amp;color=7c8aa5&amp;labelColor=4b5563" alt="累计访问">
       </p>
-
-    </main>
-  </div>
-</div>
-
-<script src="./js/sidebar.js"></script>
-
+</main>
+<script src="./js/site.js"></script>
 </body>
 </html>

@@ -61,6 +61,15 @@
     const categoryButtons = [...doc.getElementById('catFilter').querySelectorAll('button')];
     const tagFilter = doc.getElementById('tagFilter');
     const yearFilter = doc.getElementById('yearFilter');
+    const search = doc.getElementById('search');
+    const view = doc.defaultView;
+    const english = doc.querySelector?.('.top-nav')?.lang === 'en';
+    if (english) {
+      Object.assign(categoryLabels, {tech:'Tech', essay:'Essays', other:'Other'});
+      categoryButtons.forEach(b => { b.textContent = categoryLabels[b.dataset.cat] || 'All'; });
+    }
+    const params = new URLSearchParams(view?.location.search);
+    if (search && !search.value) search.value = params.get('q') || '';
     let posts = [];
     let category = 'all';
     let tag = null;
@@ -75,8 +84,10 @@
     }
 
     function render() {
+      const q = search?.value.trim().toLowerCase() || '';
       const filtered = posts.filter(function (post) {
-        return (category === 'all' || post.category === category) &&
+        return (!q || [post.title, post.excerpt, ...post.tags].join(' ').toLowerCase().includes(q)) &&
+          (category === 'all' || post.category === category) &&
           (tag === null || post.tags.includes(tag)) &&
           (year === null || post.date.startsWith(year));
       });
@@ -86,19 +97,33 @@
       });
       tagButtons.forEach(function (button) { setPressed(button, button.dataset.tag === tag); });
       yearButtons.forEach(function (button) { setPressed(button, button.dataset.year === year); });
-      const active = category !== 'all' || tag !== null || year !== null;
+      if (view) {
+        for (const [key, val] of Object.entries({ q: search.value.trim(), category: category === 'all' ? null : category, tag, year })) {
+          if (val) params.set(key, val);
+          else params.delete(key);
+        }
+        const url = new URL(view.location.href);
+        url.search = params.toString();
+        if (url.href !== view.location.href) view.history.replaceState(null, '', url);
+      }
+      const active = !!q || category !== 'all' || tag !== null || year !== null;
       clear.disabled = !active;
-      const conditions = [];
+      const conditions = q ? ['搜索“' + search.value.trim() + '”'] : [];
       if (category !== 'all') conditions.push(categoryLabels[category]);
       if (tag !== null) conditions.push('标签：' + tag);
       if (year !== null) conditions.push(year + ' 年');
       status.textContent = active
         ? '找到 ' + filtered.length + ' 篇文章 · ' + conditions.join(' / ')
         : '共 ' + posts.length + ' 篇文章';
+      if (english) {
+        const summary = [q, categoryLabels[category], tag, year].filter(Boolean).join(' / ');
+        status.textContent = filtered.length + (filtered.length === 1 ? ' post' : ' posts') + (summary ? ' · ' + summary : '');
+      }
       noResults.hidden = filtered.length > 0;
       noResults.textContent = posts.length
         ? '没有符合当前筛选条件的文章。请清除筛选后重试。'
         : '还没有发布文章，欢迎之后再来看看。';
+      if (english) noResults.textContent = posts.length ? 'No matching posts. Try clearing the filters.' : 'No posts yet.';
     }
 
     function buildFilters() {
@@ -153,17 +178,20 @@
       if (loading) return;
       setLoading(true);
       noResults.hidden = true;
-      status.textContent = '正在加载文章…';
+      status.textContent = english ? 'Loading posts…' : '正在加载文章…';
       try {
         const response = await fetchIndex('index.json');
         if (!response.ok) throw new Error('Blog index request failed');
         posts = normalizePosts(await response.json());
         buildFilters();
+        if (categoryButtons.some(b => b.dataset.cat === params.get('category'))) category = params.get('category');
+        if (tagButtons.some(b => b.dataset.tag === params.get('tag'))) tag = params.get('tag');
+        if (yearButtons.some(b => b.dataset.year === params.get('year'))) year = params.get('year');
         render();
         retry.hidden = true;
         if (moveFocus) heading.focus();
       } catch (error) {
-        status.textContent = '文章列表加载失败。请检查网络后重新加载。';
+        status.textContent = english ? 'Could not load posts. Check your connection and retry.' : '文章列表加载失败。请检查网络后重新加载。';
         retry.hidden = false;
       } finally {
         setLoading(false);
@@ -176,7 +204,9 @@
         render();
       });
     });
+    search?.addEventListener('input', () => { if (posts.length) render(); });
     clear.addEventListener('click', function () {
+      if (search) search.value = '';
       category = 'all';
       tag = null;
       year = null;
