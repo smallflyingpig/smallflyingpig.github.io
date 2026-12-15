@@ -1,8 +1,8 @@
 ---
 title: Direct Preference Optimization: Your Language Model is Secretly a Reward Model
 date: 2023-05-01
-category: tech
-tags: [LLM, AI, Papers]
+category: note
+tags: [强化学习, DPO]
 excerpt: 介绍 DPO 如何从偏好数据直接优化语言模型，推导其目标函数，并比较它与传统 RLHF、PPO 在训练流程和计算开销上的差异。
 ---
 

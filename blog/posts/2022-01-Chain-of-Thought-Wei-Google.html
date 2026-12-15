@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chain-of-Thought Prompting Elicits Reasoning in Large Language Models - Jiguo Li</title>
 <meta name="description" content="梳理思维链提示如何利用包含中间推理步骤的示例，改善大语言模型的算术、常识与符号推理，并讨论适用条件和局限。">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&amp;family=Source+Serif+4:wght@600;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/main.css">
 <link rel="stylesheet" href="../../css/blog.css">
 <link rel="shortcut icon" href="../../jiguo.ico">
@@ -24,7 +24,6 @@ MathJax = {
   }
 };
 </script>
-<script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 </head>
 <body class="blog-post-page">
 <nav class="top-nav">
@@ -77,8 +76,8 @@ MathJax = {
       <article class="blog-detail-content">
         <header class="blog-detail-header">
           <h1 class="blog-detail-title">Chain-of-Thought Prompting Elicits Reasoning in Large Language Models</h1>
-          <div class="blog-card-meta"><time class="blog-card-date" datetime="2022-01-01">2022-01-01</time><span class="blog-card-cat tech">技术</span></div>
-          <div class="blog-card-tags"><span class="tag-item">LLM</span> <span class="tag-item">AI</span> <span class="tag-item">Papers</span></div>
+          <div class="blog-card-meta"><time class="blog-card-date" datetime="2022-01-01">2022-01-01</time><span class="blog-card-cat note">论文笔记</span></div>
+          <div class="blog-card-tags"><span class="tag-item">推理</span> <span class="tag-item">思维链</span></div>
         </header>
         <div class="math-render-warning" id="mathRenderWarning" role="status">公式组件加载失败，请刷新页面后重试。</div>
         <div class="blog-detail-body"><h2 id="基本信息">基本信息<a class="headerlink" href="#基本信息" title="本节链接">&para;</a></h2>
@@ -281,11 +280,7 @@ A: Roger started with 5 balls. 2 cans of 3 tennis balls each is 6 tennis balls. 
         <a href="../index.html" class="blog-back">← 返回博客列表</a>
       </article>
 </main>
-<script>
-document.getElementById('MathJax-script').addEventListener('error', function() {
-  document.getElementById('mathRenderWarning').classList.add('visible');
-});
-</script>
+
 <script src="../../js/site.js"></script>
 </body>
 </html>

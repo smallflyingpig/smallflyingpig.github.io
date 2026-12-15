@@ -163,8 +163,26 @@ test('frontmatter ends only at a full delimiter line, not dashes inside an excer
 
 
 test('article category labels match the Chinese blog index', () => {
-  const result = JSON.parse(runPython('import build_blog,json; print(json.dumps([build_blog.gen({"title":"Fixture","category":cat}, "正文", "fixture") for cat in ["tech", "essay", "other"]], ensure_ascii=False))'));
-  for (const [index, label] of ['技术', '随笔', '其他'].entries()) {
+  const result = JSON.parse(runPython('import build_blog,json; print(json.dumps([build_blog.gen({"title":"Fixture","category":cat}, "正文", "fixture") for cat in ["tech", "essay", "other", "longform", "note"]], ensure_ascii=False))'));
+  for (const [index, label] of ['技术', '随笔', '其他', '深度文章', '论文笔记'].entries()) {
     assert.match(result[index], new RegExp(`class="blog-card-cat [^"]+">${label}</span>`));
+  }
+});
+
+test('only posts with math request the external typesetter', () => {
+  const render = body => runPython(
+    'import sys,build_blog; print(build_blog.gen({}, sys.stdin.read(), "example"))', body);
+  assert.doesNotMatch(render('普通文章'), /tex-svg\.js/);
+  assert.match(render('公式 $x+y$'), /tex-svg\.js/);
+});
+
+test('each homepage links to the working video and the featured boundary test', () => {
+  for (const page of ['index.html','index_ch.html']) {
+    const home = readFileSync(path.join(root, page), 'utf8');
+    assert.match(home, /id="distance" min="0" max="2" value="1" step="0.1"/);
+    const post = home.match(/href="(blog\/posts\/[^"]+)#video"/)[1];
+    const html = readFileSync(path.join(root, post), 'utf8');
+    assert.match(html, /<video id="video" controls/);
+    assert.match(html, /<img [^>]*width="\d+" height="\d+" loading="lazy"/);
   }
 });

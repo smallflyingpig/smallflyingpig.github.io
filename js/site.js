@@ -66,10 +66,9 @@ if (typeof document !== 'undefined') (() => {
       if (archive) {
         label('#pageTitle', 'Blog');
         label('.blog-intro', 'Notes in Chinese on language models, papers and engineering.');
-        label('.filters summary','Filter posts');
-        label('#categoryLabel','Categories');
+        document.getElementById('catFilter').setAttribute('aria-label','Categories');
         label('#archiveLabel','Years');
-        label('#tagLabel','Tags');
+        label('#tagLabel','Topic');
         label('#clearFilters','Clear filters');
         label('#retryLoad','Retry');
         label('#postStatus','Loading posts…');
@@ -105,6 +104,16 @@ if (typeof document !== 'undefined') (() => {
   if (toc) {
     const panel = toc.querySelector('details');
     const wide = matchMedia('(min-width:1050px)');
+    const summary = panel.querySelector('summary');
+    document.addEventListener('keydown', event => {
+      if (!wide.matches && panel.open && event.key === 'Escape') {
+        panel.open = false;
+        summary.focus();
+      }
+    });
+    document.addEventListener('click', event => {
+      if (!wide.matches && !toc.contains(event.target)) panel.open = false;
+    });
     const resize = () => { panel.open = wide.matches; };
     resize();
     wide.addEventListener('change', resize);
@@ -123,7 +132,7 @@ if (typeof document !== 'undefined') (() => {
     }
     let next = home ? links[0] : null;
     for (const [a,el] of targets) {
-      if (el.getBoundingClientRect().top <= 116) next = a;
+      if (el.getBoundingClientRect().top <= (toc && innerWidth < 1050 ? 145 : 116)) next = a;
     }
     if (next === active || (!home && !toc)) return;
     if (home || active?.closest('.toc')) {
@@ -145,3 +154,26 @@ if (typeof document !== 'undefined') (() => {
   window.addEventListener('resize', update);
   window.addEventListener('load', update);
 })();
+
+if (typeof document !== 'undefined') {
+  const slider = document.querySelector('#distance');
+  if (slider) {
+    const figure = slider.closest('figure');
+    const results = figure.querySelectorAll('code output');
+    const english = document.documentElement.lang === 'en';
+    function compare() {
+      const d = slider.valueAsNumber;
+      figure.querySelector('#value').value = d.toFixed(1);
+      [d < 1, d <= 1].forEach((pass, i) => {
+        results[i].value = pass ? 'True' : 'False';
+        results[i].classList.toggle('pass', pass);
+      });
+      const messages = english
+        ? ['Below 1, both conditions hold.', 'At exactly 1, only the second condition holds.', 'Above 1, neither condition holds.']
+        : ['距离小于 1，两个条件都成立。', '距离恰好为 1，只有第二个条件成立。', '距离大于 1，两个条件都不成立。'];
+      figure.querySelector('p').textContent = messages[Math.sign(d - 1) + 1];
+    }
+    slider.addEventListener('input', compare);
+    compare();
+  }
+}

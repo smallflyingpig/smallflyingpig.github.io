@@ -1,8 +1,8 @@
 ---
 title: 从代码数据的组织，一窥智能的形成与演进
 date: 2026-12-15
-category: tech
-tags: [LLM, 代码预训练, 推理, SWE, Code2Video]
+category: longform
+tags: [代码预训练, 推理, SWE, Code2Video]
 excerpt: 读过代码的模型，关掉 Python 还能更好地推理吗？从预训练、程序执行到智能体的试错，追踪代码怎样改变模型学到的知识、能完成的任务，以及我们判断对错的方式。
 ---
 
@@ -16,7 +16,7 @@ excerpt: 读过代码的模型，关掉 Python 还能更好地推理吗？从预
 
 **代码在大语言模型发展中有一个特别之处。同一段程序，训练时可以读，答题时可以运行，出错时还可以拿来做实验。** 从代码补全到软件工程智能体，再到用程序搭建三维场景，贯穿其中的变化，是人们逐渐把这三件事接在了一起。
 
-<video controls playsinline preload="none" style="width:100%;height:auto" poster="../assets/code-data/explainer.png" src="../assets/code-data/explainer.mp4?v=xiaoxiao1"></video>
+<video id="video" controls playsinline preload="none" style="width:100%;height:auto" poster="../assets/code-data/explainer.png" src="../assets/code-data/explainer.mp4?v=xiaoxiao1"></video>
 
 [视频导读（2 分 32 秒） · 晓晓合成旁白与中文字幕](../assets/code-data/explainer.mp4?v=xiaoxiao1)　从一道数学题讲到修复软件，最后用一段动画看看，为什么只看答案会漏掉关键证据。
 

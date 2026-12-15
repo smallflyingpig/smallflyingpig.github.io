@@ -2,9 +2,8 @@
   {
     "title": "从代码数据的组织，一窥智能的形成与演进",
     "date": "2026-12-15",
-    "category": "tech",
+    "category": "longform",
     "tags": [
-      "LLM",
       "代码预训练",
       "推理",
       "SWE",
@@ -16,11 +15,10 @@
   {
     "title": "World Model：过去、现在和未来",
     "date": "2026-04-01",
-    "category": "tech",
+    "category": "longform",
     "tags": [
-      "LLM",
-      "AI",
-      "Papers"
+      "世界模型",
+      "视觉生成"
     ],
     "excerpt": "梳理世界模型要解决的问题、主要技术路线与代表工作，比较潜在动力学、JEPA、扩散和自回归方法，并讨论规划与具身智能中的挑战。",
     "slug": "2026-04-World Model：过去、现在和未来"
@@ -28,11 +26,11 @@
   {
     "title": "大模型强化学习 PPO 与 GRPO 十问十答",
     "date": "2026-04-01",
-    "category": "tech",
+    "category": "longform",
     "tags": [
-      "LLM",
-      "AI",
-      "Papers"
+      "强化学习",
+      "PPO",
+      "GRPO"
     ],
     "excerpt": "通过十个核心问题对比 PPO 与 GRPO，解析采样、奖励、优势估计和策略更新流程，以及 Critic、KL 约束与训练稳定性。",
     "slug": "2026-04-LLM RL PPO&GRPO 十问十答"
@@ -40,11 +38,10 @@
   {
     "title": "DPO LOSS公式完整解读",
     "date": "2026-04-01",
-    "category": "tech",
+    "category": "longform",
     "tags": [
-      "LLM",
-      "AI",
-      "Papers"
+      "强化学习",
+      "DPO"
     ],
     "excerpt": "从符号含义和数值示例理解 DPO 损失，逐步推导偏好优化目标，并解释参考策略、概率比与温度参数的作用。",
     "slug": "2026-04-DPO LOSS公式完整解读"
@@ -52,11 +49,10 @@
   {
     "title": "Code 预训练数据优化：最新进展与关键文献",
     "date": "2026-04-01",
-    "category": "tech",
+    "category": "longform",
     "tags": [
-      "LLM",
-      "AI",
-      "Papers"
+      "代码预训练",
+      "数据质量"
     ],
     "excerpt": "围绕代码预训练数据，整理主流模型技术报告与关键文献，比较数据混合、仓库级组织、去重、质量过滤和 Scaling Laws。",
     "slug": "2026-04-CodePretrainData-Survey"
@@ -64,11 +60,10 @@
   {
     "title": "Anthropic Agent 架构全景解读",
     "date": "2026-04-01",
-    "category": "tech",
+    "category": "longform",
     "tags": [
-      "LLM",
-      "AI",
-      "Papers"
+      "智能体",
+      "工程架构"
     ],
     "excerpt": "从工具调用、自主循环与状态管理出发，梳理 Anthropic Agent 架构中 Harness、Session 和 Sandbox 等模块的职责与协作关系。",
     "slug": "2026-04-Anthropic-Agent架构全景解读"
@@ -76,11 +71,11 @@
   {
     "title": "TERMINALBENCH: A BENCHMARK FOR END-TO-END EVALUATION OF LLM AGENTS ON TERMINAL TASKS",
     "date": "2026-03-01",
-    "category": "tech",
+    "category": "note",
     "tags": [
-      "LLM",
-      "AI",
-      "Papers"
+      "智能体",
+      "评测",
+      "TerminalBench"
     ],
     "excerpt": "介绍 TerminalBench 如何在真实终端环境中评估 LLM Agent，梳理任务设计、评测流程与指标，以及模型能力的局限。",
     "slug": "2026-03-TerminalBench-Berkeley"
@@ -88,11 +83,10 @@
   {
     "title": "Scaling Managed Agents: Decoupling the Brain from the Hands",
     "date": "2026-02-01",
-    "category": "tech",
+    "category": "note",
     "tags": [
-      "LLM",
-      "AI",
-      "Papers"
+      "智能体",
+      "工程架构"
     ],
     "excerpt": "解读 Managed Agents 的“脑手分离”架构，梳理推理、执行与会话状态的解耦方式，以及接口设计、故障恢复和凭证隔离。",
     "slug": "2026-02-ManagedAgents-Martin-Anthropic"
@@ -100,11 +94,10 @@
   {
     "title": "Quantifying Infrastructure Noise in Agentic Coding Evals",
     "date": "2026-02-01",
-    "category": "tech",
+    "category": "note",
     "tags": [
-      "LLM",
-      "AI",
-      "Papers"
+      "智能体",
+      "评测"
     ],
     "excerpt": "讨论计算资源、运行时限制与基础设施故障如何影响 Agent 编码评测，梳理实验发现及评估环境标准化的建议。",
     "slug": "2026-02-InfraNoise-Segato-Anthropic"
@@ -112,7 +105,7 @@
   {
     "title": "Hello World - 我的博客系统搭建",
     "date": "2024-04-23",
-    "category": "tech",
+    "category": "essay",
     "tags": [
       "博客",
       "Web",
@@ -124,11 +117,10 @@
   {
     "title": "LongLoRA: Efficient Fine-tuning of Long-Context Large Language Models",
     "date": "2023-09-01",
-    "category": "tech",
+    "category": "note",
     "tags": [
-      "LLM",
-      "AI",
-      "Papers"
+      "长上下文",
+      "参数高效微调"
     ],
     "excerpt": "解读 LongLoRA 的长上下文微调方案，介绍低秩适配、移位短注意力与位置编码扩展，以及训练和推理阶段的不同设计。",
     "slug": "2023-09-LongLoRA-Chen-CUHK"
@@ -136,11 +128,10 @@
   {
     "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model",
     "date": "2023-05-01",
-    "category": "tech",
+    "category": "note",
     "tags": [
-      "LLM",
-      "AI",
-      "Papers"
+      "强化学习",
+      "DPO"
     ],
     "excerpt": "介绍 DPO 如何从偏好数据直接优化语言模型，推导其目标函数，并比较它与传统 RLHF、PPO 在训练流程和计算开销上的差异。",
     "slug": "2023-05-DPO-Rafailov-Stanford"
@@ -148,11 +139,10 @@
   {
     "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
     "date": "2022-01-01",
-    "category": "tech",
+    "category": "note",
     "tags": [
-      "LLM",
-      "AI",
-      "Papers"
+      "推理",
+      "思维链"
     ],
     "excerpt": "梳理思维链提示如何利用包含中间推理步骤的示例，改善大语言模型的算术、常识与符号推理，并讨论适用条件和局限。",
     "slug": "2022-01-Chain-of-Thought-Wei-Google"
@@ -160,11 +150,10 @@
   {
     "title": "LoRA: Low-Rank Adaptation of Large Language Models",
     "date": "2021-06-01",
-    "category": "tech",
+    "category": "note",
     "tags": [
-      "LLM",
-      "AI",
-      "Papers"
+      "参数高效微调",
+      "LoRA"
     ],
     "excerpt": "解读 LoRA 如何通过低秩矩阵实现参数高效微调，梳理其设计动机、权重合并方式，以及与 Adapter、Prefix Tuning 的差异。",
     "slug": "2021-06-LoRA-Hu-Microsoft"

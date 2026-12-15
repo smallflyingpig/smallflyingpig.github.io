@@ -1,8 +1,8 @@
 ---
 title: LongLoRA: Efficient Fine-tuning of Long-Context Large Language Models
 date: 2023-09-01
-category: tech
-tags: [LLM, AI, Papers]
+category: note
+tags: [长上下文, 参数高效微调]
 excerpt: 解读 LongLoRA 的长上下文微调方案，介绍低秩适配、移位短注意力与位置编码扩展，以及训练和推理阶段的不同设计。
 ---
 

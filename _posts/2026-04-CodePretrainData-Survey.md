@@ -1,8 +1,8 @@
 ---
 title: Code 预训练数据优化：最新进展与关键文献
 date: 2026-04-01
-category: tech
-tags: [LLM, AI, Papers]
+category: longform
+tags: [代码预训练, 数据质量]
 excerpt: 围绕代码预训练数据，整理主流模型技术报告与关键文献，比较数据混合、仓库级组织、去重、质量过滤和 Scaling Laws。
 ---
 

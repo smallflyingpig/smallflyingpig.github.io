@@ -1,8 +1,8 @@
 ---
 title: Chain-of-Thought Prompting Elicits Reasoning in Large Language Models
 date: 2022-01-01
-category: tech
-tags: [LLM, AI, Papers]
+category: note
+tags: [推理, 思维链]
 excerpt: 梳理思维链提示如何利用包含中间推理步骤的示例，改善大语言模型的算术、常识与符号推理，并讨论适用条件和局限。
 ---
 

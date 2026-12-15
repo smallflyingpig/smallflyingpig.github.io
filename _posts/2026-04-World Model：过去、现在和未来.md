@@ -1,8 +1,8 @@
 ---
 title: World Model：过去、现在和未来
 date: 2026-04-01
-category: tech
-tags: [LLM, AI, Papers]
+category: longform
+tags: [世界模型, 视觉生成]
 excerpt: 梳理世界模型要解决的问题、主要技术路线与代表工作，比较潜在动力学、JEPA、扩散和自回归方法，并讨论规划与具身智能中的挑战。
 ---
 

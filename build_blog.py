@@ -164,9 +164,26 @@ def render(body):
 
 def gen(m, b, s):
     h, toc = render_document(b, m.get('title', ''))
+    # Reserve space for local figures before the browser navigates to headings.
+    def sized_figure(match):
+        asset = BLOG / 'assets' / match[2]
+        if not asset.is_file():
+            return match[0]
+        with asset.open('rb') as handle:
+            header = handle.read(24)
+        width = int.from_bytes(header[16:20], 'big')
+        height = int.from_bytes(header[20:24], 'big')
+        return f'{match[1]} width="{width}" height="{height}" loading="lazy" />'
+    h = re.sub(r'(<img [^>]*src="\.\./assets/([\w/-]+\.png)") />', sized_figure, h)
+    math_loader = """<script>
+  const math = document.createElement('script');
+  math.src = '../../js/mathjax-3.2.2/tex-svg.js';
+  math.onerror = () => document.getElementById('mathRenderWarning').classList.add('visible');
+  document.head.append(math);
+</script>""" if MATH_PATTERN.search(b) else ""
     cat = m.get('category', 'other')
-    cat_class = cat if cat in ('tech', 'essay', 'other') else 'other'
-    cat_label = {'tech': '技术', 'essay': '随笔', 'other': '其他'}[cat_class]
+    cat_class = cat if cat in ('tech', 'essay', 'other', 'longform', 'note') else 'other'
+    cat_label = {'longform':'深度文章', 'note':'论文笔记', 'tech': '技术', 'essay': '随笔', 'other': '其他'}[cat_class]
     title = html.escape(str(m.get('title', 'Untitled')))
     date = html.escape(str(m.get('date', '')))
     description = html.escape(excerpt(m, b))
@@ -186,7 +203,7 @@ def gen(m, b, s):
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title} - Jiguo Li</title>
 <meta name="description" content="{description}">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&amp;family=Source+Serif+4:wght@600;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/main.css">
 <link rel="stylesheet" href="../../css/blog.css">
 <link rel="shortcut icon" href="../../jiguo.ico">
@@ -205,7 +222,6 @@ MathJax = {{
   }}
 }};
 </script>
-<script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 </head>
 <body class="blog-post-page">
 <nav class="top-nav">
@@ -238,11 +254,7 @@ MathJax = {{
         <a href="../index.html" class="blog-back">← 返回博客列表</a>
       </article>
 </main>
-<script>
-document.getElementById('MathJax-script').addEventListener('error', function() {{
-  document.getElementById('mathRenderWarning').classList.add('visible');
-}});
-</script>
+{math_loader}
 <script src="../../js/site.js"></script>
 </body>
 </html>'''

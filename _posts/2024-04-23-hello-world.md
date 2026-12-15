@@ -1,7 +1,7 @@
 ---
 title: Hello World - 我的博客系统搭建
 date: 2024-04-23
-category: tech
+category: essay
 tags: [博客, Web, Python]
 excerpt: 这是我的第一篇博客，介绍了如何搭建一个基于 Markdown 的静态博客系统。
 ---

@@ -1,8 +1,8 @@
 ---
 title: DPO LOSS公式完整解读
 date: 2026-04-01
-category: tech
-tags: [LLM, AI, Papers]
+category: longform
+tags: [强化学习, DPO]
 excerpt: 从符号含义和数值示例理解 DPO 损失，逐步推导偏好优化目标，并解释参考策略、概率比与温度参数的作用。
 ---
 

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Blog - Jiguo Li</title>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&amp;family=Source+Serif+4:wght@600;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/main.css">
   <link rel="stylesheet" href="../css/blog.css">
   <link rel="shortcut icon" href="../jiguo.ico">
@@ -32,20 +32,18 @@
   <p class="blog-intro">大语言模型、论文与工程实践笔记</p>
   <div class="filters">
     <input type="search" id="search" aria-label="搜索文章" placeholder="搜索标题、摘要或标签">
-    <details><summary>分类、标签与年份</summary>
-    <div class="section-nav-title" id="categoryLabel">分类</div>
-    <ul class="section-nav" id="catFilter" aria-labelledby="categoryLabel">
-      <li><button type="button" class="active" data-cat="all" aria-pressed="true" disabled>全部分类</button></li>
-      <li><button type="button" data-cat="tech" aria-pressed="false" disabled>技术</button></li>
-      <li><button type="button" data-cat="essay" aria-pressed="false" disabled>随笔</button></li>
-      <li><button type="button" data-cat="other" aria-pressed="false" disabled>其他</button></li>
-    </ul>
-    <div class="section-nav-title" id="tagLabel">标签</div>
-    <div class="tag-cloud" id="tagFilter" role="group" aria-labelledby="tagLabel"></div>
-    <div class="section-nav-title" id="archiveLabel">归档</div>
-    <ul class="section-nav" id="yearFilter" aria-labelledby="archiveLabel"></ul>
-
+    <details name="filter"><summary id="tagLabel">主题</summary>
+      <div class="tag-cloud" id="tagFilter" role="group" aria-labelledby="tagLabel"></div>
     </details>
+    <details name="filter"><summary id="archiveLabel">年份</summary>
+      <ul id="yearFilter" aria-labelledby="archiveLabel"></ul>
+    </details>
+    <ul id="catFilter" aria-label="分类">
+      <li><button type="button" class="active" data-cat="all" aria-pressed="true" disabled>全部</button></li>
+      <li><button type="button" data-cat="longform" aria-pressed="false" disabled>深度文章</button></li>
+      <li><button type="button" data-cat="note" aria-pressed="false" disabled>论文笔记</button></li>
+      <li><button type="button" data-cat="essay" aria-pressed="false" disabled>随笔</button></li>
+    </ul>
   </div>
       <div class="blog-toolbar">
         <p id="postStatus" class="post-status" role="status" aria-live="polite" aria-atomic="true">正在加载文章…</p>

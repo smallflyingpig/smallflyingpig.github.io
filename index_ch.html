@@ -62,7 +62,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&amp;family=Source+Serif+4:wght@600;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/main.css">
   <link rel="shortcut icon" href="./jiguo.ico">
   <script>var _hmt=_hmt||[];(function(){var hm=document.createElement("script");hm.src="https://hm.baidu.com/hm.js?1833684faf5f254c1bb31386c5780c57";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s);})();</script>
@@ -92,27 +92,44 @@
       <div class="bio">
         <h1>黎吉国 <small>Jiguo Li</small></h1>
         <p class="bio-lead">目前在美团担任高级工程师，从事大语言模型相关研发工作。</p>
-        <p>我关注训练数据如何影响模型的推理、编程和工具使用能力。</p>
-        <div class="social"><a href="https://github.com/smallflyingpig">GitHub ↗</a><a href="https://scholar.google.com/citations?user=NfQeyQ4AAAAJ">Google Scholar ↗</a></div>
+        <p>我研究训练数据如何塑造模型的推理、编程和工具使用能力。</p>
+        <div class="social"><a href="https://github.com/smallflyingpig">GitHub</a><a href="https://scholar.google.com/citations?user=NfQeyQ4AAAAJ">Google Scholar</a></div>
       </div>
-      <img src="img/field.svg" class="field" alt="">
+    </div>
+    <div class="feature">
+      <div class="story">
+        <div class="story-meta"><b>深度文章</b><time datetime="2026-12-15">2026.12.15</time>约 18 分钟阅读</div>
+        <h2><a href="blog/posts/code-data-and-intelligence.html">从代码数据的组织，<br>一窥智能的形成与演进</a></h2>
+        <p>关掉 Python，读过代码的模型还能更好地推理吗？从一道通过全部测试却答错的题，谈代码如何改变模型的学习、行动与纠错。</p>
+        <div class="actions"><a href="blog/posts/code-data-and-intelligence.html">阅读全文</a>
+          <a href="blog/posts/code-data-and-intelligence.html#video"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="9" fill="none" stroke="currentColor"/><path d="M8 6l6 4-6 4z" fill="currentColor"/></svg>视频导读 <span>2:32</span></a>
+        </div>
+      </div>
+      <figure class="boundary">
+        <figcaption>“相差不到 1”该用哪个条件？</figcaption>
+        <div class="cases"><code>d &lt; 1 <output for="distance">False</output></code><code>d ≤ 1 <output for="distance">True</output></code></div>
+        <label for="distance">拖动滑块改变距离 <strong>d = <output id="value" for="distance">1.0</output></strong></label>
+        <input type="range" id="distance" min="0" max="2" value="1" step="0.1">
+        <div class="ticks" aria-hidden="true"><span>0</span><span>1</span><span>2</span></div>
+        <p aria-live="polite">距离恰好为 1，只有第二个条件成立。</p>
+      </figure>
     </div>
     <div class="selections">
       <div>
-        <div class="row"><h2>精选文章</h2><a href="blog/index.html">全部文章 →</a></div>
-        <a class="writing" href="blog/posts/code-data-and-intelligence.html"><time>2026.12.15</time><strong>从代码数据的组织，一窥智能的形成与演进</strong></a>
+        <div class="row"><h2>近期文章</h2><a href="blog/index.html">全部文章</a></div>
         <a class="writing" href="blog/posts/2026-04-World%20Model%EF%BC%9A%E8%BF%87%E5%8E%BB%E3%80%81%E7%8E%B0%E5%9C%A8%E5%92%8C%E6%9C%AA%E6%9D%A5.html"><time>2026.04.01</time><strong>World Model：过去、现在和未来</strong></a>
         <a class="writing" href="blog/posts/2026-04-LLM%20RL%20PPO%26GRPO%20%E5%8D%81%E9%97%AE%E5%8D%81%E7%AD%94.html"><time>2026.04.01</time><strong>大模型强化学习 PPO 与 GRPO 十问十答</strong></a>
+        <a class="writing" href="blog/posts/2026-04-DPO%20LOSS%E5%85%AC%E5%BC%8F%E5%AE%8C%E6%95%B4%E8%A7%A3%E8%AF%BB.html"><time>2026.04.01</time><strong>DPO LOSS公式完整解读</strong></a>
       </div>
       <div>
-        <div class="row"><h2>代表工作</h2><a href="#pub">全部论文 ↓</a></div>
-        <a class="paper" href="#pub-geora"><strong>GeoRA</strong><span>ACL 2026</span><em>✦ Outstanding Paper</em><p>Geometry-Aware Low-Rank Adaptation for RLVR</p></a>
+        <div class="row"><h2>代表工作</h2><a href="#pub">全部论文</a></div>
+        <a class="paper" href="#pub-geora"><strong>GeoRA</strong><span>ACL 2026</span><em>Outstanding Paper</em><p>Geometry-Aware Low-Rank Adaptation for RLVR</p></a>
         <a class="paper" href="#pub-muse"><strong>MUSE</strong><span>EMNLP 2026</span><p>Multi-Domain Chinese User Simulation via Self-Evolving Profiles and Rubric-Guided Alignment</p></a>
       </div>
     </div>
   </section>
   <section id="news" class="section">
-        <h2 class="section-title">新闻</h2>
+        <h2 class="section-title">近况</h2>
         <div class="timeline">
           <div class="timeline-item"><span class="timeline-date">2026.08</span><p class="timeline-content">论文 <a href="https://arxiv.org/abs/2604.13828"><strong>MUSE</strong></a> 被 <strong>EMNLP 2026</strong> 接收。</p></div>
           <div class="timeline-item"><span class="timeline-date">2026.07</span><p class="timeline-content">论文 <a href="https://aclanthology.org/2026.acl-long.1110/"><strong>GeoRA</strong></a> 被 <strong>ACL 2026</strong> 长文接收，并获评 <strong>Outstanding Paper</strong>。</p></div>

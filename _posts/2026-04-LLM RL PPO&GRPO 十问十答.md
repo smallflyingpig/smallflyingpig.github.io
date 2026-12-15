@@ -1,8 +1,8 @@
 ---
 title: 大模型强化学习 PPO 与 GRPO 十问十答
 date: 2026-04-01
-category: tech
-tags: [LLM, AI, Papers]
+category: longform
+tags: [强化学习, PPO, GRPO]
 excerpt: 通过十个核心问题对比 PPO 与 GRPO，解析采样、奖励、优势估计和策略更新流程，以及 Critic、KL 约束与训练稳定性。
 ---
 

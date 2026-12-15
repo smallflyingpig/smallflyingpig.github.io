@@ -1,8 +1,8 @@
 ---
 title: TERMINALBENCH: A BENCHMARK FOR END-TO-END EVALUATION OF LLM AGENTS ON TERMINAL TASKS
 date: 2026-03-01
-category: tech
-tags: [LLM, AI, Papers]
+category: note
+tags: [智能体, 评测, TerminalBench]
 excerpt: 介绍 TerminalBench 如何在真实终端环境中评估 LLM Agent，梳理任务设计、评测流程与指标，以及模型能力的局限。
 ---
 

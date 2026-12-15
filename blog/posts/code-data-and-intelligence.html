@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>从代码数据的组织，一窥智能的形成与演进 - Jiguo Li</title>
 <meta name="description" content="读过代码的模型，关掉 Python 还能更好地推理吗？从预训练、程序执行到智能体的试错，追踪代码怎样改变模型学到的知识、能完成的任务，以及我们判断对错的方式。">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&amp;family=Source+Serif+4:wght@600;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/main.css">
 <link rel="stylesheet" href="../../css/blog.css">
 <link rel="shortcut icon" href="../../jiguo.ico">
@@ -24,7 +24,6 @@ MathJax = {
   }
 };
 </script>
-<script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 </head>
 <body class="blog-post-page">
 <nav class="top-nav">
@@ -71,8 +70,8 @@ MathJax = {
       <article class="blog-detail-content">
         <header class="blog-detail-header">
           <h1 class="blog-detail-title">从代码数据的组织，一窥智能的形成与演进</h1>
-          <div class="blog-card-meta"><time class="blog-card-date" datetime="2026-12-15">2026-12-15</time><span class="blog-card-cat tech">技术</span></div>
-          <div class="blog-card-tags"><span class="tag-item">LLM</span> <span class="tag-item">代码预训练</span> <span class="tag-item">推理</span> <span class="tag-item">SWE</span> <span class="tag-item">Code2Video</span></div>
+          <div class="blog-card-meta"><time class="blog-card-date" datetime="2026-12-15">2026-12-15</time><span class="blog-card-cat longform">深度文章</span></div>
+          <div class="blog-card-tags"><span class="tag-item">代码预训练</span> <span class="tag-item">推理</span> <span class="tag-item">SWE</span> <span class="tag-item">Code2Video</span></div>
         </header>
         <div class="math-render-warning" id="mathRenderWarning" role="status">公式组件加载失败，请刷新页面后重试。</div>
         <div class="blog-detail-body"><p>买了 17 箱饮料，每箱 24 瓶，搬运时打碎了 9 瓶，还剩多少瓶？</p>
@@ -80,7 +79,7 @@ MathJax = {
 <p>也许它在预训练里读过大量程序，学会了把多步问题拆开。也许它只写出了 <code>17 * 24 - 9</code>，由 Python 算出了答案。还有一种可能，模型第一次把题意读成了“每箱打碎 9 瓶”，直到发现程序扣掉了 153 瓶，才回头检查自己的假设。</p>
 <p>三次答对，在排行榜上都得一分。可如果明天要让模型再进步一点，这三种解释会把我们带到完全不同的地方。第一种要研究训练语料，第二种要设计工具接口，第三种要让模型有机会发现错误、修改方案。</p>
 <p><strong>代码在大语言模型发展中有一个特别之处。同一段程序，训练时可以读，答题时可以运行，出错时还可以拿来做实验。</strong> 从代码补全到软件工程智能体，再到用程序搭建三维场景，贯穿其中的变化，是人们逐渐把这三件事接在了一起。</p>
-<video controls playsinline preload="none" style="width:100%;height:auto" poster="../assets/code-data/explainer.png" src="../assets/code-data/explainer.mp4?v=xiaoxiao1"></video>
+<video id="video" controls playsinline preload="none" style="width:100%;height:auto" poster="../assets/code-data/explainer.png" src="../assets/code-data/explainer.mp4?v=xiaoxiao1"></video>
 
 <p><a href="../assets/code-data/explainer.mp4?v=xiaoxiao1">视频导读（2 分 32 秒） · 晓晓合成旁白与中文字幕</a>　从一道数学题讲到修复软件，最后用一段动画看看，为什么只看答案会漏掉关键证据。</p>
 <h2 id="预训练时代码给语言模型多教了什么">预训练时，代码给语言模型多教了什么？<a class="headerlink" href="#预训练时代码给语言模型多教了什么" title="本节链接">&para;</a></h2>
@@ -98,7 +97,7 @@ def has_close_elements(numbers, threshold):
 <p>但普通的下一词预测训练并不会替模型运行上面的函数。单看源码，模型也可能只学到了 <code>return False</code> 常出现在哪一列。要判断是否发生迁移，得让它离开编程环境，去做没有代码的题。</p>
 <h3 id="关掉工具收益还在吗">关掉工具，收益还在吗？<a class="headerlink" href="#关掉工具收益还在吗" title="本节链接">&para;</a></h3>
 <p><a href="https://arxiv.org/abs/2408.10914v1">Aryabumi 等人（2024），图 4</a> 固定了 2000 亿 token 的预算。拿出四分之一的位置给代码，自然语言推理均分相对纯文本组提高了 <strong>3.4%</strong>，世界知识得分却相对下降了 <strong>3.4%</strong>。</p>
-<p><img alt="纯文本基准分别设为 100，混入四分之一代码后，推理为 103.4，知识为 96.6。" src="../assets/code-data/fig1.png" /></p>
+<p><img alt="纯文本基准分别设为 100，混入四分之一代码后，推理为 103.4，知识为 96.6。" src="../assets/code-data/fig1.png" width="1063" height="251" loading="lazy" /></p>
 <p><em>图 1　各项相对自己的纯文本基线归一化。两项分数的分母不同，不能相抵。</em></p>
 <p>这组结果支持有限的跨领域迁移。它也提醒我们，模型花在代码上的每一个 token，都挤掉了原本可以读到的东西。知道怎样遍历一张表，和知道表里记载了哪些事实，是两种不同的收获。</p>
 <p>同一篇论文的表 2 更有意思。训练分成两段，各 2000 亿 token。假设前半程已经读了一半代码，后半程还要保持这个比例吗？</p>
@@ -145,7 +144,7 @@ def has_close_elements(numbers, threshold):
 <h2 id="从补全一行到把意图写成算法">从补全一行，到把意图写成算法<a class="headerlink" href="#从补全一行到把意图写成算法" title="本节链接">&para;</a></h2>
 <p>早期代码助手面对的是一个闪烁的光标。开发者已经导入了库、创建了对象，甚至刚在上一行调用过同一个 API。模型可以沿着这些线索补全方法名和参数。放到编辑器里，光标右侧往往还有半个函数，里面可能正写着返回值该怎么用。</p>
 <p><a href="https://arxiv.org/abs/2207.14255v1">Fill-in-the-Middle（Bavarian 等，2022）</a> 的做法很简洁。把挖掉的片段移到序列末尾，让模型预测它时已经看过左右两边。训练目标仍然是预测下一个 token，模型做的题却变了。</p>
-<p><img alt="把中间片段放到末尾预测，让模型同时利用前缀和后缀。" src="../assets/code-data/fig2.png" /></p>
+<p><img alt="把中间片段放到末尾预测，让模型同时利用前缀和后缀。" src="../assets/code-data/fig2.png" width="1188" height="238" loading="lazy" /></p>
 <p><em>图 2　填空训练的一种排列方式。绿色部分是要补回的片段。</em></p>
 <p>论文表 2 有一组很直观的取舍。把训练时的切分单位从行换成字符，中等规模模型在随机片段上的通过率从 1.5% 升至 32.1%，单行任务却从 58.6% 降至 55.7%。<strong>只改变把哪里挖空，就改变了模型需要利用的线索。</strong></p>
 <p>再拿走函数体，只给一句话和签名，就到了 HumanEval 的问题设定。<a href="https://arxiv.org/abs/2107.03374v2">Codex 论文（Chen 等，2021），图 1</a> 报告，12B 模型在 164 题上的 pass@1 为 28.8%，经过独立函数任务微调的 Codex-S 达到 37.7%。</p>
@@ -189,7 +188,7 @@ remaining = delivered - 9
 <h2 id="从一个函数到一套软件模型需要知道什么">从一个函数到一套软件，模型需要知道什么？<a class="headerlink" href="#从一个函数到一套软件模型需要知道什么" title="本节链接">&para;</a></h2>
 <p><a href="https://github.com/astropy/astropy/issues/12906">Astropy 的一位用户</a> 发现，把两个原本互相独立的线性变换先组合起来，再和另一组变换并排放置，库就说两个输出都依赖两个输入。只是换了一层括号，依赖关系怎么变了？</p>
 <p>想象一个表格，行代表输出，列代表输入。格子里的 1 表示两者有关。右下角本应是一个单位矩阵，旧程序却用 1 填满了整块区域，凭空加了两条依赖。</p>
-<p><img alt="复算 Astropy 的矩阵分支。补丁保留右侧子矩阵，去掉两条虚假的依赖。" src="../assets/code-data/fig9.png" /></p>
+<p><img alt="复算 Astropy 的矩阵分支。补丁保留右侧子矩阵，去掉两条虚假的依赖。" src="../assets/code-data/fig9.png" width="866" height="316" loading="lazy" /></p>
 <p><em>图 3　对同一组数组运行修改前后的分支。这里只重放了矩阵运算，完整任务的测试状态见 <a href="https://huggingface.co/datasets/princeton-nlp/SWE-bench_Verified/viewer/default/test?row=0">SWE-bench Verified 的记录</a>。</em></p>
 <p><a href="https://github.com/astropy/astropy/pull/12907">修复它的 PR</a> 里，关键改动只有一行。</p>
 <pre><code class="language-diff">- cright[-right.shape[0]:, -right.shape[1]:] = 1
@@ -263,14 +262,14 @@ remaining = delivered - 9
 <h2 id="当程序的输出变成画面">当程序的输出变成画面<a class="headerlink" href="#当程序的输出变成画面" title="本节链接">&para;</a></h2>
 <p>软件测试有一个奢侈的条件。有时我们能精确写出期望值 345。如果用户说“画一顶帽子”，该拿什么当期望值？</p>
 <p><a href="https://huggingface.co/datasets/FreedomIntelligence/BlendNet/viewer/default/train?row=2">BlendNet 的一条样本</a> 用一个半径 0.5 的球体和一个半径 1、厚度 0.1 的圆柱体搭出帽子。下面是按脚本几何重新渲染的结果。</p>
-<p><img alt="一顶由球体和扁圆柱构成的帽子。" src="../assets/code-data/fig10.png" /></p>
+<p><img alt="一顶由球体和扁圆柱构成的帽子。" src="../assets/code-data/fig10.png" width="928" height="670" loading="lazy" /></p>
 <p><em>图 4　保留原始几何，另设相机、灯光、地面和材质显示。</em></p>
 <p>把帽檐加宽一成，模型可以直接修改圆柱半径。问帽冠有没有悬空，可以查几何关系。问它看起来像不像帽子，就得从合适的视角观察。<strong>代码让物体的属性变得可编辑，视觉让修改的后果变得可判断。</strong> 两种能力能在同一个任务里互相补足。</p>
 <p><a href="https://arxiv.org/abs/2404.17672v3">BlenderAlchemy 的材质编辑消融，表 3</a> 中，去掉视觉输入后，CLIP 图文对齐分数为 25.7，完整系统为 28.2。这项实验测的是推理时能否借助渲染结果改进作品。模型能不能把经验保留下来，要看训练实验。</p>
 <p><a href="https://arxiv.org/abs/2412.14203v1">BlenderLLM，表 4</a> 在 CADBench-Wild 上也出现了熟悉的转折。三轮自改进的综合分依次为 0.590、0.664、0.608。这是视觉裁判的评分，不能读成几何正确率。若想进一步证明模型理解三维结构，我会把相机转到训练时没看过的角度，再要求它只改帽檐，保持帽冠的位置和大小。</p>
 <h3 id="视频多了一个维度也多了一种犯错方式">视频多了一个维度，也多了一种犯错方式<a class="headerlink" href="#视频多了一个维度也多了一种犯错方式" title="本节链接">&para;</a></h3>
 <p><a href="https://huggingface.co/datasets/InternSVG/SAgoge/blob/main/stage2/animation/text2sani/text2sani_alpaca.jsonl">SAgoge 动画语料的第一条记录</a> 要求黑色图形始终静止。打开 SVG 却能读到两个动作。前半秒描边偏移从 192 减到 0，后半秒填充不透明度从 0 升到 1。我在浏览器里截了三帧。</p>
-<p><img alt="同一段 SVG 在 0.1、0.5 和 1.0 秒的画面。" src="../assets/code-data/fig12.png" /></p>
+<p><img alt="同一段 SVG 在 0.1、0.5 和 1.0 秒的画面。" src="../assets/code-data/fig12.png" width="924" height="366" loading="lazy" /></p>
 <p><em>图 5　只把最右边一帧和文字配对，恰好会放过这条矛盾的样本。</em></p>
 <p>SVG 可以给路径命名，Three.js 可以分别控制物体和相机。用它们做教学视频，最有意思的地方是能把讲解和画面里的对象对应起来。比如重讲 Astropy 的例子，可以先高亮两条虚假依赖，等读者看清，再把两个 1 改成 0。把顺序颠倒，结尾同样正确，观众却再也看不见错误发生在哪儿。</p>
 <p><a href="https://arxiv.org/abs/2510.01174v1">Code2Video，表 1、表 4</a> 将分镜、Manim 程序和视觉审查接在一起。GPT-4.1 配置下，完整系统的美学分是 79.0，移除审查后是 72.5。代价是从直接生成到完整流程，每个主题平均耗时由 2.1 分钟增至 15.4 分钟。至于读者能否说清哪两条依赖错了，还需要单独测理解效果。</p>
@@ -313,11 +312,7 @@ remaining = delivered - 9
         <a href="../index.html" class="blog-back">← 返回博客列表</a>
       </article>
 </main>
-<script>
-document.getElementById('MathJax-script').addEventListener('error', function() {
-  document.getElementById('mathRenderWarning').classList.add('visible');
-});
-</script>
+
 <script src="../../js/site.js"></script>
 </body>
 </html>

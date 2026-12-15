@@ -1,8 +1,8 @@
 ---
 title: Anthropic Agent 架构全景解读
 date: 2026-04-01
-category: tech
-tags: [LLM, AI, Papers]
+category: longform
+tags: [智能体, 工程架构]
 excerpt: 从工具调用、自主循环与状态管理出发，梳理 Anthropic Agent 架构中 Harness、Session 和 Sandbox 等模块的职责与协作关系。
 ---
 

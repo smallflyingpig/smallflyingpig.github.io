@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const categoryLabels = { tech: '技术', essay: '随笔', other: '其他' };
+  const categoryLabels = { longform:'深度文章', note:'论文笔记', tech: '技术', essay: '随笔', other: '其他' };
 
   function normalizePosts(data) {
     if (!Array.isArray(data)) throw new Error('Invalid blog index');
@@ -65,7 +65,7 @@
     const view = doc.defaultView;
     const english = doc.querySelector?.('.top-nav')?.lang === 'en';
     if (english) {
-      Object.assign(categoryLabels, {tech:'Tech', essay:'Essays', other:'Other'});
+      Object.assign(categoryLabels, {longform:'Essays',note:'Paper notes',tech:'Tech', essay:'Journal', other:'Other'});
       categoryButtons.forEach(b => { b.textContent = categoryLabels[b.dataset.cat] || 'All'; });
     }
     const params = new URLSearchParams(view?.location.search);
@@ -106,6 +106,8 @@
         url.search = params.toString();
         if (url.href !== view.location.href) view.history.replaceState(null, '', url);
       }
+      tagFilter.closest?.('details').classList.toggle('selected', !!tag);
+      yearFilter.closest?.('details').classList.toggle('selected', !!year);
       const active = !!q || category !== 'all' || tag !== null || year !== null;
       clear.disabled = !active;
       const conditions = q ? ['搜索“' + search.value.trim() + '”'] : [];
@@ -204,6 +206,19 @@
         render();
       });
     });
+    const filters = doc.querySelector?.('.filters');
+    if (filters) {
+      function dismiss(event) {
+        const open = filters.querySelector('details[open]');
+        if (!open) return;
+        const selecting = event.target.closest('button') && open.contains(event.target);
+        const escape = event.key === 'Escape';
+        if (selecting || escape || !open.contains(event.target)) open.open = false;
+        if (selecting || escape) open.querySelector('summary').focus();
+      }
+      doc.addEventListener('click', dismiss);
+      doc.addEventListener('keydown', e => { if (e.key === 'Escape') dismiss(e); });
+    }
     search?.addEventListener('input', () => { if (posts.length) render(); });
     clear.addEventListener('click', function () {
       if (search) search.value = '';
