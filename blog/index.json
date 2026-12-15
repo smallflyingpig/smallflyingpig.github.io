@@ -1,5 +1,19 @@
 [
   {
+    "title": "从代码数据的组织，一窥智能的形成与演进",
+    "date": "2026-12-15",
+    "category": "tech",
+    "tags": [
+      "LLM",
+      "代码预训练",
+      "Repo-level",
+      "SWE",
+      "Code2Video"
+    ],
+    "excerpt": "同一批源码，换一种顺序，模型能多看到多少跨文件依赖？从 24 个开源仓库、39,099 个候选调用点出发，讨论代码补全、软件工程与视觉生成如何获得不同的学习信号。",
+    "slug": "code-data-and-intelligence"
+  },
+  {
     "title": "World Model：过去、现在和未来",
     "date": "2026-04-01",
     "category": "tech",
