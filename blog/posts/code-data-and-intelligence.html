@@ -97,9 +97,9 @@ MathJax = {
 <p>也许它在预训练里读过大量程序，学会了把多步问题拆开。也许它只写出了 <code>17 * 24 - 9</code>，由 Python 算出了答案。还有一种可能，模型第一次把题意读成了“每箱打碎 9 瓶”，直到发现程序扣掉了 153 瓶，才回头检查自己的假设。</p>
 <p>三次答对，在排行榜上都得一分。可如果明天要让模型再进步一点，这三种解释会把我们带到完全不同的地方。第一种要研究训练语料，第二种要设计工具接口，第三种要让模型有机会发现错误、修改方案。</p>
 <p><strong>代码在大语言模型发展中有一个特别之处。同一段程序，训练时可以读，答题时可以运行，出错时还可以拿来做实验。</strong> 从代码补全到软件工程智能体，再到用程序搭建三维场景，贯穿其中的变化，是人们逐渐把这三件事接在了一起。</p>
-<video controls playsinline preload="none" style="width:100%;height:auto" poster="../assets/code-data/explainer.png" src="../assets/code-data/explainer.mp4"></video>
+<video controls playsinline preload="none" style="width:100%;height:auto" poster="../assets/code-data/explainer.png" src="../assets/code-data/explainer.mp4?v=xiaoxiao1"></video>
 
-<p><a href="../assets/code-data/explainer.mp4">两分钟导读 · 中文旁白与字幕</a>　从一道数学题讲到修复软件，最后用一段动画看看，为什么只看答案会漏掉关键证据。</p>
+<p><a href="../assets/code-data/explainer.mp4?v=xiaoxiao1">视频导读（2 分 32 秒） · 晓晓合成旁白与中文字幕</a>　从一道数学题讲到修复软件，最后用一段动画看看，为什么只看答案会漏掉关键证据。</p>
 <h2 id="预训练时代码给语言模型多教了什么">预训练时，代码给语言模型多教了什么？<a class="headerlink" href="#预训练时代码给语言模型多教了什么" title="本节链接">&para;</a></h2>
 <p>一篇教程会说“只要找到一对符合条件的数，就可以停下来”。一个程序得把这句话展开。哪两个数可以组成一对？先比较哪一对？什么时候能断言一对也没有？</p>
 <pre><code class="language-python">from itertools import combinations
