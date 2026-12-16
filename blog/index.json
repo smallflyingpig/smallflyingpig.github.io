@@ -1,5 +1,18 @@
 [
   {
+    "title": "多打一对括号，模型为什么反而不会补全了？谈谈 Token 粘连",
+    "date": "2026-12-16",
+    "category": "longform",
+    "tags": [
+      "Tokenizer",
+      "代码补全",
+      "预训练",
+      "推理"
+    ],
+    "excerpt": "给模型看过 def main():，再让它照抄。光标从函数名移到右括号后，答案只剩一个冒号，任务却可能更难。沿着这个冒号，看看分词怎样改变了模型对下一个字符的判断。",
+    "slug": "partial-token-problem"
+  },
+  {
     "title": "从代码数据的组织，一窥智能的形成与演进",
     "date": "2026-12-15",
     "category": "longform",

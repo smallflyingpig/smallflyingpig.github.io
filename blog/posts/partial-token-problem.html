@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多打一对括号，模型为什么反而不会补全了？谈谈 Token 粘连 - Jiguo Li</title>
+<meta name="description" content="给模型看过 def main():，再让它照抄。光标从函数名移到右括号后，答案只剩一个冒号，任务却可能更难。沿着这个冒号，看看分词怎样改变了模型对下一个字符的判断。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&amp;family=Source+Serif+4:wght@600;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/main.css">
+<link rel="stylesheet" href="../../css/blog.css">
+<link rel="shortcut icon" href="../../jiguo.ico">
+
+<!-- MathJax for LaTeX rendering -->
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true,
+    processEnvironments: true
+  },
+  svg: {
+    fontCache: 'global'
+  }
+};
+</script>
+</head>
+<body class="blog-post-page">
+<nav class="top-nav">
+  <div class="bar">
+    <a class="brand" href="../../index_ch.html"><svg width="31" height="32" viewBox="0 0 32 32" aria-hidden="true"><path stroke="currentColor" stroke-width="3" fill="none" d="M2 19a6 6 0 0 0 12 0V5H6m15 0v20h10"/><circle cx="28" cy="9" r="3" fill="#ba913e"/></svg>Jiguo Li</a>
+    <button id="menu" aria-expanded="false" aria-controls="primary" aria-label="导航菜单"><span></span></button>
+    <div class="primary-nav" id="primary" aria-label="主导航">
+      <a href="../../index_ch.html">主页</a>
+      <a href="../../blog/index.html" class="active" aria-current="page">博客</a>
+      <a href="../../index_ch.html#pub">研究</a>
+      <a href="../../index_ch.html#profile">关于</a>
+    </div>
+    <div class="language-switch" aria-label="导航语言">
+      <span aria-current="true">中文</span>
+      <a href="?lang=en">EN</a>
+    </div>
+  </div>
+</nav>
+<div id="progress" aria-hidden="true"></div>
+<main class="reading">
+    <nav class="article-toc" aria-label="文章目录"><details open><summary class="article-toc-label">本文目录</summary><div class="toc">
+<ul>
+<li><a href="#一对括号两个信号">一对括号，两个信号</a></li>
+<li><a href="#同一串文字为什么能差三千万倍">同一串文字，为什么能差三千万倍？</a></li>
+<li><a href="#先问在哪里会遇到再问遇到后有多难">先问在哪里会遇到，再问遇到后有多难</a></li>
+<li><a href="#少一个下划线真的会让程序跑错吗">少一个下划线，真的会让程序跑错吗？</a></li>
+<li><a href="#推理时怎样让冒号重新成为候选">推理时，怎样让冒号重新成为候选？</a><ul>
+<li><a href="#回退一个-token再把括号当作约束">回退一个 token，再把括号当作约束</a></li>
+<li><a href="#回退多个-token逐段匹配已有字符">回退多个 token，逐段匹配已有字符</a></li>
+<li><a href="#把所有能解释前缀的路径放回计算">把所有能解释前缀的路径放回计算</a></li>
+</ul>
+</li>
+<li><a href="#训练时能不能让模型见过光标">训练时，能不能让模型见过光标？</a><ul>
+<li><a href="#保留高频组合偶尔拆开">保留高频组合，偶尔拆开</a></li>
+<li><a href="#先在文本中挖空再分别分词">先在文本中挖空，再分别分词</a></li>
+<li><a href="#为什么不干脆禁止合并">为什么不干脆禁止合并？</a></li>
+</ul>
+</li>
+<li><a href="#为什么验证损失可能一直看不见它">为什么验证损失可能一直看不见它？</a></li>
+</ul>
+</div>
+</details></nav>
+      <article class="blog-detail-content">
+        <header class="blog-detail-header">
+          <h1 class="blog-detail-title">多打一对括号，模型为什么反而不会补全了？谈谈 Token 粘连</h1>
+          <div class="blog-card-meta"><time class="blog-card-date" datetime="2026-12-16">2026-12-16</time><span class="blog-card-cat longform">深度文章</span></div>
+          <div class="blog-card-tags"><span class="tag-item">Tokenizer</span> <span class="tag-item">代码补全</span> <span class="tag-item">预训练</span> <span class="tag-item">推理</span></div>
+        </header>
+        <div class="math-render-warning" id="mathRenderWarning" role="status">公式组件加载失败，请刷新页面后重试。</div>
+        <div class="blog-detail-body"><p>请把第一行代码原样抄到第二行，接着光标往下写。竖线表示光标。</p>
+<pre><code class="language-text">def main():
+def main|
+</code></pre>
+<p>还差三个字符。现在我帮你写两个。</p>
+<pre><code class="language-text">def main():
+def main()|
+</code></pre>
+<p>只剩一个冒号。对人来说，第二次用不着再想括号里有没有参数。对语言模型来说，我刚写下的两个括号，却可能把它最熟悉的答案从候选里排除了。</p>
+<p>Hao Xu 等人在 <a href="https://arxiv.org/pdf/2601.23223">Are you going to finish that?</a> 中做了一组类似的复述实验。在专门筛出的 Python 代码切分点上，Qwen3-32B 从完整 token 边界开始抄，局部准确率是 <strong>88.48%</strong>。再多给它一部分正确字符，让光标停在同一个 token 内部，准确率掉到 <strong>5.05%</strong>。</p>
+<p>我最感兴趣的是，模型到底从那两个括号里读出了什么信息？</p>
+<h2 id="一对括号两个信号">一对括号，两个信号<a class="headerlink" href="#一对括号两个信号" title="本节链接">&para;</a></h2>
+<p>假设分词器把连续的三个符号 <code>():</code> 合成一个 token。用方括号表示一个 token，空格保留在括号里。</p>
+<pre><code class="language-text">完整代码    def main():    [def] [ main] [():]
+第一次输入  def main      [def] [ main]
+第二次输入  def main()    [def] [ main] [()]
+</code></pre>
+<p>第一次，模型只要选中 <code>[():]</code>，三个字符就都有了。第二次，推理程序已经把 <code>[()]</code> 放进了上下文。如果模型再选 <code>[():]</code>，屏幕上就会出现 <code>def main()():</code>。它得另找一条路，单独输出冒号，或者输出以冒号开头的更长 token。</p>
+<p>麻烦在于，训练时每当这三个符号按上面的规则合并，模型得到的监督都是在 <code>[ main]</code> 后预测 <code>[():]</code>。同一条样本从来没有教过它在 <code>[()]</code> 后预测 <code>[:]</code>。哪怕把这条代码重复一百万遍，后一种监督还是零次。</p>
+<p>更微妙的是，独立出现的 <code>[()]</code> 还提供了一条线索。如果后面紧跟冒号，分词器往往早已把它们合并了。既然这里看到了一个完整的 <code>[()]</code>，接下来也许是换行、另一个调用，或者表达式的结尾。</p>
+<p><strong>用户只说了“我已经写到右括号”。推理程序还替用户补了一句“这里恰好是一个 token 的结尾”。</strong> 后一句有时是错的。模型越熟悉训练时的分词规律，就越可能认真对待它。</p>
+<p>这就是本文所说的 Token 粘连，论文称为 Partial Token Problem。多个字符共用一个 token 本来很有用。困难出现在我们需要从它的中间继续生成时。</p>
+<h2 id="同一串文字为什么能差三千万倍">同一串文字，为什么能差三千万倍？<a class="headerlink" href="#同一串文字为什么能差三千万倍" title="本节链接">&para;</a></h2>
+<p>上面的方括号是简化示意。<a href="https://arxiv.org/pdf/2601.23223#page=3">论文第 2 节</a> 给了一个可以看清概率差异的实测例子。让 Llama-3.2-1B 补全 <code>natural language processin</code>，最后只差一个 <code>g</code>。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>同一段完整文本的两条编码路径</th>
+<th style="text-align: right;">整条路径的概率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[ natural] [ language] [ processing]</code></td>
+<td style="text-align: right;">4.77 × 10⁻⁸</td>
+</tr>
+<tr>
+<td><code>[ natural] [ language] [ process] [in] [g]</code></td>
+<td style="text-align: right;">1.58 × 10⁻¹⁵</td>
+</tr>
+</tbody>
+</table></div>
+<p>两条路径解码后完全相同，概率却相差约 3020 万倍。这个倍数比较的是<strong>整条 token 序列</strong>。单看光标后的第一步，模型给 <code>g</code> 的条件概率是 0.002。</p>
+<p>这里有两个容易混在一起的操作。假设已经输入文本 x，希望接下来出现文本 y。用 E 表示分词，用 D 表示解码，Z 表示模型随机生成的 token 序列。</p>
+<ol>
+<li>普通生成先算出 E(x)，再要求 Z 的开头必须是这串固定的 token。</li>
+<li>文本补全只要求 D(Z) 的开头读起来正好是 x。最后一个 token 可以越过光标。</li>
+</ol>
+<p>用 P_prefix(s) 表示模型生成的文本以 s 开头的概率，那么我们关心的是：</p>
+<pre><code class="language-text">P(后续以 y 开头 | 已读到 x) = P_prefix(x + y) / P_prefix(x)
+</code></pre>
+<p>分母要把所有能覆盖 x 的路径算进去。例如读到 <code>process</code> 时，<code>[process]</code>、<code>[processing]</code>、<code>[processor]</code> 都有可能解释已经看到的字符。选定第一条路径以后，后两条就不再参与竞争了。即使模型仍然能拼出 <code>ing</code>，它用到的也是另一条路径的概率。</p>
+<p>这还解释了一个反直觉的结果。<a href="https://arxiv.org/pdf/2601.23223#page=7">论文图 2</a> 中，扩大模型规模没有稳定缩小这类损失。作者猜测，更大的模型可能更充分地学会了分词规律。这个解释符合上面的例子，但图中的规模对比本身不能证明因果关系。</p>
+<h2 id="先问在哪里会遇到再问遇到后有多难">先问在哪里会遇到，再问遇到后有多难<a class="headerlink" href="#先问在哪里会遇到再问遇到后有多难" title="本节链接">&para;</a></h2>
+<p>看到“Python 有 68% 的边界发生粘连”，我首先想知道分母是什么。</p>
+<p><a href="https://arxiv.org/pdf/2601.23223#page=4">论文表 1</a> 从 CodeXGLUE 的六种语言各抽取 200 个片段，在每个标点字符之后画一条线，检查它有没有切进某个 token。比如 <code>():</code> 合成一个 token，三个标点右侧的线就有两条落在内部。中文和德语各取 1000 条维基百科文本，分别用 Jieba 和 CharSplit 确定词或复合词成分的边界。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>分词器</th>
+<th style="text-align: right;">中文</th>
+<th style="text-align: right;">德语</th>
+<th style="text-align: right;">Python</th>
+<th style="text-align: right;">Java</th>
+<th style="text-align: right;">JavaScript</th>
+<th style="text-align: right;">Go</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen3</td>
+<td style="text-align: right;">19.96%</td>
+<td style="text-align: right;">6.51%</td>
+<td style="text-align: right;">68.08%</td>
+<td style="text-align: right;">65.31%</td>
+<td style="text-align: right;">61.35%</td>
+<td style="text-align: right;">55.75%</td>
+</tr>
+<tr>
+<td>DeepSeek-V3</td>
+<td style="text-align: right;">23.43%</td>
+<td style="text-align: right;">4.38%</td>
+<td style="text-align: right;">63.55%</td>
+<td style="text-align: right;">60.66%</td>
+<td style="text-align: right;">57.90%</td>
+<td style="text-align: right;">52.07%</td>
+</tr>
+<tr>
+<td>Llama 3</td>
+<td style="text-align: right;">24.50%</td>
+<td style="text-align: right;">37.84%</td>
+<td style="text-align: right;">68.08%</td>
+<td style="text-align: right;">65.31%</td>
+<td style="text-align: right;">61.35%</td>
+<td style="text-align: right;">55.75%</td>
+</tr>
+<tr>
+<td>Gemma</td>
+<td style="text-align: right;">14.12%</td>
+<td style="text-align: right;">3.40%</td>
+<td style="text-align: right;">25.11%</td>
+<td style="text-align: right;">24.90%</td>
+<td style="text-align: right;">23.81%</td>
+<td style="text-align: right;">16.21%</td>
+</tr>
+</tbody>
+</table></div>
+<p>程序员很少在每个标点之后以同样的概率停下。有人习惯打出点号等编辑器补全方法名，有人的编辑器会自动配对括号，还有人经常在变量名中间改字。最后一种情况甚至没有进入这张代码统计表。要估算实际请求的暴露率，还需要知道光标通常停在哪里。</p>
+<p>第二个问题是，已经切进 token 的那些位置有多难？作者从 MBPP 随机取了 300 条样本，一个函数可以贡献多个切分点。对每个切分点，模型贪心生成三个 token，检查解码结果的开头是否补齐了被截断的那一小段。回退到左侧完整边界时，则要求生成整个跨界 token 的文本。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>模型</th>
+<th style="text-align: right;">切分点数</th>
+<th style="text-align: right;">从完整边界抄</th>
+<th style="text-align: right;">从内部抄</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen3-32B</td>
+<td style="text-align: right;">5,223</td>
+<td style="text-align: right;">88.48%</td>
+<td style="text-align: right;">5.05%</td>
+</tr>
+<tr>
+<td>Llama-3.1-8B</td>
+<td style="text-align: right;">5,863</td>
+<td style="text-align: right;">99.23%</td>
+<td style="text-align: right;">5.20%</td>
+</tr>
+<tr>
+<td>OLMo2-7B</td>
+<td style="text-align: right;">5,863</td>
+<td style="text-align: right;">99.28%</td>
+<td style="text-align: right;">6.65%</td>
+</tr>
+<tr>
+<td>Gemma-3-4B-PT</td>
+<td style="text-align: right;">2,325</td>
+<td style="text-align: right;">99.56%</td>
+<td style="text-align: right;">3.95%</td>
+</tr>
+<tr>
+<td>Mistral-Nemo</td>
+<td style="text-align: right;">4,729</td>
+<td style="text-align: right;">99.76%</td>
+<td style="text-align: right;">4.96%</td>
+</tr>
+</tbody>
+</table></div>
+<p>数据来自<a href="https://arxiv.org/pdf/2601.23223#page=6">表 3</a>。其中 Qwen3 两列相减为 83.43 个百分点，与表 4 一致。表 3 的差值栏误写为 87.60。各模型根据自己的分词器筛题，样本集合也随之改变，适合看同一行的落差。</p>
+<p>Gemma 是个很好的例子。它在 Python 中跨过的标点边界少得多，可一旦碰上，依然很难接对。<strong>少遇到这个问题，和遇到以后能处理好，是两种不同的能力。</strong> 也不能拿第一张表的 68.08% 乘以第二张表的准确率降幅，去估计编辑器会损失多少次成功补全。</p>
+<p>中文里，用户完全可以在一个词结束后停下，却恰好落在跨词 token 内部。Qwen3-32B 在 2,304 个中文复述切分点上，准确率从 93.92% 降到 15.36%。普通聊天常用特殊 token 分隔用户消息与助手回复，直接跨过这条分隔线的机会很少。翻译补全、助手回复预填和编辑器续写则会把光标留在自然文本中。</p>
+<h2 id="少一个下划线真的会让程序跑错吗">少一个下划线，真的会让程序跑错吗？<a class="headerlink" href="#少一个下划线真的会让程序跑错吗" title="本节链接">&para;</a></h2>
+<p>原论文观察到了几种有趣的错误。模型把 <code>.append</code> 写成 <code>. append</code>，把 <code>__init__</code> 写成 <code>_init__</code>，也会把中文的“一半”换成“1/2”。精确复述会把它们都判错，后果却很不一样。</p>
+<p>Python 允许点号与属性名之间有空格。少了一个下划线的初始化方法也能通过语法检查，但创建对象时，Python 不会把它当成 <code>__init__</code> 调用。只看字符串匹配容易夸大第一种错误，只跑语法检查又会漏掉第二种。</p>
+<p><a href="https://arxiv.org/pdf/2601.23223#page=12">原论文附录 A</a> 去掉了可供照抄的答案，只给函数说明和部分代码。Qwen3-32B 的局部命中率从 71.02% 降至 5.20%。这个设置更接近补全，但一个函数可以有多种正确写法。要知道代码究竟能不能用，还得运行测试。</p>
+<p>Athiwaratkun 等人在 <a href="https://arxiv.org/pdf/2403.08688#page=6">Token Alignment via Character Matching for Subword Completion</a> 中，专门把 MBXP 的前缀截在单词或标点组合内部，比较同一个 StarCoder 开启字符对齐前后的 pass@1。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>截断位置</th>
+<th style="text-align: right;">Python</th>
+<th style="text-align: right;">Java</th>
+<th style="text-align: right;">JavaScript</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单词内部</td>
+<td style="text-align: right;">30.25% → 56.58%</td>
+<td style="text-align: right;">25.40% → 52.17%</td>
+<td style="text-align: right;">30.74% → 49.31%</td>
+</tr>
+<tr>
+<td>标点组合内部</td>
+<td style="text-align: right;">45.10% → 59.35%</td>
+<td style="text-align: right;">31.78% → 48.80%</td>
+<td style="text-align: right;">24.23% → 46.03%</td>
+</tr>
+</tbody>
+</table></div>
+<p>对照组同样值得看。Python 单词截断组提升了 26.33 个百分点，完整单词对照组只从 53.40% 变成 54.32%。Java 的完整单词对照组甚至从 51.37% 降到 49.54%。字符对齐的收益集中在特定输入上，不能把这些增幅套到标准 MBXP 的所有题目上。</p>
+<h2 id="推理时怎样让冒号重新成为候选">推理时，怎样让冒号重新成为候选？<a class="headerlink" href="#推理时怎样让冒号重新成为候选" title="本节链接">&para;</a></h2>
+<h3 id="回退一个-token再把括号当作约束">回退一个 token，再把括号当作约束<a class="headerlink" href="#回退一个-token再把括号当作约束" title="本节链接">&para;</a></h3>
+<p>回到开头的 <code>def main()</code>。Token Healing 暂时从模型上下文撤下最后的 <code>[()]</code>，记住它对应的两个字符。然后让模型从 <code>def main</code> 继续生成，只允许与这两个字符匹配的候选。</p>
+<pre><code class="language-text">模型保留的上下文    def main
+必须匹配的文字      ()
+模型选中的 token    ():
+已经显示给用户      ()
+真正追加的文字      :
+</code></pre>
+<p>屏幕上的括号一直都在。变化发生在解码器里，它重新获得了选择 <code>[():]</code> 的机会。</p>
+<p>只回退一步也有盲区。输入 <code>processin</code> 已经被拆成 <code>[process] [in]</code> 时，撤下 <code>[in]</code> 仍然保留了 <code>[process]</code>。要选中完整的 <code>[processing]</code>，至少还得再退一步。</p>
+<h3 id="回退多个-token逐段匹配已有字符">回退多个 token，逐段匹配已有字符<a class="headerlink" href="#回退多个-token逐段匹配已有字符" title="本节链接">&para;</a></h3>
+<p>前面 MBXP 实验采用的 Token Alignment 允许回退多个 token。每走一步，都检查候选与尚未匹配的文字是否兼容。短候选可以先消耗一部分文字，长候选可以一次越过光标。等已有字符全部匹配后，再按普通方式生成。</p>
+<p>多退几步扩大了能找回的路径范围，但仍要决定退多远。即便路径都在，逐步过滤候选再归一化，也未必给出了所有路径在完整前缀条件下应有的权重。</p>
+<h3 id="把所有能解释前缀的路径放回计算">把所有能解释前缀的路径放回计算<a class="headerlink" href="#把所有能解释前缀的路径放回计算" title="本节链接">&para;</a></h3>
+<p><a href="https://openreview.net/attachment?id=DM8D9Nq9uO&amp;name=pdf">ByteSampler</a> 直接求解前面的文本条件概率。它用树表示能覆盖输入字节串的有效 token 路径，按模型概率处理这些可能性。越过光标、到达模型自己选择的 token 边界后，就可以继续按 token 生成。这个过程不要求把基座重新训练成逐字节模型。</p>
+<p><a href="https://arxiv.org/pdf/2601.23223#page=8">原论文表 4</a> 给出了 Qwen3-32B 在同一复述任务上的结果。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>领域</th>
+<th style="text-align: right;">直接续写</th>
+<th style="text-align: right;">Token Healing</th>
+<th style="text-align: right;">ByteSampler</th>
+<th style="text-align: right;">ByteSampler 平均额外前向次数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>中文</td>
+<td style="text-align: right;">15.36%</td>
+<td style="text-align: right;">99.08%</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">0.65</td>
+</tr>
+<tr>
+<td>德语</td>
+<td style="text-align: right;">16.43%</td>
+<td style="text-align: right;">83.16%</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">1.17</td>
+</tr>
+<tr>
+<td>代码</td>
+<td style="text-align: right;">5.05%</td>
+<td style="text-align: right;">94.09%</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">1.12</td>
+</tr>
+</tbody>
+</table></div>
+<p>为什么修复后能超过从完整边界开始抄的 88.48%？第一次模型只看到了 <code>def main</code>，还要猜括号里有没有参数。修复后的模型用上了用户已经写出的 <code>()</code>，这个歧义消失了。</p>
+<p>表里的 100% 只说明模型在这些复述样本中补齐了目标片段。精确采样保证的是条件分布，模型依然可能在开放题里选错算法。额外前向次数也不能直接换算成首字延迟，候选分支能否批处理、缓存能否共享都会影响耗时。</p>
+<h2 id="训练时能不能让模型见过光标">训练时，能不能让模型见过光标？<a class="headerlink" href="#训练时能不能让模型见过光标" title="本节链接">&para;</a></h2>
+<h3 id="保留高频组合偶尔拆开">保留高频组合，偶尔拆开<a class="headerlink" href="#保留高频组合偶尔拆开" title="本节链接">&para;</a></h3>
+<p><a href="https://arxiv.org/pdf/2412.19437#page=22">DeepSeek-V3 技术报告第 4.1 节</a> 记录了一个具体的取舍。新分词器把标点和换行合成 token，提高了压缩率。多行提示词在最后一行没有换行时，却容易出现边界偏差，尤其是在 few-shot 评测里。训练时，团队随机拆开一部分这样的组合。</p>
+<p>用一个简化例子看，同一段文本可以提供两种监督。</p>
+<pre><code class="language-text">通常编码    [def] [ main] [():\n]
+偶尔拆开    [def] [ main] [():] [\n]
+</code></pre>
+<p>第二种编码专门教模型在冒号后预测换行。它还没有教会模型在右括号后预测冒号。<strong>拆在哪里，决定了哪些光标位置能获得新的训练信号。</strong></p>
+<p>技术报告没有公开拆分比例和独立消融结果。更一般的 <a href="https://aclanthology.org/2020.acl-main.170/">BPE-Dropout</a> 会在分词过程中随机跳过部分合并操作，覆盖更广的切法。它对这个具体问题能带来多少收益，仍缺少直接对照。</p>
+<h3 id="先在文本中挖空再分别分词">先在文本中挖空，再分别分词<a class="headerlink" href="#先在文本中挖空再分别分词" title="本节链接">&para;</a></h3>
+<p>填空训练（Fill-in-the-Middle，FIM）里，有一个很容易忽略的实现顺序。假设希望模型补出冒号，竖线标记空缺的左右两端。</p>
+<pre><code class="language-text">def main()|:|
+    return 0
+</code></pre>
+<p>如果先把完整文件编码为 token，再随机抽两个 token 下标，藏在 <code>[():]</code> 里的冒号永远不会单独成为空缺。把采样次数提高十倍也没用。反过来，先在原始文本上选字符位置，再分别编码左侧、空缺和右侧，就能构造出这样的训练题。</p>
+<p><a href="https://arxiv.org/pdf/2207.14255#page=12">OpenAI 的 FIM 论文表 2</a> 比较了三种训练切分方式。下表是论文中等规模模型的测试通过率。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>训练时怎样选空缺</th>
+<th style="text-align: right;">单行填空</th>
+<th style="text-align: right;">多行填空</th>
+<th style="text-align: right;">任意片段填空</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>按行</td>
+<td style="text-align: right;">58.6%</td>
+<td style="text-align: right;">26.9%</td>
+<td style="text-align: right;">1.5%</td>
+</tr>
+<tr>
+<td>按 token</td>
+<td style="text-align: right;">54.8%</td>
+<td style="text-align: right;">24.2%</td>
+<td style="text-align: right;">10.2%</td>
+</tr>
+<tr>
+<td>按字符</td>
+<td style="text-align: right;">55.7%</td>
+<td style="text-align: right;">25.0%</td>
+<td style="text-align: right;">32.1%</td>
+</tr>
+</tbody>
+</table></div>
+<p>按字符切分在任意片段上比按 token 切分高 21.9 个百分点。整行任务中，按行训练仍然最好。不同切法也改变了空缺的长度和内容分布，不能把 21.9 个百分点全归给粘连。更稳妥的结论是，训练中允许光标出现在哪里，会影响模型擅长哪一种编辑。</p>
+<h3 id="为什么不干脆禁止合并">为什么不干脆禁止合并？<a class="headerlink" href="#为什么不干脆禁止合并" title="本节链接">&para;</a></h3>
+<p>禁止跨换行合并，能消除一类错位。禁止所有标点合并，又会拆散 <code>!=</code>、<code>-&gt;</code> 等常见操作符。继续拆标识符，最终还要面对用户把光标放在任意两个字母之间的情况。</p>
+<p>压缩的收益是真实的。假设候选组合占全部 token 的 10%，随机拆其中 20%，每个平均拆成 2.5 个，序列就会增长 3%。固定训练 token 预算时，能读到的原始文本约减少 2.91%。这是一个算例，具体代价取决于语料和词表。</p>
+<p>还有一个容易忽略的成本。上下文长度固定时，同一段代码多占了几个 token，窗口最远端的一条函数定义就可能被挤出去。评估分词方案时，既要看光标附近能不能补对，也要看窗口里还装得下多少相关代码。</p>
+<h2 id="为什么验证损失可能一直看不见它">为什么验证损失可能一直看不见它？<a class="headerlink" href="#为什么验证损失可能一直看不见它" title="本节链接">&para;</a></h2>
+<p>如果训练集与验证集都把 <code>():</code> 合成一个 token，验证损失会反复检查模型能否在函数名后预测整个组合。模型在右括号后会不会写冒号，可能从未被考过。</p>
+<p>给定上下文计算条件似然时，这种差别更加具体。设上下文是 <code>def main()</code>，目标以冒号开始。若整体分词产生 <code>[():]</code>，它同时含有两个已知字符和一个待预测字符。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>计分做法</th>
+<th>实际计入了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>整体分词，屏蔽跨界 token</td>
+<td>漏掉了待预测的冒号</td>
+</tr>
+<tr>
+<td>整体分词，保留跨界 token</td>
+<td>连已知的两个括号也一起打分</td>
+</tr>
+<tr>
+<td>左右分别分词再拼接</td>
+<td>测量固定输入 token 后的生成路径，可能正好触发粘连</td>
+</tr>
+<tr>
+<td>按文本前缀计算条件概率</td>
+<td>对能解释已知字符的路径加权，计算更复杂</td>
+</tr>
+</tbody>
+</table></div>
+<p>如果目标是复现普通推理接口的行为，固定输入 token 很有意义。如果要衡量模型给同一段文本续写分配了多少概率，就需要考虑其他兼容路径。换成每字节平均损失可以统一长度单位，却不会自动找回被排除的路径。</p>
+<p>回到开头，那个冒号其实可以出三道题。给出 <code>def main</code>，考模型会不会写完整的函数头。给出 <code>def main()</code>，考它能不能从用户停下的地方接着写。保留用户已经输入的字符，再让解码器重选最后一个 token，考原来的失败有多少可以靠改变解码方式挽回。</p>
+<p>三道题的最终答案可以一模一样。区分它们，才知道模型究竟在哪一步丢掉了那个冒号。</p></div>
+        <a href="../index.html" class="blog-back">← 返回博客列表</a>
+      </article>
+</main>
+
+<script src="../../js/site.js"></script>
+</body>
+</html>
