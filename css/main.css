@@ -38,7 +38,7 @@ h1,h2,h3,.brand,.paper strong { font-family:var(--serif); line-height:1.25; }
 .section, .pub-card[id] { scroll-margin-top: calc(var(--top-nav-height) + 20px); }
 
 .intro { flex-direction:row-reverse; padding:42px 0; justify-content:space-between; gap:32px; }
-.portrait { width:118px; height:142px; object-fit:cover; border-radius:6px; margin-right:4%; }
+.portrait { width:120px; height:150px; object-fit:cover; border-radius:6px; margin-right:4%; }
 .bio { max-width:78%; }
 .bio h1,.archive h1 { font-size:clamp(38px,4vw,52px); letter-spacing:-.03em; }
 .bio small { font-size:.45em; font-weight:400; letter-spacing:0; margin-left:10px; color:var(--text-muted); }
@@ -136,7 +136,7 @@ h1,h2,h3,.brand,.paper strong { font-family:var(--serif); line-height:1.25; }
   .actions { gap:4px 15px; }
   .story p { font-size:15px; }
   .social { gap:20px; }
-  .portrait { width:76px; height:90px; }
+  .portrait { width:76px; height:95px; }
   .bio { display:contents; }
   .bio small { display:block; margin:4px 0; }
   .bio p,.social { grid-column:1/-1; margin:0; }
