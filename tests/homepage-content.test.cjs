@@ -103,14 +103,27 @@ test('News links to distinct publications and keeps both languages in sync', () 
   }
 });
 
-test('all pages point to the portrait browser and touch icons', () => {
+test('all tabs use a blank icon while the phone shortcut keeps the portrait', () => {
   const pages = ['index.html','index_ch.html','blog/index.html',
     ...readdirSync(path.join(root, 'blog/posts')).filter(name => name.endsWith('.html')).map(name => 'blog/posts/' + name)];
   for (const file of pages) {
     const html = readFileSync(path.join(root,file), 'utf8');
-    for (const [rel,asset] of [['icon','favicon.ico'],['apple-touch-icon','img/apple-touch-icon.png']]) {
-      const href = html.match(new RegExp('<link rel="' + rel + '"[^>]*href="([^"]+)"'))[1];
-      assert.equal(path.resolve(root,path.dirname(file),href.split('?')[0]), path.join(root,asset));
-    }
+    assert.match(html, /<link rel="icon" href="data:image\/svg\+xml,%3Csvg/);
+    assert.doesNotMatch(html, /(?:favicon|jiguo)\.ico/);
+    const href = html.match(/<link rel="apple-touch-icon"[^>]*href="([^"]+)"/)[1];
+    assert.equal(path.resolve(root,path.dirname(file),href), path.join(root,'img/apple-touch-icon.png'));
+  }
+});
+
+test('the five new works appear once in both publications lists with matching authors', () => {
+  for (const id of ['2608.10021', '2608.08650', '10.1109/ICIVC70586.2026.11686488', '2601.09382', '2510.21244']) {
+    const cards = [english, chinese].map(page => {
+      const matches = section(page, 'pub').split('class="pub-card').filter(card => card.includes(id));
+      assert.equal(matches.length, 1);
+      assert.match(matches[0], /<strong>Jiguo Li<\/strong>/);
+      assert.match(matches[0], id.startsWith('10.') ? /ICIVC 2026/ : /arXiv (preprint|预印本) 20/);
+      return matches[0].split('<span class="pub-venue')[0];
+    });
+    assert.equal(cards[0], cards[1]);
   }
 });
