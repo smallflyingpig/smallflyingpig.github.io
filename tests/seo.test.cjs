@@ -46,7 +46,7 @@ test('ProfilePage JSON-LD identifies one person across both language pages', () 
 test('homepages expose localized Open Graph and Twitter metadata', () => {
   for (const html of [english, chinese]) {
     assert.match(html, /<meta property="og:type" content="profile">/);
-    assert.match(html, /<meta property="og:image" content="https:\/\/smallflyingpig\.github\.io\/img\/jiguo-academic\.jpg">/);
+    assert.match(html, /<meta property="og:image" content="https:\/\/smallflyingpig\.github\.io\/img\/jiguo-ivory\.jpg">/);
     assert.match(html, /<meta name="twitter:card" content="summary">/);
   }
   assert.match(english, /<meta property="og:locale" content="en_US">/);
