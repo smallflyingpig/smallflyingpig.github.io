@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 244" width="640" height="244">
+<title>光标左侧已固定，点号无法再参与合并</title>
+<rect width="640" height="244" fill="#f5f7fa" rx="16"/>
+<g font-family="system-ui,sans-serif" fill="#274058" font-size="23"><text x="22" y="59">整行编码</text>
+<rect x="138" y="24" width="68" height="54" rx="8" fill="#dee7f5" />
+<text x="172" y="60" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">obj</text>
+<rect x="214" y="24" width="148" height="54" rx="8" fill="#c3ede2" />
+<text x="288" y="60" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#065e52">.getName</text>
+<rect x="370" y="24" width="52" height="54" rx="8" fill="#dee7f5" />
+<text x="396" y="60" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">()</text>
+<text x="22" y="137">分开编码</text>
+<rect x="138" y="102" width="68" height="54" rx="8" fill="#dee7f5" />
+<text x="172" y="138" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">obj</text>
+<rect x="214" y="102" width="39" height="54" rx="8" fill="#dee7f5" />
+<text x="233.5" y="138" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">.</text>
+<path d="M266 97v64" stroke="#ca4518" stroke-width="4"/>
+<rect x="279" y="102" width="132" height="54" rx="8" fill="#c3ede2" />
+<text x="345" y="138" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#065e52">getName</text>
+<rect x="419" y="102" width="52" height="54" rx="8" fill="#c3ede2" />
+<text x="445" y="138" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#065e52">()</text>
+<path d="M22 177h596" stroke="#ced9e3"/><text x="22" y="219" font-size="22">光标左侧已固定，点号无法再参与合并</text></g></svg>

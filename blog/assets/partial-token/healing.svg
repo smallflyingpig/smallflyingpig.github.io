@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+<title>只返回 getName，已有的点号仍然保留</title>
+<rect width="640" height="400" fill="#f5f7fa" rx="16"/>
+<g font-family="system-ui,sans-serif" fill="#274058" font-size="23"><text x="22" y="59">输入</text>
+<rect x="138" y="24" width="68" height="54" rx="8" fill="#dee7f5" />
+<text x="172" y="60" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">obj</text>
+<rect x="214" y="24" width="39" height="54" rx="8" fill="#dee7f5" />
+<text x="233.5" y="60" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">.</text>
+<path d="M266 19v64" stroke="#ca4518" stroke-width="4"/>
+<text x="22" y="137">回退</text>
+<rect x="138" y="102" width="68" height="54" rx="8" fill="#dee7f5" />
+<text x="172" y="138" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">obj</text>
+<path d="M219 97v64" stroke="#ca4518" stroke-width="4"/>
+<rect x="232" y="102" width="39" height="54" rx="8" fill="#fff3e6" stroke="#ba530e" stroke-dasharray="5 3"/>
+<text x="251.5" y="138" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#963a00">.</text>
+<text x="22" y="215">重选</text>
+<rect x="138" y="180" width="68" height="54" rx="8" fill="#dee7f5" />
+<text x="172" y="216" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">obj</text>
+<rect x="214" y="180" width="148" height="54" rx="8" fill="#c3ede2" />
+<text x="288" y="216" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#065e52">.getName</text>
+<text x="22" y="293">仅返回</text>
+<path d="M143 253v64" stroke="#ca4518" stroke-width="4"/>
+<text x="166" y="294" font-family="Menlo,Consolas,monospace" font-size="25" fill="#065e52">getName</text>
+<path d="M22 333h596" stroke="#ced9e3"/><text x="22" y="375" font-size="22">用户看到 obj.getName，点号只出现一次</text></g></svg>

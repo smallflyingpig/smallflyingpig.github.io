@@ -1,15 +1,15 @@
 [
   {
-    "title": "换行、点号和尖括号，为什么能改变基座模型的评测分数？",
+    "title": "Token 粘连是怎么发生的？从基座模型评测到解码与训练策略",
     "date": "2026-12-16",
     "category": "longform",
     "tags": [
+      "Token 粘连",
       "基座模型评测",
-      "Tokenizer",
       "代码补全",
-      "长上下文"
+      "预训练"
     ],
-    "excerpt": "从 MMLU、CrossCodeEval 和 LongEval 的三个小改动出发，辨别 Token 粘连、答题格式和判分带来的分差，讨论评测、解码和预训练各能解决什么。",
+    "excerpt": "MMLU 的换行、CrossCodeEval 的点号、LongEval 的尖括号，哪些分差能用 Token 粘连解释？从分词图看懂边界偏差，再比较 Token Healing、ByteSampler、随机拆分与字符级 FIM。",
     "slug": "partial-token-problem"
   },
   {

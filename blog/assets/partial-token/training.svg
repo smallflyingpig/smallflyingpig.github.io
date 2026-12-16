@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 322" width="640" height="322">
+<title>切分位置不同，训练时要预测的内容也不同</title>
+<rect width="640" height="322" fill="#f5f7fa" rx="16"/>
+<g font-family="system-ui,sans-serif" fill="#274058" font-size="23"><text x="22" y="59">常规编码</text>
+<rect x="138" y="24" width="68" height="54" rx="8" fill="#dee7f5" />
+<text x="172" y="60" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">def</text>
+<rect x="214" y="24" width="84" height="54" rx="8" fill="#dee7f5" />
+<text x="256" y="60" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">␠add</text>
+<rect x="306" y="24" width="52" height="54" rx="8" fill="#dee7f5" />
+<text x="332" y="60" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">(a</text>
+<rect x="366" y="24" width="39" height="54" rx="8" fill="#dee7f5" />
+<text x="385.5" y="60" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">,</text>
+<rect x="413" y="24" width="52" height="54" rx="8" fill="#dee7f5" />
+<text x="439" y="60" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">␠b</text>
+<rect x="473" y="24" width="84" height="54" rx="8" fill="#c3ede2" />
+<text x="515" y="60" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#065e52">):\n</text>
+<text x="22" y="137">拆出换行</text>
+<rect x="138" y="102" width="68" height="54" rx="8" fill="#dee7f5" />
+<text x="172" y="138" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">def</text>
+<rect x="214" y="102" width="84" height="54" rx="8" fill="#dee7f5" />
+<text x="256" y="138" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">␠add</text>
+<rect x="306" y="102" width="52" height="54" rx="8" fill="#dee7f5" />
+<text x="332" y="138" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">(a</text>
+<rect x="366" y="102" width="39" height="54" rx="8" fill="#dee7f5" />
+<text x="385.5" y="138" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">,</text>
+<rect x="413" y="102" width="52" height="54" rx="8" fill="#dee7f5" />
+<text x="439" y="138" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">␠b</text>
+<rect x="473" y="102" width="52" height="54" rx="8" fill="#dee7f5" />
+<text x="499" y="138" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">):</text>
+<path d="M538 97v64" stroke="#ca4518" stroke-width="4"/>
+<rect x="551" y="102" width="52" height="54" rx="8" fill="#c3ede2" />
+<text x="577" y="138" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#065e52">\n</text>
+<text x="22" y="215">拆出冒号</text>
+<rect x="138" y="180" width="68" height="54" rx="8" fill="#dee7f5" />
+<text x="172" y="216" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">def</text>
+<rect x="214" y="180" width="84" height="54" rx="8" fill="#dee7f5" />
+<text x="256" y="216" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">␠add</text>
+<rect x="306" y="180" width="52" height="54" rx="8" fill="#dee7f5" />
+<text x="332" y="216" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">(a</text>
+<rect x="366" y="180" width="39" height="54" rx="8" fill="#dee7f5" />
+<text x="385.5" y="216" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">,</text>
+<rect x="413" y="180" width="52" height="54" rx="8" fill="#dee7f5" />
+<text x="439" y="216" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">␠b</text>
+<rect x="473" y="180" width="39" height="54" rx="8" fill="#dee7f5" />
+<text x="492.5" y="216" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#173658">)</text>
+<path d="M525 175v64" stroke="#ca4518" stroke-width="4"/>
+<rect x="538" y="180" width="68" height="54" rx="8" fill="#c3ede2" />
+<text x="572" y="216" font-family="Menlo,Consolas,monospace" font-size="25" text-anchor="middle" fill="#065e52">:\n</text>
+<path d="M22 255h596" stroke="#ced9e3"/><text x="22" y="297" font-size="22">切分位置不同，训练时要预测的内容也不同</text></g></svg>
