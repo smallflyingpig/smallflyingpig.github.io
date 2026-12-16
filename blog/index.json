@@ -1,15 +1,15 @@
 [
   {
-    "title": "评测基座模型时，题目末尾多一个换行，分数为什么会差这么多？",
+    "title": "换行、点号和尖括号，为什么能改变基座模型的评测分数？",
     "date": "2026-12-16",
     "category": "longform",
     "tags": [
       "基座模型评测",
       "Tokenizer",
       "代码补全",
-      "预训练"
+      "长上下文"
     ],
-    "excerpt": "同一个 checkpoint，同一批题，只在题目末尾加一个换行，准确率却变了。从 MMLU 的换行、CrossCodeEval 的点号到 LongEval 的尖括号，怎样分清 Token 粘连、格式变化和判分差异？",
+    "excerpt": "从 MMLU、CrossCodeEval 和 LongEval 的三个小改动出发，辨别 Token 粘连、答题格式和判分带来的分差，讨论评测、解码和预训练各能解决什么。",
     "slug": "partial-token-problem"
   },
   {

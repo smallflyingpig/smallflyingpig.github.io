@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>评测基座模型时，题目末尾多一个换行，分数为什么会差这么多？ - Jiguo Li</title>
-<meta name="description" content="同一个 checkpoint，同一批题，只在题目末尾加一个换行，准确率却变了。从 MMLU 的换行、CrossCodeEval 的点号到 LongEval 的尖括号，怎样分清 Token 粘连、格式变化和判分差异？">
+<title>换行、点号和尖括号，为什么能改变基座模型的评测分数？ - Jiguo Li</title>
+<meta name="description" content="从 MMLU、CrossCodeEval 和 LongEval 的三个小改动出发，辨别 Token 粘连、答题格式和判分带来的分差，讨论评测、解码和预训练各能解决什么。">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&amp;family=Source+Serif+4:wght@600;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/main.css">
 <link rel="stylesheet" href="../../css/blog.css">
@@ -46,58 +46,39 @@ MathJax = {
 <main class="reading">
     <nav class="article-toc" aria-label="文章目录"><details open><summary class="article-toc-label">本文目录</summary><div class="toc">
 <ul>
-<li><a href="#多了一个换行输入却没有变长">多了一个换行，输入却没有变长</a></li>
-<li><a href="#mmlu模型在选答案还是在选答题格式">MMLU：模型在选答案，还是在选答题格式？</a><ul>
-<li><a href="#few-shot-示例把答案放在哪一行">few-shot 示例把答案放在哪一行？</a></li>
+<li><a href="#mmlu-的换行改变了哪四个候选">MMLU 的换行，改变了哪四个候选？</a></li>
+<li><a href="#crosscodeeval-的点号切开了一个方法名">CrossCodeEval 的点号，切开了一个方法名</a></li>
+<li><a href="#longeval-的尖括号离生成起点有多远">LongEval 的尖括号，离生成起点有多远？</a></li>
+<li><a href="#为什么模型会排斥那条正确的续写">为什么模型会排斥那条正确的续写？</a></li>
+<li><a href="#怎么解决先找出哪一步丢了分">怎么解决？先找出哪一步丢了分</a><ul>
+<li><a href="#评测时固定协议另外做成对对照">评测时，固定协议，另外做成对对照</a></li>
+<li><a href="#推理时允许模型重选跨过光标的-token">推理时，允许模型重选跨过光标的 token</a></li>
+<li><a href="#训练时让模型见过真实的切分位置">训练时，让模型见过真实的切分位置</a></li>
 </ul>
 </li>
-<li><a href="#把题目换成抄写问题还在吗">把题目换成抄写，问题还在吗？</a></li>
-<li><a href="#一对括号两个信号">一对括号，两个信号</a></li>
-<li><a href="#同一串文字为什么能差三千万倍">同一串文字，为什么能差三千万倍？</a></li>
-<li><a href="#先问在哪里会遇到再问遇到后有多难">先问在哪里会遇到，再问遇到后有多难</a></li>
-<li><a href="#少一个下划线真的会让程序跑错吗">少一个下划线，真的会让程序跑错吗？</a></li>
-<li><a href="#crosscodeeval上下文里有方法名为什么点号后接不上">CrossCodeEval：上下文里有方法名，为什么点号后接不上？</a></li>
-<li><a href="#longeval一对尖括号改变了检索还是判分">LongEval：一对尖括号，改变了检索还是判分？</a></li>
-<li><a href="#推理时怎样让冒号重新成为候选">推理时，怎样让冒号重新成为候选？</a><ul>
-<li><a href="#回退一个-token再把括号当作约束">回退一个 token，再把括号当作约束</a></li>
-<li><a href="#回退多个-token逐段匹配已有字符">回退多个 token，逐段匹配已有字符</a></li>
-<li><a href="#把所有能解释前缀的路径放回计算">把所有能解释前缀的路径放回计算</a></li>
-</ul>
-</li>
-<li><a href="#训练时能不能让模型见过光标">训练时，能不能让模型见过光标？</a><ul>
-<li><a href="#保留高频组合偶尔拆开">保留高频组合，偶尔拆开</a></li>
-<li><a href="#先在文本中挖空再分别分词">先在文本中挖空，再分别分词</a></li>
-<li><a href="#为什么不干脆禁止合并">为什么不干脆禁止合并？</a></li>
-</ul>
-</li>
-<li><a href="#为什么验证损失可能一直看不见它">为什么验证损失可能一直看不见它？</a></li>
-<li><a href="#回到评测怎样解释两个模板之间的分差">回到评测，怎样解释两个模板之间的分差？</a></li>
+<li><a href="#再看那三个字符">再看那三个字符</a></li>
 </ul>
 </div>
 </details></nav>
       <article class="blog-detail-content">
         <header class="blog-detail-header">
-          <h1 class="blog-detail-title">评测基座模型时，题目末尾多一个换行，分数为什么会差这么多？</h1>
+          <h1 class="blog-detail-title">换行、点号和尖括号，为什么能改变基座模型的评测分数？</h1>
           <div class="blog-card-meta"><time class="blog-card-date" datetime="2026-12-16">2026-12-16</time><span class="blog-card-cat longform">深度文章</span></div>
-          <div class="blog-card-tags"><span class="tag-item">基座模型评测</span> <span class="tag-item">Tokenizer</span> <span class="tag-item">代码补全</span> <span class="tag-item">预训练</span></div>
+          <div class="blog-card-tags"><span class="tag-item">基座模型评测</span> <span class="tag-item">Tokenizer</span> <span class="tag-item">代码补全</span> <span class="tag-item">长上下文</span></div>
         </header>
         <div class="math-render-warning" id="mathRenderWarning" role="status">公式组件加载失败，请刷新页面后重试。</div>
-        <div class="blog-detail-body"><p>评测 Base Model 时，经常遇到一件让人犯嘀咕的事。同一个 checkpoint，同一批题，连 few-shot 示例都没换，只在最后一道题末尾多加一个 <code>\n</code>，准确率就能差出一截。</p>
-<p>把送进模型的字符串用 Python 的 <code>repr</code> 打出来，差别可能只在结尾。这里的 <code>\n</code> 代表一个真正的换行符。</p>
-<pre><code class="language-text">'...\nA. 21\nB. 24\nC. 27\nD. 30\nAnswer:'
-'...\nA. 21\nB. 24\nC. 27\nD. 30\nAnswer:\n'
-</code></pre>
-<p>题干没有变，选项没有变，模型怎么突然会做了？如果评测程序只取 A、B、C、D 四个字母的 logits，甚至连采样的随机性都没有。</p>
-<p>很容易把它归到“模型对 prompt 敏感”。可这个说法没法回答一个更具体的问题。<strong>假设正确答案是 B，两次评测真的都在考模型能否选出 B 吗？</strong></p>
-<p>我在三类评测里都遇到过类似的现象。MMLU 这类选择题，<code>Answer:</code> 后加不加换行，准确率能差很多。CrossCodeEval 这类跨文件补全，光标停在点号等标点后，模型有时连上下文里现成的方法名都接不上。LongEval 这类“大海捞针”，给待匹配的值包上一对 <code>&lt;&gt;</code>，命中率也可能明显变化。</p>
-<p>三个例子都只动了几个字符，影响分数的环节却各不相同。先从最容易拆开的选择题看起。</p>
-<h2 id="多了一个换行输入却没有变长">多了一个换行，输入却没有变长<a class="headerlink" href="#多了一个换行输入却没有变长" title="本节链接">&para;</a></h2>
-<p>我用 tiktoken 0.14.0 的 <code>cl100k_base</code> 做了个小实验。先把题干拿掉，只看答题提示和第一个答案字符。下面是实际编码结果，方括号里保留空格。</p>
+        <div class="blog-detail-body"><p>做基座模型评测时，有三处很小的改动让我反复检查过结果。</p>
+<p>在 <strong>MMLU</strong> 这类选择题里，<code>Answer:</code> 后面加不加一个换行，准确率能差出一截。做 <strong>CrossCodeEval</strong> 这类跨文件补全时，方法名明明就在另一个文件里，光标停在点号后，模型却接不上了。到了 <strong>LongEval</strong> 这样的“大海捞针”任务，给待匹配的值套上一对尖括号，命中率也会明显变化。</p>
+<p>题目考的知识、要调用的方法、要找的数字都没变。究竟是什么变了？</p>
+<p>把三个例子放在一起，最有用的线索是<strong>改动的字符离答案有多远</strong>。点号紧贴着待生成的方法名，换行可能恰好是模型要写的第一个字符，尖括号却可能在几千行之前。前两种情况值得查生成边界，第三种还得查模型如何定位记录，以及判分器最后读到了什么。</p>
+<p>下面用 tiktoken 0.14.0 的 <code>cl100k_base</code> 实测几个短字符串的编码。方括号表示一个 token，<code>\n</code> 表示换行。例子用于解释机制，三个 benchmark 的分差没有在这里重跑。具体模型需要用自己的分词器和最终输入复核。</p>
+<h2 id="mmlu-的换行改变了哪四个候选">MMLU 的换行，改变了哪四个候选？<a class="headerlink" href="#mmlu-的换行改变了哪四个候选" title="本节链接">&para;</a></h2>
+<p>假设正确答案是 B。把示例、题干和选项暂时收起来，只看最后几个字符。</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>文本</th>
-<th>分词结果</th>
+<th>实际分词</th>
 <th>Token ID</th>
 </tr>
 </thead>
@@ -129,233 +110,12 @@ MathJax = {
 </tr>
 </tbody>
 </table></div>
-<p>单独编码换行得到 198。可在 <code>Answer:</code> 后加一个换行，模型看到的变化是最后一个 token 从 25 换成 512，序列长度完全一样。</p>
-<p>更值得看的是第三行。如果完整文本写作 <code>Answer:B</code>，分词器把冒号和 B 合成了一个 token。评测程序先把 <code>Answer:</code> 送入模型，再查 B 的 logit，走的却是另一条路径。</p>
-<pre><code class="language-text">完整文本一次编码        [Answer] [:B]
-先编码题目，再给 B 打分  [Answer] [:] [B]
-</code></pre>
-<p>这个差异很容易复现。</p>
-<pre><code class="language-python">import tiktoken
-
-enc = tiktoken.get_encoding(&quot;cl100k_base&quot;)
-for prompt in (&quot;Answer:&quot;, &quot;Answer:\n&quot;):
-    for answer in (&quot;B&quot;, &quot; B&quot;, &quot;\nB&quot;):
-        joint = enc.encode(prompt + answer)
-        separate = enc.encode(prompt) + enc.encode(answer)
-        print(repr(prompt), repr(answer), joint, separate, joint == separate)
-</code></pre>
-<p>换行以后，<code>Answer:\n</code> 和 <code>B</code> 分开编码再拼接，结果恰好与整段编码一致。到这里，似乎已经可以解释“加换行为什么涨分”了。</p>
-<p>但只要把候选答案从 <code>"B"</code> 改成 <code>" B"</code>，这套解释就遇到了麻烦。带空格的 B 是另一个 token，ID 为 426。在这个例子中，<strong>无论末尾有没有换行，带空格的答案都没有跨界合并。</strong> 如果这时仍有很大分差，就得另找原因。</p>
-<p>还有一个容易忽略的细节。把 B 换成 A、C、D，紧贴冒号时四个选项都会与冒号合并。即便四个裸字母的概率都受到压低，只要压低的比例相同，四选一的排名就不会变。要让准确率发生变化，正确选项和竞争选项之间的相对优势还得发生变化。</p>
-<p>上面实测的是分词结果，没有运行模型或测量准确率。要判断具体一次评测差异有多少来自这个机制，还得回到逐题预测。</p>
-<h2 id="mmlu模型在选答案还是在选答题格式">MMLU：模型在选答案，还是在选答题格式？<a class="headerlink" href="#mmlu模型在选答案还是在选答题格式" title="本节链接">&para;</a></h2>
-<p>先看一个会改变判断的实现细节。<a href="https://github.com/hendrycks/test/blob/4450500f923c49f1fb1dd3d99108a0bd9717b660/evaluate.py#L28-L37">MMLU 原版脚本</a> 把示例写成 <code>Answer: B</code>，最后一道题停在冒号。<a href="https://github.com/hendrycks/test/blob/4450500f923c49f1fb1dd3d99108a0bd9717b660/evaluate.py#L81-L89">取分时</a> 查的是带前导空格的 <code>" A"</code> 到 <code>" D"</code>。上面那个 <code>:B</code> 合并的例子直接对应裸字母版本。把它套到原版脚本上，就解释错了对象。</p>
-<p>如果只在最后一道题的冒号后加换行，候选仍是 <code>" B"</code>，那么模型实际要续写出 <code>Answer:\n B</code>。它既换了行，又在新行行首空了一格。如果同时把候选换成 <code>"B"</code>，看起来只是把答案移到了下一行，比较的 token 也从 426 换成了 33。</p>
-<p>怎样分辨这两种变化？固定题目和示例，把末尾换行与候选前导空格交叉起来，得到四种写法。每道题都看正确选项的 logprob 减去最强干扰项的 logprob。这个差值从正变负，才是一次从答对到答错的翻转。如果四个字母一起掉了好几个数量级，差值却没动，模型可能只是更想先输出某个格式字符。</p>
-<h3 id="few-shot-示例把答案放在哪一行">few-shot 示例把答案放在哪一行？<a class="headerlink" href="#few-shot-示例把答案放在哪一行" title="本节链接">&para;</a></h3>
-<p>设前面几道示例都把答案写在下一行。</p>
-<pre><code class="language-text">Question: 2 + 3 = ?
-A. 4
-B. 5
-Answer:
-B
-
-Question: 3 + 4 = ?
-A. 7
-B. 8
-Answer:
-</code></pre>
-<p>如果最后的输入刚好停在冒号，按照示例，模型下一步应该换行。此时只比较 A 和 B 两个裸字母，就跳过了示例反复演示的那一步。即使换一个永远把换行单独编码的分词器，这个格式差异仍然存在。</p>
-<p>再换一种评测方式。让模型自由生成，输出恰好是 <code>"\nA"</code>。只看第一个字符的判分器会读到换行，允许前导空白的判分器能读到 A。如果服务端把换行设成停止符，还可能一个字母都拿不到。这三种结果可以来自完全相同的模型预测。</p>
-<p>于是，题目末尾的一个换行可能同时改变三件事。<strong>分词器如何切分已有文本，模型认为下一步该写什么，以及评测程序最终接受什么。</strong> 其中第一件事最不容易从打印出来的题目上看出来。</p>
-<p><a href="https://arxiv.org/pdf/2412.19437#page=22">DeepSeek-V3 技术报告第 4.1 节</a> 恰好提到了多行提示末尾缺少换行的情形，特别点出了 few-shot 评测。报告把它和标点、换行合并产生的边界偏差联系起来。要单独看清这层影响，可以先把“会不会做题”这个变量拿掉，让模型照抄。</p>
-<h2 id="把题目换成抄写问题还在吗">把题目换成抄写，问题还在吗？<a class="headerlink" href="#把题目换成抄写问题还在吗" title="本节链接">&para;</a></h2>
-<p>请把第一行代码原样抄到第二行，接着光标往下写。竖线表示光标。</p>
-<pre><code class="language-text">def main():
-def main|
-</code></pre>
-<p>还差三个字符。现在我帮你写两个。</p>
-<pre><code class="language-text">def main():
-def main()|
-</code></pre>
-<p>只剩一个冒号。对人来说，第二次用不着再想括号里有没有参数。对语言模型来说，我刚写下的两个括号，却可能把它最熟悉的答案从候选里排除了。</p>
-<p>Hao Xu 等人在 <a href="https://arxiv.org/pdf/2601.23223">Are you going to finish that?</a> 中做了一组类似的复述实验。在专门筛出的 Python 代码切分点上，Qwen3-32B 从完整 token 边界开始抄，局部准确率是 <strong>88.48%</strong>。再多给它一部分正确字符，让光标停在同一个 token 内部，准确率掉到 <strong>5.05%</strong>。</p>
-<p>我最感兴趣的是，模型到底从那两个括号里读出了什么信息？</p>
-<h2 id="一对括号两个信号">一对括号，两个信号<a class="headerlink" href="#一对括号两个信号" title="本节链接">&para;</a></h2>
-<p>假设分词器把连续的三个符号 <code>():</code> 合成一个 token。用方括号表示一个 token，空格保留在括号里。</p>
-<pre><code class="language-text">完整代码    def main():    [def] [ main] [():]
-第一次输入  def main      [def] [ main]
-第二次输入  def main()    [def] [ main] [()]
-</code></pre>
-<p>第一次，模型只要选中 <code>[():]</code>，三个字符就都有了。第二次，推理程序已经把 <code>[()]</code> 放进了上下文。如果模型再选 <code>[():]</code>，屏幕上就会出现 <code>def main()():</code>。它得另找一条路，单独输出冒号，或者输出以冒号开头的更长 token。</p>
-<p>麻烦在于，训练时每当这三个符号按上面的规则合并，模型得到的监督都是在 <code>[ main]</code> 后预测 <code>[():]</code>。同一条样本从来没有教过它在 <code>[()]</code> 后预测 <code>[:]</code>。哪怕把这条代码重复一百万遍，后一种监督还是零次。</p>
-<p>更微妙的是，独立出现的 <code>[()]</code> 还提供了一条线索。如果后面紧跟冒号，分词器往往早已把它们合并了。既然这里看到了一个完整的 <code>[()]</code>，接下来也许是换行、另一个调用，或者表达式的结尾。</p>
-<p><strong>用户只说了“我已经写到右括号”。推理程序还替用户补了一句“这里恰好是一个 token 的结尾”。</strong> 后一句有时是错的。模型越熟悉训练时的分词规律，就越可能认真对待它。</p>
-<p>这就是本文所说的 Token 粘连，论文称为 Partial Token Problem。多个字符共用一个 token 本来很有用。困难出现在我们需要从它的中间继续生成时。</p>
-<h2 id="同一串文字为什么能差三千万倍">同一串文字，为什么能差三千万倍？<a class="headerlink" href="#同一串文字为什么能差三千万倍" title="本节链接">&para;</a></h2>
-<p>上面的方括号是简化示意。<a href="https://arxiv.org/pdf/2601.23223#page=3">论文第 2 节</a> 给了一个可以看清概率差异的实测例子。让 Llama-3.2-1B 补全 <code>natural language processin</code>，最后只差一个 <code>g</code>。</p>
-<div class="table-scroll" tabindex="0"><table>
-<thead>
-<tr>
-<th>同一段完整文本的两条编码路径</th>
-<th style="text-align: right;">整条路径的概率</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>[ natural] [ language] [ processing]</code></td>
-<td style="text-align: right;">4.77 × 10⁻⁸</td>
-</tr>
-<tr>
-<td><code>[ natural] [ language] [ process] [in] [g]</code></td>
-<td style="text-align: right;">1.58 × 10⁻¹⁵</td>
-</tr>
-</tbody>
-</table></div>
-<p>两条路径解码后完全相同，概率却相差约 3020 万倍。这个倍数比较的是<strong>整条 token 序列</strong>。单看光标后的第一步，模型给 <code>g</code> 的条件概率是 0.002。</p>
-<p>这里有两个容易混在一起的操作。假设已经输入文本 x，希望接下来出现文本 y。用 E 表示分词，用 D 表示解码，Z 表示模型随机生成的 token 序列。</p>
-<ol>
-<li>普通生成先算出 E(x)，再要求 Z 的开头必须是这串固定的 token。</li>
-<li>文本补全只要求 D(Z) 的开头读起来正好是 x。最后一个 token 可以越过光标。</li>
-</ol>
-<p>用 P_prefix(s) 表示模型生成的文本以 s 开头的概率，那么我们关心的是：</p>
-<pre><code class="language-text">P(后续以 y 开头 | 已读到 x) = P_prefix(x + y) / P_prefix(x)
-</code></pre>
-<p>分母要把所有能覆盖 x 的路径算进去。例如读到 <code>process</code> 时，<code>[process]</code>、<code>[processing]</code>、<code>[processor]</code> 都有可能解释已经看到的字符。选定第一条路径以后，后两条就不再参与竞争了。即使模型仍然能拼出 <code>ing</code>，它用到的也是另一条路径的概率。</p>
-<p>这还解释了一个反直觉的结果。<a href="https://arxiv.org/pdf/2601.23223#page=7">论文图 2</a> 中，扩大模型规模没有稳定缩小这类损失。作者猜测，更大的模型可能更充分地学会了分词规律。这个解释符合上面的例子，但图中的规模对比本身不能证明因果关系。</p>
-<h2 id="先问在哪里会遇到再问遇到后有多难">先问在哪里会遇到，再问遇到后有多难<a class="headerlink" href="#先问在哪里会遇到再问遇到后有多难" title="本节链接">&para;</a></h2>
-<p>看到“Python 有 68% 的边界发生粘连”，我首先想知道分母是什么。</p>
-<p><a href="https://arxiv.org/pdf/2601.23223#page=4">论文表 1</a> 从 CodeXGLUE 的六种语言各抽取 200 个片段，在每个标点字符之后画一条线，检查它有没有切进某个 token。比如 <code>():</code> 合成一个 token，三个标点右侧的线就有两条落在内部。中文和德语各取 1000 条维基百科文本，分别用 Jieba 和 CharSplit 确定词或复合词成分的边界。</p>
-<div class="table-scroll" tabindex="0"><table>
-<thead>
-<tr>
-<th>分词器</th>
-<th style="text-align: right;">中文</th>
-<th style="text-align: right;">德语</th>
-<th style="text-align: right;">Python</th>
-<th style="text-align: right;">Java</th>
-<th style="text-align: right;">JavaScript</th>
-<th style="text-align: right;">Go</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Qwen3</td>
-<td style="text-align: right;">19.96%</td>
-<td style="text-align: right;">6.51%</td>
-<td style="text-align: right;">68.08%</td>
-<td style="text-align: right;">65.31%</td>
-<td style="text-align: right;">61.35%</td>
-<td style="text-align: right;">55.75%</td>
-</tr>
-<tr>
-<td>DeepSeek-V3</td>
-<td style="text-align: right;">23.43%</td>
-<td style="text-align: right;">4.38%</td>
-<td style="text-align: right;">63.55%</td>
-<td style="text-align: right;">60.66%</td>
-<td style="text-align: right;">57.90%</td>
-<td style="text-align: right;">52.07%</td>
-</tr>
-<tr>
-<td>Llama 3</td>
-<td style="text-align: right;">24.50%</td>
-<td style="text-align: right;">37.84%</td>
-<td style="text-align: right;">68.08%</td>
-<td style="text-align: right;">65.31%</td>
-<td style="text-align: right;">61.35%</td>
-<td style="text-align: right;">55.75%</td>
-</tr>
-<tr>
-<td>Gemma</td>
-<td style="text-align: right;">14.12%</td>
-<td style="text-align: right;">3.40%</td>
-<td style="text-align: right;">25.11%</td>
-<td style="text-align: right;">24.90%</td>
-<td style="text-align: right;">23.81%</td>
-<td style="text-align: right;">16.21%</td>
-</tr>
-</tbody>
-</table></div>
-<p>程序员很少在每个标点之后以同样的概率停下。有人习惯打出点号等编辑器补全方法名，有人的编辑器会自动配对括号，还有人经常在变量名中间改字。最后一种情况甚至没有进入这张代码统计表。要估算实际请求的暴露率，还需要知道光标通常停在哪里。</p>
-<p>第二个问题是，已经切进 token 的那些位置有多难？作者从 MBPP 随机取了 300 条样本，一个函数可以贡献多个切分点。对每个切分点，模型贪心生成三个 token，检查解码结果的开头是否补齐了被截断的那一小段。回退到左侧完整边界时，则要求生成整个跨界 token 的文本。</p>
-<div class="table-scroll" tabindex="0"><table>
-<thead>
-<tr>
-<th>模型</th>
-<th style="text-align: right;">切分点数</th>
-<th style="text-align: right;">从完整边界抄</th>
-<th style="text-align: right;">从内部抄</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Qwen3-32B</td>
-<td style="text-align: right;">5,223</td>
-<td style="text-align: right;">88.48%</td>
-<td style="text-align: right;">5.05%</td>
-</tr>
-<tr>
-<td>Llama-3.1-8B</td>
-<td style="text-align: right;">5,863</td>
-<td style="text-align: right;">99.23%</td>
-<td style="text-align: right;">5.20%</td>
-</tr>
-<tr>
-<td>OLMo2-7B</td>
-<td style="text-align: right;">5,863</td>
-<td style="text-align: right;">99.28%</td>
-<td style="text-align: right;">6.65%</td>
-</tr>
-<tr>
-<td>Gemma-3-4B-PT</td>
-<td style="text-align: right;">2,325</td>
-<td style="text-align: right;">99.56%</td>
-<td style="text-align: right;">3.95%</td>
-</tr>
-<tr>
-<td>Mistral-Nemo</td>
-<td style="text-align: right;">4,729</td>
-<td style="text-align: right;">99.76%</td>
-<td style="text-align: right;">4.96%</td>
-</tr>
-</tbody>
-</table></div>
-<p>数据来自<a href="https://arxiv.org/pdf/2601.23223#page=6">表 3</a>。其中 Qwen3 两列相减为 83.43 个百分点，与表 4 一致。表 3 的差值栏误写为 87.60。各模型根据自己的分词器筛题，样本集合也随之改变，适合看同一行的落差。</p>
-<p>Gemma 是个很好的例子。它在 Python 中跨过的标点边界少得多，可一旦碰上，依然很难接对。<strong>少遇到这个问题，和遇到以后能处理好，是两种不同的能力。</strong> 也不能拿第一张表的 68.08% 乘以第二张表的准确率降幅，去估计编辑器会损失多少次成功补全。</p>
-<p>中文里，用户完全可以在一个词结束后停下，却恰好落在跨词 token 内部。Qwen3-32B 在 2,304 个中文复述切分点上，准确率从 93.92% 降到 15.36%。普通聊天常用特殊 token 分隔用户消息与助手回复，直接跨过这条分隔线的机会很少。翻译补全、助手回复预填和编辑器续写则会把光标留在自然文本中。</p>
-<h2 id="少一个下划线真的会让程序跑错吗">少一个下划线，真的会让程序跑错吗？<a class="headerlink" href="#少一个下划线真的会让程序跑错吗" title="本节链接">&para;</a></h2>
-<p>原论文观察到了几种有趣的错误。模型把 <code>.append</code> 写成 <code>. append</code>，把 <code>__init__</code> 写成 <code>_init__</code>，也会把中文的“一半”换成“1/2”。精确复述会把它们都判错，后果却很不一样。</p>
-<p>Python 允许点号与属性名之间有空格。少了一个下划线的初始化方法也能通过语法检查，但创建对象时，Python 不会把它当成 <code>__init__</code> 调用。只看字符串匹配容易夸大第一种错误，只跑语法检查又会漏掉第二种。</p>
-<p><a href="https://arxiv.org/pdf/2601.23223#page=12">原论文附录 A</a> 去掉了可供照抄的答案，只给函数说明和部分代码。Qwen3-32B 的局部命中率从 71.02% 降至 5.20%。这个设置更接近补全，但一个函数可以有多种正确写法。要知道代码究竟能不能用，还得运行测试。</p>
-<p>Athiwaratkun 等人在 <a href="https://arxiv.org/pdf/2403.08688#page=6">Token Alignment via Character Matching for Subword Completion</a> 中，专门把 MBXP 的前缀截在单词或标点组合内部，比较同一个 StarCoder 开启字符对齐前后的 pass@1。</p>
-<div class="table-scroll" tabindex="0"><table>
-<thead>
-<tr>
-<th>截断位置</th>
-<th style="text-align: right;">Python</th>
-<th style="text-align: right;">Java</th>
-<th style="text-align: right;">JavaScript</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>单词内部</td>
-<td style="text-align: right;">30.25% → 56.58%</td>
-<td style="text-align: right;">25.40% → 52.17%</td>
-<td style="text-align: right;">30.74% → 49.31%</td>
-</tr>
-<tr>
-<td>标点组合内部</td>
-<td style="text-align: right;">45.10% → 59.35%</td>
-<td style="text-align: right;">31.78% → 48.80%</td>
-<td style="text-align: right;">24.23% → 46.03%</td>
-</tr>
-</tbody>
-</table></div>
-<p>对照组同样值得看。Python 单词截断组提升了 26.33 个百分点，完整单词对照组只从 53.40% 变成 54.32%。Java 的完整单词对照组甚至从 51.37% 降到 49.54%。字符对齐的收益集中在特定输入上，不能把这些增幅套到标准 MBXP 的所有题目上。</p>
-<h2 id="crosscodeeval上下文里有方法名为什么点号后接不上">CrossCodeEval：上下文里有方法名，为什么点号后接不上？<a class="headerlink" href="#crosscodeeval上下文里有方法名为什么点号后接不上" title="本节链接">&para;</a></h2>
-<p>假设另一个文件已经给出了 <code>getName</code> 的定义，当前文件需要补全 <code>obj.getName()</code>。把光标向右挪一格，两次输入只差一个点号。以下是用同一个 <code>cl100k_base</code> 实测的编码，代码是为说明边界构造的例子。</p>
+<p>多了一个换行，输入长度没变，最后一个 token 从 25 换成了 512。更有意思的是第三行。完整编码时，冒号和 B 合在一起。先把 <code>Answer:</code> 送进模型，再查 B 的概率，走的却是 <code>[Answer][:][B]</code>。加上换行后，这个跨界合并消失了。</p>
+<p>如果到这里就认定 MMLU 的分差来自 Token 粘连，会漏掉一个空格。<a href="https://github.com/hendrycks/test/blob/4450500f923c49f1fb1dd3d99108a0bd9717b660/evaluate.py#L28-L37">MMLU 原版脚本</a> 的示例写作 <code>Answer: B</code>，<a href="https://github.com/hendrycks/test/blob/4450500f923c49f1fb1dd3d99108a0bd9717b660/evaluate.py#L81-L89">取分时</a> 查的也是带前导空格的 <code>" A"</code> 到 <code>" D"</code>。上表第四行中，冒号与答案各自独立。此时只给题目加换行，拼出的文本是 <code>Answer:\n B</code>，新行行首还留着一个空格。</p>
+<p><strong>最小对照是把换行和空格分开改。</strong> 固定 few-shot 示例，分别测 <code>Answer:B</code>、<code>Answer: B</code>、<code>Answer:\nB</code>、<code>Answer:\n B</code> 四种拼法，每种都给四个候选打分。对同一道题，记录正确选项的 logprob 减去最强干扰项的 logprob。</p>
+<p>如果模型只是想先写一个换行，四个字母的概率可能一起下降。只要相对次序没变，四选一仍然得同样的分。真正解释准确率变化的，是这个差值从正变负或从负变正的题。</p>
+<h2 id="crosscodeeval-的点号切开了一个方法名">CrossCodeEval 的点号，切开了一个方法名<a class="headerlink" href="#crosscodeeval-的点号切开了一个方法名" title="本节链接">&para;</a></h2>
+<p>假设另一个文件里已经给出了 <code>getName</code> 的定义，当前行应当写成 <code>obj.getName()</code>。只把光标向右挪一格。</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -377,207 +137,136 @@ def main()|
 </tr>
 </tbody>
 </table></div>
-<p>完整一行编码为 <code>[obj][.getName][()]</code>。点号由模型写时，它可以一步选中 <code>.getName</code>。点号由用户写时，模型必须从独立的 <code>.</code> 出发，再选 <code>getName</code>。如果此时仍生成最熟悉的 <code>.getName</code>，拼回去就成了 <code>obj..getName()</code>。同样的情况也出现在 <code>items.append(value)</code>，其中 <code>.append</code> 是一个 token。</p>
-<p>这里有两个容易混淆的问题。模型有没有利用另一个文件里的定义？它能不能从给定的标点后面写出那个名字？只看整行是否匹配，很难把二者分开。</p>
-<p><a href="https://github.com/amazon-science/cceval/blob/40c68d2b7ca2a8eae95d901ac80e6a540a84a53d/scripts/eval_metric.py#L48-L58">CrossCodeEval 的评分脚本</a> 会先处理生成代码、去掉注释，再对非空行去除首尾空白并比较。它还会<a href="https://github.com/amazon-science/cceval/blob/40c68d2b7ca2a8eae95d901ac80e6a540a84a53d/scripts/eval_metric.py#L121-L126">单独比较标识符序列</a>。例如 <code>getName()</code> 和 <code>getName( )</code> 的方法名相同，行内空格却会让代码精确匹配失败。反过来，如果输出是 <code>getValue()</code>，就要追问模型为什么选了另一个名字。</p>
-<p>更有区分力的对照，是固定同一份跨文件上下文，分别从点号前后补全，把前缀拼回去再比较同一行。然后保留点号后的原始输入，用后文的 Token Healing 允许模型重新选择覆盖点号的 token。若第一种能答对、第二种答错、第三种又能答对，边界影响就有了更直接的证据。还要看原始输出和评分前的截断结果，确认正确的方法名没有在后处理中丢失。</p>
-<p>这也解释了为什么“以标点结尾”只适合用来初筛。真正要查的是，把对应的参考续写拼回来后，是否有 token 跨过光标。一个点号能和 <code>getName</code> 合并，不代表它能和任何方法名合并。</p>
-<h2 id="longeval一对尖括号改变了检索还是判分">LongEval：一对尖括号，改变了检索还是判分？<a class="headerlink" href="#longeval一对尖括号改变了检索还是判分" title="本节链接">&para;</a></h2>
-<p>长上下文里的例子更容易误判。想象几千条记录中有下面这一条，末尾的问题是“第 42 行存的数字是多少？”</p>
+<p>整行编码是 <code>[obj][.getName][()]</code>。当用户替模型写了点号，模型最熟悉的 <code>.getName</code> 反而不能直接用了。再选它，拼回去就成了 <code>obj..getName()</code>。</p>
+<p>这就是 <strong>Token 粘连（Partial Token Problem）</strong> 的典型场景。完整文本里有一个 token 横跨光标，而推理程序已经把光标左边的字符编码成了完整 token。训练时，每次 <code>.getName</code> 被合并，模型学到的都是在 <code>obj</code> 后预测整个 <code>.getName</code>。这条样本没有教它在独立的点号后预测 <code>getName</code>。</p>
+<p><strong>区分检索和补全的办法，是固定检索结果，移动光标。</strong> 从点号前后各补一次，拼回完整代码再比较。接着保留用户写下的点号，允许解码器重新选择覆盖点号的 token。如果这样又能写对方法名，边界影响就有了更直接的证据。</p>
+<p>还要看错误落在哪里。<a href="https://github.com/amazon-science/cceval/blob/40c68d2b7ca2a8eae95d901ac80e6a540a84a53d/scripts/eval_metric.py#L48-L58">CrossCodeEval 的评分脚本</a> 对生成代码做后处理、去注释和逐行首尾去空白，另算<a href="https://github.com/amazon-science/cceval/blob/40c68d2b7ca2a8eae95d901ac80e6a540a84a53d/scripts/eval_metric.py#L121-L126">标识符序列匹配</a>。<code>getName( )</code> 和 <code>getName()</code> 可能代码精确匹配失败，方法名却完全正确。只看整行分数，很容易把这种错误也算到跨文件理解上。</p>
+<h2 id="longeval-的尖括号离生成起点有多远">LongEval 的尖括号，离生成起点有多远？<a class="headerlink" href="#longeval-的尖括号离生成起点有多远" title="本节链接">&para;</a></h2>
+<p>假设要从几千行记录里找出第 42 行的数字。下面是同一条记录的两种写法，以及保留行尾换行后的分词结果。</p>
 <pre><code class="language-text">line 42: REGISTER_CONTENT is &lt;48271&gt;
+                           … [ is][ &lt;][482][71][&gt;\n]
+
 line 42: REGISTER_CONTENT is 48271
+                           … [ is][ ][482][71][\n]
 </code></pre>
-<p>这是同一条记录的两种写法。直觉上，尖括号让数字更醒目。也有人会猜，去掉尖括号后数字粘到了前面的文字上。先把记录末尾的换行也保留，实际分一次词。</p>
-<pre><code class="language-text">有尖括号    … [ is] [ &lt;] [482] [71] [&gt;\n]
-无尖括号    … [ is] [ ]  [482] [71] [\n]
+<p>两行都是 11 个 token，数字都切成 <code>[482][71]</code>，连行内位置也相同。左尖括号与空格合并，右尖括号与换行合并。如果查询在几千行之后，这两次合并都发生在模型已经读完的上下文里。<strong>仅凭这组分词，无法用生成起点的粘连解释命中率变化。</strong></p>
+<p>再看判分。LongEval 的 Line Retrieval 在<a href="https://github.com/DachengLi1/LongChat/blob/4b5faa52fda961b8ea5125b15ae984ff0d1c0f9d/longeval/utils.py#L441-L457">生成记录</a>后，靠<a href="https://github.com/DachengLi1/LongChat/blob/4b5faa52fda961b8ea5125b15ae984ff0d1c0f9d/longeval/utils.py#L557-L565">尖括号里的数字</a>提取标准答案。到了<a href="https://github.com/DachengLi1/LongChat/blob/4b5faa52fda961b8ea5125b15ae984ff0d1c0f9d/longeval/utils.py#L264-L270">解析模型输出</a>时，取的却是最后一串连续数字。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>模型原始输出</th>
+<th>原版解析结果</th>
+<th>与裸字符串 <code>48271</code> 严格匹配</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>48271</code></td>
+<td>48271</td>
+<td>对</td>
+</tr>
+<tr>
+<td><code>&lt;48271&gt;</code></td>
+<td>48271</td>
+<td>错</td>
+</tr>
+<tr>
+<td><code>48271，来自第 42 行</code></td>
+<td>42</td>
+<td>错</td>
+</tr>
+</tbody>
+</table></div>
+<p>最后一行里，模型把目标和行号都找到了，判分器却取走了行号。如果直接从记录中删除尖括号，还可能先破坏标准答案的提取。</p>
+<p><strong>最省事的验证是先拿同一批输出重判。</strong> 并排看原始字符串和字段提取后的匹配率。若差距仍在，先固定行号与真值，再分别开关记录和查询示例里的尖括号。只有两边格式一致时才改善，提示模型依赖格式对应关系。短文本能答对、加入干扰行后才拉开差距，才值得进一步查定位能力。对含前导零的编号，要保留字符串，转整数会抹掉真实差异。</p>
+<h2 id="为什么模型会排斥那条正确的续写">为什么模型会排斥那条正确的续写？<a class="headerlink" href="#为什么模型会排斥那条正确的续写" title="本节链接">&para;</a></h2>
+<p>回到 <code>obj.</code>。用户告诉模型“我已经写到了点号”，普通推理还附加了一条信息，“这里恰好是一个 token 的结尾”。模型在训练时见过大量完整文本，知道如果后面紧接 <code>getName</code>，分词器往往早就把点号合进去了。独立的点号因而可能成为反对这一续写的线索。</p>
+<p>用 E 表示编码，x 是已有文本，y 是续写。检查具体样本时，可以把下面两条路径打印出来。</p>
+<pre><code class="language-python">import tiktoken
+
+enc = tiktoken.get_encoding(&quot;cl100k_base&quot;)
+for x, y in [(&quot;Answer:&quot;, &quot;B&quot;), (&quot;Answer:&quot;, &quot; B&quot;),
+             (&quot;obj.&quot;, &quot;getName()&quot;), (&quot;obj&quot;, &quot;.getName()&quot;)]:
+    joint = enc.encode(x + y)
+    separate = enc.encode(x) + enc.encode(y)
+    print(repr(x), repr(y), joint, separate)
 </code></pre>
-<p>在 <code>cl100k_base</code> 下，两行各有 11 个 token，数字都切成 <code>[482][71]</code>，连它在行内的位置都一样。变化发生在两侧，左尖括号和空格合并，右尖括号和换行合并。<strong>如果只改长文里的记录，光标仍远在几千行之后。这一处的合并发生在已读上下文内部，不能直接用生成起点的 Token 粘连解释。</strong></p>
-<p>要弄清这对符号的作用，得看它出现在哪一端。</p>
+<p>路径不同，说明编码对切分位置敏感。要知道概率受了多大影响，还得看模型。普通解码只沿着固定的 E(x) 继续，而“已知文本以 x 开头”还允许一个更长的 token 越过光标。把所有兼容路径的概率加起来，才得到文本前缀的概率。</p>
+<pre><code class="language-text">P(后续以 y 开头 | 已读到 x) = P(文本以 xy 开头) / P(文本以 x 开头)
+</code></pre>
+<p>Hao Xu 等人在 <a href="https://arxiv.org/pdf/2601.23223">Are you going to finish that?</a> 里设计了一个干净的对照。他们直接给出答案让模型照抄，再把光标从 token 左侧移到内部。这样就不用猜模型有没有学过这道题，或者有没有找到另一个文件。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>证据</th>
+<th>结果</th>
+<th>能说明什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://arxiv.org/pdf/2601.23223#page=4">表 1，CodeXGLUE</a></td>
+<td>Qwen3 在 Python 片段中，68.08% 的标点右边界落在 token 内部</td>
+<td>统计单位是标点，不能当作补全请求失败率</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/pdf/2601.23223#page=6">表 3，MBPP 复述</a></td>
+<td>Qwen3-32B 在 5,223 个错位切分点上，局部准确率从 88.48% 降到 5.05%</td>
+<td>即使答案就在眼前，移动光标也能让模型抄错</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/pdf/2403.08688#page=7">Token Alignment 表 2</a></td>
+<td>StarCoder 在人为截断标点的 Python MBXP 上，pass@1 从 45.10% 升到 59.35%</td>
+<td>修复边界有时还能让整段代码通过测试</td>
+</tr>
+</tbody>
+</table></div>
+<p>三个数字分别衡量暴露机会、局部续写和程序执行。它们解释了为什么值得查边界，不能直接拿来估算开头三个 benchmark 的掉分幅度。</p>
+<h2 id="怎么解决先找出哪一步丢了分">怎么解决？先找出哪一步丢了分<a class="headerlink" href="#怎么解决先找出哪一步丢了分" title="本节链接">&para;</a></h2>
+<h3 id="评测时固定协议另外做成对对照">评测时，固定协议，另外做成对对照<a class="headerlink" href="#评测时固定协议另外做成对对照" title="本节链接">&para;</a></h3>
+<p>正式报分保留原始模板和判分规则。诊断时用同一个 checkpoint、同一批题，每次只改一个因素，保留最终输入、原始输出和解析结果。除了净分差，还要数有多少题从对变错、从错变对。净涨两题，可能是修好了两题，也可能是十二题变对、十题变错。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>任务</th>
+<th>最先做的对照</th>
+<th>按结果处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MMLU</td>
+<td>换行 × 候选前导空格，检查逐题排名</td>
+<td>让示例和计分候选采用同一答题格式。若候选有多个 token，按协议计算完整候选得分</td>
+</tr>
+<tr>
+<td>CrossCodeEval</td>
+<td>固定检索结果，比较点号前后及边界修复后的完整行</td>
+<td>原始生成正确却在截断后出错，就修后处理。只有重新分词才恢复时，再试解码修复</td>
+</tr>
+<tr>
+<td>LongEval</td>
+<td>固定真值，对同一输出比较严格匹配和字段匹配</td>
+<td>格式错误单列。若长文本下仍找错值，再控制目标位置、总 token 数和干扰项</td>
+</tr>
+</tbody>
+</table></div>
+<p>选择题还有一个很好的自检。让模型从 <code>Answer:</code> 开始给 <code>\nB</code> 打分，或直接给它 <code>Answer:\n</code>，只给 <code>B</code> 打分。完整文本相同。若两次走同一条 token 路径、采用总 logprob，换行的概率对四个选项都是公共项，排名应该一样。若排名变了，先核对两条路径，再查长度归一化和计分范围。</p>
+<h3 id="推理时允许模型重选跨过光标的-token">推理时，允许模型重选跨过光标的 token<a class="headerlink" href="#推理时允许模型重选跨过光标的-token" title="本节链接">&para;</a></h3>
+<p>最简单的 <strong>Token Healing</strong> 可以直接用点号演示。暂时回退 <code>obj.</code> 末尾的 <code>.</code>，保留 <code>obj</code>，约束下一个 token 必须以点号开头。模型选中 <code>.getName</code> 后，只向用户追加 <code>getName</code>。屏幕上的点号没有动，模型重新获得了选择完整方法名的机会。</p>
+<p>一次回退有时不够。如果输入 <code>processin</code> 已被切成 <code>[process][in]</code>，只撤下 <code>[in]</code> 仍然选不到 <code>[processing]</code>。这时有两种选择。</p>
 <ul>
-<li><strong>记录里的尖括号。</strong> 它们给每个值提供了重复的左右边界，有可能帮助模型区分行号和内容。固定查询和输出格式，只改记录；再把目标行单独拿出来问一次。如果短文本中两种写法都能抄对，拉长距离后才分化，才有理由进一步研究定位和干扰项的影响。</li>
-<li><strong>查询里的尖括号。</strong> 假如记录里是 <code>&lt;48271&gt;</code>，查询示例却全是裸数字，模型既要找到值，又要转换格式。把记录和查询各自设为带或不带括号，比较四组结果。如果只在两边写法一致时更好，格式一致性就比“尖括号天然有利于检索”更能解释观察。</li>
-<li><strong>输出里的尖括号。</strong> <code>48271</code> 和 <code>&lt;48271&gt;</code> 在严格字符串匹配下不同，抽取数字后却相同。如果同一批生成结果只换判分规则，差距就消失了，这部分差距来自格式要求。对于标识符、前导零有意义的字符串，转成整数会丢信息，必须保留原始字符。</li>
+<li><a href="https://aclanthology.org/2024.findings-acl.929/">Token Alignment</a> 回退多个 token，逐步匹配已经输入的字符，适合标识符等较长片段。回退多远仍需选择。</li>
+<li><a href="https://openreview.net/attachment?id=DM8D9Nq9uO&amp;name=pdf">ByteSampler</a> 对覆盖文本前缀的有效 token 路径按概率加权，直接处理前面的条件概率。代价是维护分支并进行额外的模型计算。</li>
 </ul>
-<p><a href="https://github.com/DachengLi1/LongChat/blob/4b5faa52fda961b8ea5125b15ae984ff0d1c0f9d/longeval/utils.py#L441-L457">LongEval 的 Line Retrieval 实现</a> 里还有一个不对称的细节。构造样本时，<a href="https://github.com/DachengLi1/LongChat/blob/4b5faa52fda961b8ea5125b15ae984ff0d1c0f9d/longeval/utils.py#L557-L565">标准答案提取函数</a> 在目标行中找的是 <code>&lt;数字&gt;</code>；<a href="https://github.com/DachengLi1/LongChat/blob/4b5faa52fda961b8ea5125b15ae984ff0d1c0f9d/longeval/utils.py#L264-L270">读取模型输出时</a> 却取最后一串连续数字，再转成整数。直接从记录里删括号，可能先破坏了标准答案的生成。做对照时应当先固定行号和值，再渲染两种文本。</p>
-<p>按这段输出解析逻辑，<code>&lt;48271&gt;</code> 和 <code>48271</code> 都能得分，<code>48271，来自第 42 行</code> 却会被读成 42。模型明明找到了目标，判分器取走了行号。换成严格字符匹配的评测版本，失败条件又会改变。这也是为什么只看一条随上下文长度下滑的准确率曲线，还无法断定模型从哪里开始“捞不到针”。</p>
-<p>三个例子放在一起看，MMLU 要看正确选项有没有被另一个选项反超，CrossCodeEval 要看光标有没有切开原本能一次生成的方法名，LongEval 则要先分清值在哪里被标记、在哪里被读出。下面的解码方法能修复其中一类问题：生成时过早固定了最后一个 token 的边界。</p>
-<h2 id="推理时怎样让冒号重新成为候选">推理时，怎样让冒号重新成为候选？<a class="headerlink" href="#推理时怎样让冒号重新成为候选" title="本节链接">&para;</a></h2>
-<h3 id="回退一个-token再把括号当作约束">回退一个 token，再把括号当作约束<a class="headerlink" href="#回退一个-token再把括号当作约束" title="本节链接">&para;</a></h3>
-<p>回到抄写例子里的 <code>def main()</code>。Token Healing 暂时从模型上下文撤下最后的 <code>[()]</code>，记住它对应的两个字符。然后让模型从 <code>def main</code> 继续生成，只允许与这两个字符匹配的候选。</p>
-<pre><code class="language-text">模型保留的上下文    def main
-必须匹配的文字      ()
-模型选中的 token    ():
-已经显示给用户      ()
-真正追加的文字      :
-</code></pre>
-<p>屏幕上的括号一直都在。变化发生在解码器里，它重新获得了选择 <code>[():]</code> 的机会。</p>
-<p>只回退一步也有盲区。输入 <code>processin</code> 已经被拆成 <code>[process] [in]</code> 时，撤下 <code>[in]</code> 仍然保留了 <code>[process]</code>。要选中完整的 <code>[processing]</code>，至少还得再退一步。</p>
-<h3 id="回退多个-token逐段匹配已有字符">回退多个 token，逐段匹配已有字符<a class="headerlink" href="#回退多个-token逐段匹配已有字符" title="本节链接">&para;</a></h3>
-<p>前面 MBXP 实验采用的 Token Alignment 允许回退多个 token。每走一步，都检查候选与尚未匹配的文字是否兼容。短候选可以先消耗一部分文字，长候选可以一次越过光标。等已有字符全部匹配后，再按普通方式生成。</p>
-<p>多退几步扩大了能找回的路径范围，但仍要决定退多远。即便路径都在，逐步过滤候选再归一化，也未必给出了所有路径在完整前缀条件下应有的权重。</p>
-<h3 id="把所有能解释前缀的路径放回计算">把所有能解释前缀的路径放回计算<a class="headerlink" href="#把所有能解释前缀的路径放回计算" title="本节链接">&para;</a></h3>
-<p><a href="https://openreview.net/attachment?id=DM8D9Nq9uO&amp;name=pdf">ByteSampler</a> 直接求解前面的文本条件概率。它用树表示能覆盖输入字节串的有效 token 路径，按模型概率处理这些可能性。越过光标、到达模型自己选择的 token 边界后，就可以继续按 token 生成。这个过程不要求把基座重新训练成逐字节模型。</p>
-<p><a href="https://arxiv.org/pdf/2601.23223#page=8">原论文表 4</a> 给出了 Qwen3-32B 在同一复述任务上的结果。</p>
-<div class="table-scroll" tabindex="0"><table>
-<thead>
-<tr>
-<th>领域</th>
-<th style="text-align: right;">直接续写</th>
-<th style="text-align: right;">Token Healing</th>
-<th style="text-align: right;">ByteSampler</th>
-<th style="text-align: right;">ByteSampler 平均额外前向次数</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>中文</td>
-<td style="text-align: right;">15.36%</td>
-<td style="text-align: right;">99.08%</td>
-<td style="text-align: right;">100%</td>
-<td style="text-align: right;">0.65</td>
-</tr>
-<tr>
-<td>德语</td>
-<td style="text-align: right;">16.43%</td>
-<td style="text-align: right;">83.16%</td>
-<td style="text-align: right;">100%</td>
-<td style="text-align: right;">1.17</td>
-</tr>
-<tr>
-<td>代码</td>
-<td style="text-align: right;">5.05%</td>
-<td style="text-align: right;">94.09%</td>
-<td style="text-align: right;">100%</td>
-<td style="text-align: right;">1.12</td>
-</tr>
-</tbody>
-</table></div>
-<p>为什么修复后能超过从完整边界开始抄的 88.48%？第一次模型只看到了 <code>def main</code>，还要猜括号里有没有参数。修复后的模型用上了用户已经写出的 <code>()</code>，这个歧义消失了。</p>
-<p>表里的 100% 只说明模型在这些复述样本中补齐了目标片段。精确采样保证的是条件分布，模型依然可能在开放题里选错算法。额外前向次数也不能直接换算成首字延迟，候选分支能否批处理、缓存能否共享都会影响耗时。</p>
-<h2 id="训练时能不能让模型见过光标">训练时，能不能让模型见过光标？<a class="headerlink" href="#训练时能不能让模型见过光标" title="本节链接">&para;</a></h2>
-<h3 id="保留高频组合偶尔拆开">保留高频组合，偶尔拆开<a class="headerlink" href="#保留高频组合偶尔拆开" title="本节链接">&para;</a></h3>
-<p><a href="https://arxiv.org/pdf/2412.19437#page=22">DeepSeek-V3 技术报告第 4.1 节</a> 记录了一个具体的取舍。新分词器把标点和换行合成 token，提高了压缩率。多行提示词在最后一行没有换行时，却容易出现边界偏差，尤其是在 few-shot 评测里。训练时，团队随机拆开一部分这样的组合。</p>
-<p>用一个简化例子看，同一段文本可以提供两种监督。</p>
-<pre><code class="language-text">通常编码    [def] [ main] [():\n]
-偶尔拆开    [def] [ main] [():] [\n]
-</code></pre>
-<p>第二种编码专门教模型在冒号后预测换行。它还没有教会模型在右括号后预测冒号。<strong>拆在哪里，决定了哪些光标位置能获得新的训练信号。</strong></p>
-<p>技术报告没有公开拆分比例和独立消融结果。更一般的 <a href="https://aclanthology.org/2020.acl-main.170/">BPE-Dropout</a> 会在分词过程中随机跳过部分合并操作，覆盖更广的切法。它对这个具体问题能带来多少收益，仍缺少直接对照。</p>
-<h3 id="先在文本中挖空再分别分词">先在文本中挖空，再分别分词<a class="headerlink" href="#先在文本中挖空再分别分词" title="本节链接">&para;</a></h3>
-<p>填空训练（Fill-in-the-Middle，FIM）里，有一个很容易忽略的实现顺序。假设希望模型补出冒号，竖线标记空缺的左右两端。</p>
-<pre><code class="language-text">def main()|:|
-    return 0
-</code></pre>
-<p>如果先把完整文件编码为 token，再随机抽两个 token 下标，藏在 <code>[():]</code> 里的冒号永远不会单独成为空缺。把采样次数提高十倍也没用。反过来，先在原始文本上选字符位置，再分别编码左侧、空缺和右侧，就能构造出这样的训练题。</p>
-<p><a href="https://arxiv.org/pdf/2207.14255#page=12">OpenAI 的 FIM 论文表 2</a> 比较了三种训练切分方式。下表是论文中等规模模型的测试通过率。</p>
-<div class="table-scroll" tabindex="0"><table>
-<thead>
-<tr>
-<th>训练时怎样选空缺</th>
-<th style="text-align: right;">单行填空</th>
-<th style="text-align: right;">多行填空</th>
-<th style="text-align: right;">任意片段填空</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>按行</td>
-<td style="text-align: right;">58.6%</td>
-<td style="text-align: right;">26.9%</td>
-<td style="text-align: right;">1.5%</td>
-</tr>
-<tr>
-<td>按 token</td>
-<td style="text-align: right;">54.8%</td>
-<td style="text-align: right;">24.2%</td>
-<td style="text-align: right;">10.2%</td>
-</tr>
-<tr>
-<td>按字符</td>
-<td style="text-align: right;">55.7%</td>
-<td style="text-align: right;">25.0%</td>
-<td style="text-align: right;">32.1%</td>
-</tr>
-</tbody>
-</table></div>
-<p>按字符切分在任意片段上比按 token 切分高 21.9 个百分点。整行任务中，按行训练仍然最好。不同切法也改变了空缺的长度和内容分布，不能把 21.9 个百分点全归给粘连。更稳妥的结论是，训练中允许光标出现在哪里，会影响模型擅长哪一种编辑。</p>
-<h3 id="为什么不干脆禁止合并">为什么不干脆禁止合并？<a class="headerlink" href="#为什么不干脆禁止合并" title="本节链接">&para;</a></h3>
-<p>禁止跨换行合并，能消除一类错位。禁止所有标点合并，又会拆散 <code>!=</code>、<code>-&gt;</code> 等常见操作符。继续拆标识符，最终还要面对用户把光标放在任意两个字母之间的情况。</p>
-<p>压缩的收益是真实的。假设候选组合占全部 token 的 10%，随机拆其中 20%，每个平均拆成 2.5 个，序列就会增长 3%。固定训练 token 预算时，能读到的原始文本约减少 2.91%。这是一个算例，具体代价取决于语料和词表。</p>
-<p>还有一个容易忽略的成本。上下文长度固定时，同一段代码多占了几个 token，窗口最远端的一条函数定义就可能被挤出去。评估分词方案时，既要看光标附近能不能补对，也要看窗口里还装得下多少相关代码。</p>
-<h2 id="为什么验证损失可能一直看不见它">为什么验证损失可能一直看不见它？<a class="headerlink" href="#为什么验证损失可能一直看不见它" title="本节链接">&para;</a></h2>
-<p>如果训练集与验证集都把 <code>():</code> 合成一个 token，验证损失会反复检查模型能否在函数名后预测整个组合。模型在右括号后会不会写冒号，可能从未被考过。</p>
-<p>给定上下文计算条件似然时，这种差别更加具体。设上下文是 <code>def main()</code>，目标以冒号开始。若整体分词产生 <code>[():]</code>，它同时含有两个已知字符和一个待预测字符。</p>
-<div class="table-scroll" tabindex="0"><table>
-<thead>
-<tr>
-<th>计分做法</th>
-<th>实际计入了什么</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>整体分词，屏蔽跨界 token</td>
-<td>漏掉了待预测的冒号</td>
-</tr>
-<tr>
-<td>整体分词，保留跨界 token</td>
-<td>连已知的两个括号也一起打分</td>
-</tr>
-<tr>
-<td>左右分别分词再拼接</td>
-<td>测量固定输入 token 后的生成路径，可能正好触发粘连</td>
-</tr>
-<tr>
-<td>按文本前缀计算条件概率</td>
-<td>对能解释已知字符的路径加权，计算更复杂</td>
-</tr>
-</tbody>
-</table></div>
-<p>如果目标是复现普通推理接口的行为，固定输入 token 很有意义。如果要衡量模型给同一段文本续写分配了多少概率，就需要考虑其他兼容路径。换成每字节平均损失可以统一长度单位，却不会自动找回被排除的路径。</p>
-<h2 id="回到评测怎样解释两个模板之间的分差">回到评测，怎样解释两个模板之间的分差？<a class="headerlink" href="#回到评测怎样解释两个模板之间的分差" title="本节链接">&para;</a></h2>
-<p>两次评测跑完，我会先看哪些题从错变对，哪些从对变错。净涨两道题，可能是只修好了两道，也可能是十二道变对、十道变错。后者说明两种模板对模型判断的影响远比总分看起来大。</p>
-<p>拿同一道发生翻转的题，仔细看冒号后的字符。假设 few-shot 示例都采用换行后写字母的格式，可以做下面这组对照。</p>
-<div class="table-scroll" tabindex="0"><table>
-<thead>
-<tr>
-<th>输入末尾</th>
-<th>给正确选项打分的目标</th>
-<th>这次在测什么</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Answer:</code></td>
-<td><code>B</code></td>
-<td>要求立刻贴着冒号写字母</td>
-</tr>
-<tr>
-<td><code>Answer:</code></td>
-<td><code>B</code></td>
-<td>要求在同一行空一格作答</td>
-</tr>
-<tr>
-<td><code>Answer:</code></td>
-<td><code>\nB</code></td>
-<td>要求模型自己写出示例里的换行和答案</td>
-</tr>
-<tr>
-<td><code>Answer:\n</code></td>
-<td><code>B</code></td>
-<td>已经提供换行，只需预测字母</td>
-</tr>
-</tbody>
-</table></div>
-<p>前两行改变了答案长相。最后两行更有意思，它们最后拼出的文本一模一样。区别只在于换行由谁提供。</p>
-<p>这里有一个可以直接检验的推论。假如换行是独立 token，且左右分开编码与整体编码一致，用<strong>总对数概率</strong>给候选打分时，有下面的等式。</p>
-<pre><code class="language-text">log P(换行, B | 题目) = log P(换行 | 题目) + log P(B | 题目, 换行)
-</code></pre>
-<p>右边第一项对四个选项都相同。只要两次使用相同的上下文和 token 路径，第三行和第四行就该得到相同的选项排名。哪怕模型极不愿意换行，这项代价也会在比较中抵消。</p>
-<p>但在开头实测的分词器里，第三行分别编码得到 <code>[Answer][:][\n][B]</code>，第四行得到 <code>[Answer][:\n][B]</code>。预测 B 时的上下文已经不同，公共项抵消的推理就不能保证两个排名一致。<strong>这比单看“加换行涨分”更接近我们想找的边界效应。</strong></p>
-<p>实际核对时，还要把表里的 B 换成全部候选，逐项保留最终 token ID、计分位置和总 logprob。看正确选项与最强错误选项的分差是否跨过零。如果 token 路径完全一致，排名却不同，就该检查长度归一化、截断和 loss mask。自由生成则要保留停止和答案提取前的原始输出，看看字母是没有生成，还是生成后没被计入成绩。</p>
-<p>这也是为什么我不会给出“评测基座模型，题目末尾一律加换行”的结论。示例写的是 <code>Answer: B</code>，换行可能把模型带离熟悉的格式。示例把 B 放在下一行，补上换行又可能恰好把光标送到答题的位置。</p>
-<p>起初我们以为两次都在问模型同一个问题。把光标放大来看，一次可能还在等它决定怎么换行，另一次已经在等它选 A、B、C 还是 D。要解释两个分数之间的距离，先得弄清楚，<strong>模型做出选择的那一刻，到底已经读到了哪里。</strong></p></div>
+<p>在<a href="https://arxiv.org/pdf/2601.23223#page=8">原论文表 4</a>的 Qwen3-32B 代码复述实验中，直接续写、Token Healing 和 ByteSampler 的局部准确率分别为 5.05%、94.09% 和 100%。ByteSampler 平均多用 1.12 次前向计算。这个结果只覆盖复述片段。它也无法修复 LongEval 判分器把 42 当成答案的问题。</p>
+<h3 id="训练时让模型见过真实的切分位置">训练时，让模型见过真实的切分位置<a class="headerlink" href="#训练时让模型见过真实的切分位置" title="本节链接">&para;</a></h3>
+<p><strong>标点和换行经常一起出现，可以保留组合，偶尔拆开。</strong> <a href="https://arxiv.org/pdf/2412.19437#page=22">DeepSeek-V3 技术报告第 4.1 节</a> 提到，标点与换行合并会影响末尾没有换行的多行输入，尤其是 few-shot 评测。训练时随机拆开一部分组合，就能让模型既见过 <code>[:\n]</code>，也学过在 <code>[:]</code> 之后预测 <code>[\n]</code>。报告没有给出拆分比例和独立消融收益。</p>
+<p><strong>代码填空可以先切文本，再分别编码。</strong> 如果先把文件编码成 token，再用 token 下标挖空，<code>[.getName]</code> 内部永远不会出现光标。先在字符层选出前缀、空缺和后缀，再分别编码，就能构造给出点号、要求补全方法名的训练样本。</p>
+<p><a href="https://arxiv.org/pdf/2207.14255#page=12">OpenAI 的 FIM 论文表 2</a> 中，按 token 和按字符切分训练的模型，在任意片段填空上的通过率分别为 10.2% 和 32.1%，单行填空却只从 54.8% 变为 55.7%。切法也改变了空缺的长度和内容，不能把全部收益归给粘连。更直接的启示是，验证集也要覆盖用户实际停下的位置。训练和验证都只在完整 token 边界切分，验证损失再低，也没考过模型能否接上那个点号。</p>
+<h2 id="再看那三个字符">再看那三个字符<a class="headerlink" href="#再看那三个字符" title="本节链接">&para;</a></h2>
+<p>换行之后，正确选项有没有超过最强的干扰项？点号之后，模型能不能写出已经找到的方法名？尖括号去掉以后，究竟是模型没找到数字，还是判分器没有认出它？</p>
+<p>这三个问题分别要看<strong>候选分数、光标两侧的编码、原始输出与解析结果</strong>。下次再遇到一个字符改变一张成绩单，我会先找一道答案发生翻转的题，沿着这三处把它读完。往往到这一步，才知道该改的是评测脚本、解码器，还是模型在训练中见过的样本。</p></div>
         <a href="../index.html" class="blog-back">← 返回博客列表</a>
       </article>
 </main>
