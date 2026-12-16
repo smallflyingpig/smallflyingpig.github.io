@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>评测基座模型时，题目末尾多一个换行，分数为什么会差这么多？ - Jiguo Li</title>
-<meta name="description" content="同一个 checkpoint，同一批题，只在题目末尾加一个换行，准确率却变了。从 Answer: 后面的一个字符出发，看看 Token 粘连、答题格式和评分方式如何共同影响基座模型的分数。">
+<meta name="description" content="同一个 checkpoint，同一批题，只在题目末尾加一个换行，准确率却变了。从 MMLU 的换行、CrossCodeEval 的点号到 LongEval 的尖括号，怎样分清 Token 粘连、格式变化和判分差异？">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&amp;family=Source+Serif+4:wght@600;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/main.css">
 <link rel="stylesheet" href="../../css/blog.css">
@@ -47,12 +47,17 @@ MathJax = {
     <nav class="article-toc" aria-label="文章目录"><details open><summary class="article-toc-label">本文目录</summary><div class="toc">
 <ul>
 <li><a href="#多了一个换行输入却没有变长">多了一个换行，输入却没有变长</a></li>
-<li><a href="#为什么-few-shot-格式会放大这个问题">为什么 few-shot 格式会放大这个问题？</a></li>
+<li><a href="#mmlu模型在选答案还是在选答题格式">MMLU：模型在选答案，还是在选答题格式？</a><ul>
+<li><a href="#few-shot-示例把答案放在哪一行">few-shot 示例把答案放在哪一行？</a></li>
+</ul>
+</li>
 <li><a href="#把题目换成抄写问题还在吗">把题目换成抄写，问题还在吗？</a></li>
 <li><a href="#一对括号两个信号">一对括号，两个信号</a></li>
 <li><a href="#同一串文字为什么能差三千万倍">同一串文字，为什么能差三千万倍？</a></li>
 <li><a href="#先问在哪里会遇到再问遇到后有多难">先问在哪里会遇到，再问遇到后有多难</a></li>
 <li><a href="#少一个下划线真的会让程序跑错吗">少一个下划线，真的会让程序跑错吗？</a></li>
+<li><a href="#crosscodeeval上下文里有方法名为什么点号后接不上">CrossCodeEval：上下文里有方法名，为什么点号后接不上？</a></li>
+<li><a href="#longeval一对尖括号改变了检索还是判分">LongEval：一对尖括号，改变了检索还是判分？</a></li>
 <li><a href="#推理时怎样让冒号重新成为候选">推理时，怎样让冒号重新成为候选？</a><ul>
 <li><a href="#回退一个-token再把括号当作约束">回退一个 token，再把括号当作约束</a></li>
 <li><a href="#回退多个-token逐段匹配已有字符">回退多个 token，逐段匹配已有字符</a></li>
@@ -84,6 +89,8 @@ MathJax = {
 </code></pre>
 <p>题干没有变，选项没有变，模型怎么突然会做了？如果评测程序只取 A、B、C、D 四个字母的 logits，甚至连采样的随机性都没有。</p>
 <p>很容易把它归到“模型对 prompt 敏感”。可这个说法没法回答一个更具体的问题。<strong>假设正确答案是 B，两次评测真的都在考模型能否选出 B 吗？</strong></p>
+<p>我在三类评测里都遇到过类似的现象。MMLU 这类选择题，<code>Answer:</code> 后加不加换行，准确率能差很多。CrossCodeEval 这类跨文件补全，光标停在点号等标点后，模型有时连上下文里现成的方法名都接不上。LongEval 这类“大海捞针”，给待匹配的值包上一对 <code>&lt;&gt;</code>，命中率也可能明显变化。</p>
+<p>三个例子都只动了几个字符，影响分数的环节却各不相同。先从最容易拆开的选择题看起。</p>
 <h2 id="多了一个换行输入却没有变长">多了一个换行，输入却没有变长<a class="headerlink" href="#多了一个换行输入却没有变长" title="本节链接">&para;</a></h2>
 <p>我用 tiktoken 0.14.0 的 <code>cl100k_base</code> 做了个小实验。先把题干拿掉，只看答题提示和第一个答案字符。下面是实际编码结果，方括号里保留空格。</p>
 <div class="table-scroll" tabindex="0"><table>
@@ -141,7 +148,11 @@ for prompt in (&quot;Answer:&quot;, &quot;Answer:\n&quot;):
 <p>但只要把候选答案从 <code>"B"</code> 改成 <code>" B"</code>，这套解释就遇到了麻烦。带空格的 B 是另一个 token，ID 为 426。在这个例子中，<strong>无论末尾有没有换行，带空格的答案都没有跨界合并。</strong> 如果这时仍有很大分差，就得另找原因。</p>
 <p>还有一个容易忽略的细节。把 B 换成 A、C、D，紧贴冒号时四个选项都会与冒号合并。即便四个裸字母的概率都受到压低，只要压低的比例相同，四选一的排名就不会变。要让准确率发生变化，正确选项和竞争选项之间的相对优势还得发生变化。</p>
 <p>上面实测的是分词结果，没有运行模型或测量准确率。要判断具体一次评测差异有多少来自这个机制，还得回到逐题预测。</p>
-<h2 id="为什么-few-shot-格式会放大这个问题">为什么 few-shot 格式会放大这个问题？<a class="headerlink" href="#为什么-few-shot-格式会放大这个问题" title="本节链接">&para;</a></h2>
+<h2 id="mmlu模型在选答案还是在选答题格式">MMLU：模型在选答案，还是在选答题格式？<a class="headerlink" href="#mmlu模型在选答案还是在选答题格式" title="本节链接">&para;</a></h2>
+<p>先看一个会改变判断的实现细节。<a href="https://github.com/hendrycks/test/blob/4450500f923c49f1fb1dd3d99108a0bd9717b660/evaluate.py#L28-L37">MMLU 原版脚本</a> 把示例写成 <code>Answer: B</code>，最后一道题停在冒号。<a href="https://github.com/hendrycks/test/blob/4450500f923c49f1fb1dd3d99108a0bd9717b660/evaluate.py#L81-L89">取分时</a> 查的是带前导空格的 <code>" A"</code> 到 <code>" D"</code>。上面那个 <code>:B</code> 合并的例子直接对应裸字母版本。把它套到原版脚本上，就解释错了对象。</p>
+<p>如果只在最后一道题的冒号后加换行，候选仍是 <code>" B"</code>，那么模型实际要续写出 <code>Answer:\n B</code>。它既换了行，又在新行行首空了一格。如果同时把候选换成 <code>"B"</code>，看起来只是把答案移到了下一行，比较的 token 也从 426 换成了 33。</p>
+<p>怎样分辨这两种变化？固定题目和示例，把末尾换行与候选前导空格交叉起来，得到四种写法。每道题都看正确选项的 logprob 减去最强干扰项的 logprob。这个差值从正变负，才是一次从答对到答错的翻转。如果四个字母一起掉了好几个数量级，差值却没动，模型可能只是更想先输出某个格式字符。</p>
+<h3 id="few-shot-示例把答案放在哪一行">few-shot 示例把答案放在哪一行？<a class="headerlink" href="#few-shot-示例把答案放在哪一行" title="本节链接">&para;</a></h3>
 <p>设前面几道示例都把答案写在下一行。</p>
 <pre><code class="language-text">Question: 2 + 3 = ?
 A. 4
@@ -343,6 +354,53 @@ def main()|
 </tbody>
 </table></div>
 <p>对照组同样值得看。Python 单词截断组提升了 26.33 个百分点，完整单词对照组只从 53.40% 变成 54.32%。Java 的完整单词对照组甚至从 51.37% 降到 49.54%。字符对齐的收益集中在特定输入上，不能把这些增幅套到标准 MBXP 的所有题目上。</p>
+<h2 id="crosscodeeval上下文里有方法名为什么点号后接不上">CrossCodeEval：上下文里有方法名，为什么点号后接不上？<a class="headerlink" href="#crosscodeeval上下文里有方法名为什么点号后接不上" title="本节链接">&para;</a></h2>
+<p>假设另一个文件已经给出了 <code>getName</code> 的定义，当前文件需要补全 <code>obj.getName()</code>。把光标向右挪一格，两次输入只差一个点号。以下是用同一个 <code>cl100k_base</code> 实测的编码，代码是为说明边界构造的例子。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>光标前的代码</th>
+<th>已有 token</th>
+<th>待补文本单独编码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>obj</code></td>
+<td><code>[obj]</code></td>
+<td><code>[.getName][()]</code></td>
+</tr>
+<tr>
+<td><code>obj.</code></td>
+<td><code>[obj][.]</code></td>
+<td><code>[getName][()]</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>完整一行编码为 <code>[obj][.getName][()]</code>。点号由模型写时，它可以一步选中 <code>.getName</code>。点号由用户写时，模型必须从独立的 <code>.</code> 出发，再选 <code>getName</code>。如果此时仍生成最熟悉的 <code>.getName</code>，拼回去就成了 <code>obj..getName()</code>。同样的情况也出现在 <code>items.append(value)</code>，其中 <code>.append</code> 是一个 token。</p>
+<p>这里有两个容易混淆的问题。模型有没有利用另一个文件里的定义？它能不能从给定的标点后面写出那个名字？只看整行是否匹配，很难把二者分开。</p>
+<p><a href="https://github.com/amazon-science/cceval/blob/40c68d2b7ca2a8eae95d901ac80e6a540a84a53d/scripts/eval_metric.py#L48-L58">CrossCodeEval 的评分脚本</a> 会先处理生成代码、去掉注释，再对非空行去除首尾空白并比较。它还会<a href="https://github.com/amazon-science/cceval/blob/40c68d2b7ca2a8eae95d901ac80e6a540a84a53d/scripts/eval_metric.py#L121-L126">单独比较标识符序列</a>。例如 <code>getName()</code> 和 <code>getName( )</code> 的方法名相同，行内空格却会让代码精确匹配失败。反过来，如果输出是 <code>getValue()</code>，就要追问模型为什么选了另一个名字。</p>
+<p>更有区分力的对照，是固定同一份跨文件上下文，分别从点号前后补全，把前缀拼回去再比较同一行。然后保留点号后的原始输入，用后文的 Token Healing 允许模型重新选择覆盖点号的 token。若第一种能答对、第二种答错、第三种又能答对，边界影响就有了更直接的证据。还要看原始输出和评分前的截断结果，确认正确的方法名没有在后处理中丢失。</p>
+<p>这也解释了为什么“以标点结尾”只适合用来初筛。真正要查的是，把对应的参考续写拼回来后，是否有 token 跨过光标。一个点号能和 <code>getName</code> 合并，不代表它能和任何方法名合并。</p>
+<h2 id="longeval一对尖括号改变了检索还是判分">LongEval：一对尖括号，改变了检索还是判分？<a class="headerlink" href="#longeval一对尖括号改变了检索还是判分" title="本节链接">&para;</a></h2>
+<p>长上下文里的例子更容易误判。想象几千条记录中有下面这一条，末尾的问题是“第 42 行存的数字是多少？”</p>
+<pre><code class="language-text">line 42: REGISTER_CONTENT is &lt;48271&gt;
+line 42: REGISTER_CONTENT is 48271
+</code></pre>
+<p>这是同一条记录的两种写法。直觉上，尖括号让数字更醒目。也有人会猜，去掉尖括号后数字粘到了前面的文字上。先把记录末尾的换行也保留，实际分一次词。</p>
+<pre><code class="language-text">有尖括号    … [ is] [ &lt;] [482] [71] [&gt;\n]
+无尖括号    … [ is] [ ]  [482] [71] [\n]
+</code></pre>
+<p>在 <code>cl100k_base</code> 下，两行各有 11 个 token，数字都切成 <code>[482][71]</code>，连它在行内的位置都一样。变化发生在两侧，左尖括号和空格合并，右尖括号和换行合并。<strong>如果只改长文里的记录，光标仍远在几千行之后。这一处的合并发生在已读上下文内部，不能直接用生成起点的 Token 粘连解释。</strong></p>
+<p>要弄清这对符号的作用，得看它出现在哪一端。</p>
+<ul>
+<li><strong>记录里的尖括号。</strong> 它们给每个值提供了重复的左右边界，有可能帮助模型区分行号和内容。固定查询和输出格式，只改记录；再把目标行单独拿出来问一次。如果短文本中两种写法都能抄对，拉长距离后才分化，才有理由进一步研究定位和干扰项的影响。</li>
+<li><strong>查询里的尖括号。</strong> 假如记录里是 <code>&lt;48271&gt;</code>，查询示例却全是裸数字，模型既要找到值，又要转换格式。把记录和查询各自设为带或不带括号，比较四组结果。如果只在两边写法一致时更好，格式一致性就比“尖括号天然有利于检索”更能解释观察。</li>
+<li><strong>输出里的尖括号。</strong> <code>48271</code> 和 <code>&lt;48271&gt;</code> 在严格字符串匹配下不同，抽取数字后却相同。如果同一批生成结果只换判分规则，差距就消失了，这部分差距来自格式要求。对于标识符、前导零有意义的字符串，转成整数会丢信息，必须保留原始字符。</li>
+</ul>
+<p><a href="https://github.com/DachengLi1/LongChat/blob/4b5faa52fda961b8ea5125b15ae984ff0d1c0f9d/longeval/utils.py#L441-L457">LongEval 的 Line Retrieval 实现</a> 里还有一个不对称的细节。构造样本时，<a href="https://github.com/DachengLi1/LongChat/blob/4b5faa52fda961b8ea5125b15ae984ff0d1c0f9d/longeval/utils.py#L557-L565">标准答案提取函数</a> 在目标行中找的是 <code>&lt;数字&gt;</code>；<a href="https://github.com/DachengLi1/LongChat/blob/4b5faa52fda961b8ea5125b15ae984ff0d1c0f9d/longeval/utils.py#L264-L270">读取模型输出时</a> 却取最后一串连续数字，再转成整数。直接从记录里删括号，可能先破坏了标准答案的生成。做对照时应当先固定行号和值，再渲染两种文本。</p>
+<p>按这段输出解析逻辑，<code>&lt;48271&gt;</code> 和 <code>48271</code> 都能得分，<code>48271，来自第 42 行</code> 却会被读成 42。模型明明找到了目标，判分器取走了行号。换成严格字符匹配的评测版本，失败条件又会改变。这也是为什么只看一条随上下文长度下滑的准确率曲线，还无法断定模型从哪里开始“捞不到针”。</p>
+<p>三个例子放在一起看，MMLU 要看正确选项有没有被另一个选项反超，CrossCodeEval 要看光标有没有切开原本能一次生成的方法名，LongEval 则要先分清值在哪里被标记、在哪里被读出。下面的解码方法能修复其中一类问题：生成时过早固定了最后一个 token 的边界。</p>
 <h2 id="推理时怎样让冒号重新成为候选">推理时，怎样让冒号重新成为候选？<a class="headerlink" href="#推理时怎样让冒号重新成为候选" title="本节链接">&para;</a></h2>
 <h3 id="回退一个-token再把括号当作约束">回退一个 token，再把括号当作约束<a class="headerlink" href="#回退一个-token再把括号当作约束" title="本节链接">&para;</a></h3>
 <p>回到抄写例子里的 <code>def main()</code>。Token Healing 暂时从模型上下文撤下最后的 <code>[()]</code>，记住它对应的两个字符。然后让模型从 <code>def main</code> 继续生成，只允许与这两个字符匹配的候选。</p>

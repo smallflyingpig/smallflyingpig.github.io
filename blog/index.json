@@ -9,7 +9,7 @@
       "代码补全",
       "预训练"
     ],
-    "excerpt": "同一个 checkpoint，同一批题，只在题目末尾加一个换行，准确率却变了。从 Answer: 后面的一个字符出发，看看 Token 粘连、答题格式和评分方式如何共同影响基座模型的分数。",
+    "excerpt": "同一个 checkpoint，同一批题，只在题目末尾加一个换行，准确率却变了。从 MMLU 的换行、CrossCodeEval 的点号到 LongEval 的尖括号，怎样分清 Token 粘连、格式变化和判分差异？",
     "slug": "partial-token-problem"
   },
   {
