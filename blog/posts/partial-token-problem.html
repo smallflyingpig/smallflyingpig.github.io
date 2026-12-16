@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>多打一对括号，模型为什么反而不会补全了？谈谈 Token 粘连 - Jiguo Li</title>
-<meta name="description" content="给模型看过 def main():，再让它照抄。光标从函数名移到右括号后，答案只剩一个冒号，任务却可能更难。沿着这个冒号，看看分词怎样改变了模型对下一个字符的判断。">
+<title>评测基座模型时，题目末尾多一个换行，分数为什么会差这么多？ - Jiguo Li</title>
+<meta name="description" content="同一个 checkpoint，同一批题，只在题目末尾加一个换行，准确率却变了。从 Answer: 后面的一个字符出发，看看 Token 粘连、答题格式和评分方式如何共同影响基座模型的分数。">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&amp;family=Source+Serif+4:wght@600;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/main.css">
 <link rel="stylesheet" href="../../css/blog.css">
@@ -46,6 +46,9 @@ MathJax = {
 <main class="reading">
     <nav class="article-toc" aria-label="文章目录"><details open><summary class="article-toc-label">本文目录</summary><div class="toc">
 <ul>
+<li><a href="#多了一个换行输入却没有变长">多了一个换行，输入却没有变长</a></li>
+<li><a href="#为什么-few-shot-格式会放大这个问题">为什么 few-shot 格式会放大这个问题？</a></li>
+<li><a href="#把题目换成抄写问题还在吗">把题目换成抄写，问题还在吗？</a></li>
 <li><a href="#一对括号两个信号">一对括号，两个信号</a></li>
 <li><a href="#同一串文字为什么能差三千万倍">同一串文字，为什么能差三千万倍？</a></li>
 <li><a href="#先问在哪里会遇到再问遇到后有多难">先问在哪里会遇到，再问遇到后有多难</a></li>
@@ -63,17 +66,100 @@ MathJax = {
 </ul>
 </li>
 <li><a href="#为什么验证损失可能一直看不见它">为什么验证损失可能一直看不见它？</a></li>
+<li><a href="#回到评测怎样解释两个模板之间的分差">回到评测，怎样解释两个模板之间的分差？</a></li>
 </ul>
 </div>
 </details></nav>
       <article class="blog-detail-content">
         <header class="blog-detail-header">
-          <h1 class="blog-detail-title">多打一对括号，模型为什么反而不会补全了？谈谈 Token 粘连</h1>
+          <h1 class="blog-detail-title">评测基座模型时，题目末尾多一个换行，分数为什么会差这么多？</h1>
           <div class="blog-card-meta"><time class="blog-card-date" datetime="2026-12-16">2026-12-16</time><span class="blog-card-cat longform">深度文章</span></div>
-          <div class="blog-card-tags"><span class="tag-item">Tokenizer</span> <span class="tag-item">代码补全</span> <span class="tag-item">预训练</span> <span class="tag-item">推理</span></div>
+          <div class="blog-card-tags"><span class="tag-item">基座模型评测</span> <span class="tag-item">Tokenizer</span> <span class="tag-item">代码补全</span> <span class="tag-item">预训练</span></div>
         </header>
         <div class="math-render-warning" id="mathRenderWarning" role="status">公式组件加载失败，请刷新页面后重试。</div>
-        <div class="blog-detail-body"><p>请把第一行代码原样抄到第二行，接着光标往下写。竖线表示光标。</p>
+        <div class="blog-detail-body"><p>评测 Base Model 时，经常遇到一件让人犯嘀咕的事。同一个 checkpoint，同一批题，连 few-shot 示例都没换，只在最后一道题末尾多加一个 <code>\n</code>，准确率就能差出一截。</p>
+<p>把送进模型的字符串用 Python 的 <code>repr</code> 打出来，差别可能只在结尾。这里的 <code>\n</code> 代表一个真正的换行符。</p>
+<pre><code class="language-text">'...\nA. 21\nB. 24\nC. 27\nD. 30\nAnswer:'
+'...\nA. 21\nB. 24\nC. 27\nD. 30\nAnswer:\n'
+</code></pre>
+<p>题干没有变，选项没有变，模型怎么突然会做了？如果评测程序只取 A、B、C、D 四个字母的 logits，甚至连采样的随机性都没有。</p>
+<p>很容易把它归到“模型对 prompt 敏感”。可这个说法没法回答一个更具体的问题。<strong>假设正确答案是 B，两次评测真的都在考模型能否选出 B 吗？</strong></p>
+<h2 id="多了一个换行输入却没有变长">多了一个换行，输入却没有变长<a class="headerlink" href="#多了一个换行输入却没有变长" title="本节链接">&para;</a></h2>
+<p>我用 tiktoken 0.14.0 的 <code>cl100k_base</code> 做了个小实验。先把题干拿掉，只看答题提示和第一个答案字符。下面是实际编码结果，方括号里保留空格。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>文本</th>
+<th>分词结果</th>
+<th>Token ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Answer:</code></td>
+<td><code>[Answer][:]</code></td>
+<td>16533, 25</td>
+</tr>
+<tr>
+<td><code>Answer:\n</code></td>
+<td><code>[Answer][:\n]</code></td>
+<td>16533, 512</td>
+</tr>
+<tr>
+<td><code>Answer:B</code></td>
+<td><code>[Answer][:B]</code></td>
+<td>16533, 82368</td>
+</tr>
+<tr>
+<td><code>Answer: B</code></td>
+<td><code>[Answer][:][ B]</code></td>
+<td>16533, 25, 426</td>
+</tr>
+<tr>
+<td><code>Answer:\nB</code></td>
+<td><code>[Answer][:\n][B]</code></td>
+<td>16533, 512, 33</td>
+</tr>
+</tbody>
+</table></div>
+<p>单独编码换行得到 198。可在 <code>Answer:</code> 后加一个换行，模型看到的变化是最后一个 token 从 25 换成 512，序列长度完全一样。</p>
+<p>更值得看的是第三行。如果完整文本写作 <code>Answer:B</code>，分词器把冒号和 B 合成了一个 token。评测程序先把 <code>Answer:</code> 送入模型，再查 B 的 logit，走的却是另一条路径。</p>
+<pre><code class="language-text">完整文本一次编码        [Answer] [:B]
+先编码题目，再给 B 打分  [Answer] [:] [B]
+</code></pre>
+<p>这个差异很容易复现。</p>
+<pre><code class="language-python">import tiktoken
+
+enc = tiktoken.get_encoding(&quot;cl100k_base&quot;)
+for prompt in (&quot;Answer:&quot;, &quot;Answer:\n&quot;):
+    for answer in (&quot;B&quot;, &quot; B&quot;, &quot;\nB&quot;):
+        joint = enc.encode(prompt + answer)
+        separate = enc.encode(prompt) + enc.encode(answer)
+        print(repr(prompt), repr(answer), joint, separate, joint == separate)
+</code></pre>
+<p>换行以后，<code>Answer:\n</code> 和 <code>B</code> 分开编码再拼接，结果恰好与整段编码一致。到这里，似乎已经可以解释“加换行为什么涨分”了。</p>
+<p>但只要把候选答案从 <code>"B"</code> 改成 <code>" B"</code>，这套解释就遇到了麻烦。带空格的 B 是另一个 token，ID 为 426。在这个例子中，<strong>无论末尾有没有换行，带空格的答案都没有跨界合并。</strong> 如果这时仍有很大分差，就得另找原因。</p>
+<p>还有一个容易忽略的细节。把 B 换成 A、C、D，紧贴冒号时四个选项都会与冒号合并。即便四个裸字母的概率都受到压低，只要压低的比例相同，四选一的排名就不会变。要让准确率发生变化，正确选项和竞争选项之间的相对优势还得发生变化。</p>
+<p>上面实测的是分词结果，没有运行模型或测量准确率。要判断具体一次评测差异有多少来自这个机制，还得回到逐题预测。</p>
+<h2 id="为什么-few-shot-格式会放大这个问题">为什么 few-shot 格式会放大这个问题？<a class="headerlink" href="#为什么-few-shot-格式会放大这个问题" title="本节链接">&para;</a></h2>
+<p>设前面几道示例都把答案写在下一行。</p>
+<pre><code class="language-text">Question: 2 + 3 = ?
+A. 4
+B. 5
+Answer:
+B
+
+Question: 3 + 4 = ?
+A. 7
+B. 8
+Answer:
+</code></pre>
+<p>如果最后的输入刚好停在冒号，按照示例，模型下一步应该换行。此时只比较 A 和 B 两个裸字母，就跳过了示例反复演示的那一步。即使换一个永远把换行单独编码的分词器，这个格式差异仍然存在。</p>
+<p>再换一种评测方式。让模型自由生成，输出恰好是 <code>"\nA"</code>。只看第一个字符的判分器会读到换行，允许前导空白的判分器能读到 A。如果服务端把换行设成停止符，还可能一个字母都拿不到。这三种结果可以来自完全相同的模型预测。</p>
+<p>于是，题目末尾的一个换行可能同时改变三件事。<strong>分词器如何切分已有文本，模型认为下一步该写什么，以及评测程序最终接受什么。</strong> 其中第一件事最不容易从打印出来的题目上看出来。</p>
+<p><a href="https://arxiv.org/pdf/2412.19437#page=22">DeepSeek-V3 技术报告第 4.1 节</a> 恰好提到了多行提示末尾缺少换行的情形，特别点出了 few-shot 评测。报告把它和标点、换行合并产生的边界偏差联系起来。要单独看清这层影响，可以先把“会不会做题”这个变量拿掉，让模型照抄。</p>
+<h2 id="把题目换成抄写问题还在吗">把题目换成抄写，问题还在吗？<a class="headerlink" href="#把题目换成抄写问题还在吗" title="本节链接">&para;</a></h2>
+<p>请把第一行代码原样抄到第二行，接着光标往下写。竖线表示光标。</p>
 <pre><code class="language-text">def main():
 def main|
 </code></pre>
@@ -259,7 +345,7 @@ def main()|
 <p>对照组同样值得看。Python 单词截断组提升了 26.33 个百分点，完整单词对照组只从 53.40% 变成 54.32%。Java 的完整单词对照组甚至从 51.37% 降到 49.54%。字符对齐的收益集中在特定输入上，不能把这些增幅套到标准 MBXP 的所有题目上。</p>
 <h2 id="推理时怎样让冒号重新成为候选">推理时，怎样让冒号重新成为候选？<a class="headerlink" href="#推理时怎样让冒号重新成为候选" title="本节链接">&para;</a></h2>
 <h3 id="回退一个-token再把括号当作约束">回退一个 token，再把括号当作约束<a class="headerlink" href="#回退一个-token再把括号当作约束" title="本节链接">&para;</a></h3>
-<p>回到开头的 <code>def main()</code>。Token Healing 暂时从模型上下文撤下最后的 <code>[()]</code>，记住它对应的两个字符。然后让模型从 <code>def main</code> 继续生成，只允许与这两个字符匹配的候选。</p>
+<p>回到抄写例子里的 <code>def main()</code>。Token Healing 暂时从模型上下文撤下最后的 <code>[()]</code>，记住它对应的两个字符。然后让模型从 <code>def main</code> 继续生成，只允许与这两个字符匹配的候选。</p>
 <pre><code class="language-text">模型保留的上下文    def main
 必须匹配的文字      ()
 模型选中的 token    ():
@@ -391,8 +477,49 @@ def main()|
 </tbody>
 </table></div>
 <p>如果目标是复现普通推理接口的行为，固定输入 token 很有意义。如果要衡量模型给同一段文本续写分配了多少概率，就需要考虑其他兼容路径。换成每字节平均损失可以统一长度单位，却不会自动找回被排除的路径。</p>
-<p>回到开头，那个冒号其实可以出三道题。给出 <code>def main</code>，考模型会不会写完整的函数头。给出 <code>def main()</code>，考它能不能从用户停下的地方接着写。保留用户已经输入的字符，再让解码器重选最后一个 token，考原来的失败有多少可以靠改变解码方式挽回。</p>
-<p>三道题的最终答案可以一模一样。区分它们，才知道模型究竟在哪一步丢掉了那个冒号。</p></div>
+<h2 id="回到评测怎样解释两个模板之间的分差">回到评测，怎样解释两个模板之间的分差？<a class="headerlink" href="#回到评测怎样解释两个模板之间的分差" title="本节链接">&para;</a></h2>
+<p>两次评测跑完，我会先看哪些题从错变对，哪些从对变错。净涨两道题，可能是只修好了两道，也可能是十二道变对、十道变错。后者说明两种模板对模型判断的影响远比总分看起来大。</p>
+<p>拿同一道发生翻转的题，仔细看冒号后的字符。假设 few-shot 示例都采用换行后写字母的格式，可以做下面这组对照。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入末尾</th>
+<th>给正确选项打分的目标</th>
+<th>这次在测什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Answer:</code></td>
+<td><code>B</code></td>
+<td>要求立刻贴着冒号写字母</td>
+</tr>
+<tr>
+<td><code>Answer:</code></td>
+<td><code>B</code></td>
+<td>要求在同一行空一格作答</td>
+</tr>
+<tr>
+<td><code>Answer:</code></td>
+<td><code>\nB</code></td>
+<td>要求模型自己写出示例里的换行和答案</td>
+</tr>
+<tr>
+<td><code>Answer:\n</code></td>
+<td><code>B</code></td>
+<td>已经提供换行，只需预测字母</td>
+</tr>
+</tbody>
+</table></div>
+<p>前两行改变了答案长相。最后两行更有意思，它们最后拼出的文本一模一样。区别只在于换行由谁提供。</p>
+<p>这里有一个可以直接检验的推论。假如换行是独立 token，且左右分开编码与整体编码一致，用<strong>总对数概率</strong>给候选打分时，有下面的等式。</p>
+<pre><code class="language-text">log P(换行, B | 题目) = log P(换行 | 题目) + log P(B | 题目, 换行)
+</code></pre>
+<p>右边第一项对四个选项都相同。只要两次使用相同的上下文和 token 路径，第三行和第四行就该得到相同的选项排名。哪怕模型极不愿意换行，这项代价也会在比较中抵消。</p>
+<p>但在开头实测的分词器里，第三行分别编码得到 <code>[Answer][:][\n][B]</code>，第四行得到 <code>[Answer][:\n][B]</code>。预测 B 时的上下文已经不同，公共项抵消的推理就不能保证两个排名一致。<strong>这比单看“加换行涨分”更接近我们想找的边界效应。</strong></p>
+<p>实际核对时，还要把表里的 B 换成全部候选，逐项保留最终 token ID、计分位置和总 logprob。看正确选项与最强错误选项的分差是否跨过零。如果 token 路径完全一致，排名却不同，就该检查长度归一化、截断和 loss mask。自由生成则要保留停止和答案提取前的原始输出，看看字母是没有生成，还是生成后没被计入成绩。</p>
+<p>这也是为什么我不会给出“评测基座模型，题目末尾一律加换行”的结论。示例写的是 <code>Answer: B</code>，换行可能把模型带离熟悉的格式。示例把 B 放在下一行，补上换行又可能恰好把光标送到答题的位置。</p>
+<p>起初我们以为两次都在问模型同一个问题。把光标放大来看，一次可能还在等它决定怎么换行，另一次已经在等它选 A、B、C 还是 D。要解释两个分数之间的距离，先得弄清楚，<strong>模型做出选择的那一刻，到底已经读到了哪里。</strong></p></div>
         <a href="../index.html" class="blog-back">← 返回博客列表</a>
       </article>
 </main>
