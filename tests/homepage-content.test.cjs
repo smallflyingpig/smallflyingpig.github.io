@@ -93,3 +93,24 @@ test('PV counter copy is localized', () => {
   assert.match(english, /alt="Total visits"/);
   assert.match(chinese, /alt="累计访问"/);
 });
+
+test('News links to distinct publications and keeps both languages in sync', () => {
+  for (const html of [english, chinese]) {
+    const news = section(html, 'news').split('<details>')[0];
+    for (const id of ['2608.10021', '2608.08650', '10.1109/ICIVC70586.2026.11686488', '2601.09382', '2510.21244']) {
+      assert.equal(news.split(id).length, 2);
+    }
+  }
+});
+
+test('all pages point to the portrait browser and touch icons', () => {
+  const pages = ['index.html','index_ch.html','blog/index.html',
+    ...readdirSync(path.join(root, 'blog/posts')).filter(name => name.endsWith('.html')).map(name => 'blog/posts/' + name)];
+  for (const file of pages) {
+    const html = readFileSync(path.join(root,file), 'utf8');
+    for (const [rel,asset] of [['icon','favicon.ico'],['apple-touch-icon','img/apple-touch-icon.png']]) {
+      const href = html.match(new RegExp('<link rel="' + rel + '"[^>]*href="([^"]+)"'))[1];
+      assert.equal(path.resolve(root,path.dirname(file),href.split('?')[0]), path.join(root,asset));
+    }
+  }
+});
