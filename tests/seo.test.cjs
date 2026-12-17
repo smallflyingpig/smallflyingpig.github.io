@@ -53,7 +53,7 @@ test('homepages expose localized Open Graph and Twitter metadata', () => {
   assert.match(chinese, /<meta property="og:locale" content="zh_CN">/);
 });
 
-test('robots advertises a sitemap that covers every public HTML page', () => {
+test('robots advertises a sitemap that covers every canonical HTML page', () => {
   const robots = readFileSync(path.join(root, 'robots.txt'), 'utf8');
   assert.match(robots, /^User-agent: \*$/m);
   assert.match(robots, /^Allow: \/$/m);
@@ -65,7 +65,7 @@ test('robots advertises a sitemap that covers every public HTML page', () => {
     'https://smallflyingpig.github.io/index_ch.html',
     'https://smallflyingpig.github.io/blog/',
     ...readdirSync(path.join(root, 'blog/posts'))
-      .filter((name) => name.endsWith('.html'))
+      .filter((name) => name.endsWith('.html') && name !== 'tokenizer-evolution.html')
       .sort()
       .map((name) => `https://smallflyingpig.github.io/blog/posts/${encodeURIComponent(name)}`),
   ];
@@ -74,4 +74,16 @@ test('robots advertises a sitemap that covers every public HTML page', () => {
     assert.match(sitemap, new RegExp(`<loc>${url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</loc>`), url);
   }
   assert.equal((sitemap.match(/<loc>/g) || []).length, expectedUrls.length);
+});
+
+test('tokenizer alias redirects to the original article and retired pages stay out of discovery', () => {
+  const read = file => readFileSync(path.join(root, file), 'utf8');
+  const alias = read('blog/posts/tokenizer-evolution.html');
+  assert.ok(alias.includes('http-equiv="refresh" content="0; url=partial-token-problem.html"'));
+  assert.ok(alias.includes('rel="canonical" href="https://smallflyingpig.github.io/blog/posts/partial-token-problem.html"'));
+  for (const file of ['blog/index.json', 'sitemap.xml']) {
+    assert.doesNotMatch(read(file), /hello-world|tokenizer-evolution/);
+    assert.match(read(file), /partial-token-problem/);
+  }
+  assert.ok(!readdirSync(path.join(root, 'blog/posts')).includes('hello-world.html'));
 });
