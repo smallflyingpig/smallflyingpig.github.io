@@ -6,7 +6,28 @@ tags: [Tokenizer, Token 粘连, 代码补全, 大模型评测]
 excerpt: 把换行从题面移到答案，完整程序一个字节都没变，Qwen3 的评分边界错位却从 1 道增至 164 道。从 HumanEval 的配对实验出发，比较 Qwen、DeepSeek 与 Kimi 的 31 份分词器快照，再看 SuperBPE、BytePiece、BLT 和 H-Net 如何选择边界。
 ---
 
-复现代码补全评测时，有一行很容易被当成清理数据的代码。
+评测基座模型时，我遇到过三个让人想把输入逐字打印出来看的现象。
+
+- **MMLU** 这类选择题，`Answer:` 后加不加换行，准确率能差出一截。
+- **CrossCodeEval** 这类代码补全，方法名就在另一个文件里，光标停在点号后，模型却接不上了。
+- **LongEval** 这类长文本检索，给待匹配的值加上一对 `<>`，命中率也会明显变化。
+
+只改了几个字符，为什么分数就变了？三个例子里，点号最适合解释 **Token 粘连**，换行说明它为什么容易被误判，尖括号则提醒我们这套解释的边界在哪里。
+
+[上一篇文章](https://smallflyingpig.github.io/blog/posts/partial-token-problem.html)从点号讲起。这次先看换行。假设一道选择题的正确答案是 B，评测脚本给模型打分时，用的是 `B` 还是前面带一个空格的 ` B`？
+
+把这两个候选分别接在 `Answer:` 后面，用 Qwen3-8B 和 Qwen3.5-397B-A17B 的分词器跑一遍。下表只展示题面末尾和候选，· 代表空格，↵ 代表换行。
+
+| 题面末尾 | 候选 | Qwen3 | Qwen3.5 |
+|---|---|---|---|
+| `Answer:` | `B` | `[Answer][:B]` | `[Answer][:B]` |
+| `Answer:↵` | `B` | `[Answer][:↵][B]` | `[Answer][:][↵][B]` |
+| `Answer:` | `·B` | `[Answer][:][·B]` | `[Answer][:][·B]` |
+| `Answer:↵` | `·B` | `[Answer][:↵][·B]` | `[Answer][:][↵][·B]` |
+
+第一行里，冒号和 B 合在一起。加上换行，B 就独立出来了。可 [MMLU 原版脚本](https://github.com/hendrycks/test/blob/4450500f923c49f1fb1dd3d99108a0bd9717b660/evaluate.py#L81-L89) 查的是带空格的候选，对应后两行。这里加不加换行，候选都独占一个 token。即使 Qwen3 把冒号和换行合在一起，它们也都在题面内，没有跨过评分边界。
+
+所以，要解释 MMLU 的分差，得看正确选项和最强干扰项的相对排名有没有翻转。换到代码补全，换行本身就可能是答案的第一个字符。这时，评测脚本里一行清理文本的代码就能挪动评分边界。
 
 ```python
 prompt = prompt.removesuffix("\n")
