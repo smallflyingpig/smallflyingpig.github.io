@@ -94,10 +94,11 @@ test('PV counter copy is localized', () => {
   assert.match(chinese, /alt="累计访问"/);
 });
 
-test('News links to distinct publications and keeps both languages in sync', () => {
+test('News announces peer-reviewed papers and excludes preprint releases in both languages', () => {
   for (const html of [english, chinese]) {
     const news = section(html, 'news').split('<details>')[0];
-    for (const id of ['2608.10021', '2608.08650', '10.1109/ICIVC70586.2026.11686488', '2601.09382', '2510.21244']) {
+    assert.doesNotMatch(section(html, 'news'), /arxiv|preprint|预印本/i);
+    for (const id of ['2026.findings-emnlp.2249', '2026.acl-long.1110', '10.1109/ICIVC70586.2026.11686488']) {
       assert.equal(news.split(id).length, 2);
     }
   }
