@@ -1,5 +1,18 @@
 [
   {
+    "title": "评测只差一个换行，为什么结果会变？从 Token 粘连看 LLM Tokenizer 的演进",
+    "date": "2026-12-17",
+    "category": "longform",
+    "tags": [
+      "Tokenizer",
+      "Token 粘连",
+      "代码补全",
+      "大模型评测"
+    ],
+    "excerpt": "把换行从题面移到答案，完整程序一个字节都没变，Qwen3 的评分边界错位却从 1 道增至 164 道。从 HumanEval 的配对实验出发，比较 Qwen、DeepSeek 与 Kimi 的 31 份分词器快照，再看 SuperBPE、BytePiece、BLT 和 H-Net 如何选择边界。",
+    "slug": "tokenizer-evolution"
+  },
+  {
     "title": "Token 粘连是怎么发生的？从基座模型评测到解码与训练策略",
     "date": "2026-12-16",
     "category": "longform",
