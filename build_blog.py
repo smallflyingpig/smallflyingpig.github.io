@@ -138,7 +138,7 @@ def render_document(body, title=""):
     body = strip_redundant_title(body, title)
     protected, formulas = protect_math(body)
     md = markdown.Markdown(
-        extensions=['fenced_code', 'tables', 'toc', 'nl2br', 'footnotes', 'sane_lists'],
+        extensions=['fenced_code', 'tables', 'toc', 'nl2br', 'footnotes', 'sane_lists'] + (['md_in_html'] if '<details markdown=' in body else []) + (['md_in_html'] if '<details markdown=' in body else []) + (['md_in_html'] if '<details markdown=' in body else []),
         extension_configs={
             'toc': {
                 'slugify': slugify_unicode,

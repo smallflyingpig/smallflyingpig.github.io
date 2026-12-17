@@ -204,3 +204,7 @@
   .blog-detail-body code,.blog-detail-body th,.blog-detail-body mjx-container[display="true"] { background:#22354a; border-color:#41566c; }
   .blog-detail-body pre code { background:none; }
 }
+
+.blog-detail-body details { margin: 1em 0; border-left: 2px solid var(--link); padding-left: 1em; }
+.blog-detail-body details > summary { color: var(--link); cursor: pointer; font-weight: 600; }
+.blog-detail-body details[open] > summary { margin-bottom: .8em; }
