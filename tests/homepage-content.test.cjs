@@ -103,15 +103,14 @@ test('News links to distinct publications and keeps both languages in sync', () 
   }
 });
 
-test('all tabs use a blank icon while the phone shortcut keeps the portrait', () => {
+test('all tabs and touch shortcuts use the tabby icon', () => {
   const pages = ['index.html','index_ch.html','blog/index.html',
     ...readdirSync(path.join(root, 'blog/posts')).filter(name => name.endsWith('.html')).map(name => 'blog/posts/' + name)];
   for (const file of pages) {
     const html = readFileSync(path.join(root,file), 'utf8');
-    assert.match(html, /<link rel="icon" href="data:image\/svg\+xml,%3Csvg/);
-    assert.doesNotMatch(html, /(?:favicon|jiguo)\.ico/);
-    const href = html.match(/<link rel="apple-touch-icon"[^>]*href="([^"]+)"/)[1];
-    assert.equal(path.resolve(root,path.dirname(file),href), path.join(root,'img/apple-touch-icon.png'));
+    const icons = [...html.matchAll(/<link rel="(?:apple-touch-icon|icon)"[^>]*href="([^"]+)"/g)];
+    assert.deepEqual(icons.map(match => path.resolve(root, path.dirname(file), match[1])),
+      ['tabby-32.png', 'tabby.svg', 'tabby-touch.png'].map(name => path.join(root, 'img', name)));
   }
 });
 

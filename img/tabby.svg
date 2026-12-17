@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Orange tabby</title>
+  <defs>
+    <path id="head" d="M5 33Q4 20 7 7Q8 3 12 5L25 14Q32 12 39 14L52 5Q56 3 57 7Q60 20 59 33C65 50 50 59 32 59S-1 50 5 33Z"/>
+    <clipPath id="face"><use href="#head"/></clipPath>
+  </defs>
+  <use href="#head" fill="#ffb345"/>
+  <g clip-path="url(#face)">
+    <path fill="#d76a24" d="M18 10L24 23Q26 26 26 22L25 10M28 10L30 24Q32 29 34 24L36 10M39 10L38 22Q38 26 40 23L46 10M0 36L13 40L0 43M64 36L51 40L64 43"/>
+    <path fill="#fff4d9" d="M0 46Q12 49 23 42Q32 35 41 42Q52 49 64 46V63H0Z"/>
+  </g>
+  <path fill="#ee785d" d="M11 13L20 20L10 25ZM53 13L44 20L54 25Z"/>
+  <g fill="#302237">
+    <ellipse cx="20" cy="34" rx="3.6" ry="5"/>
+    <ellipse cx="44" cy="34" rx="3.6" ry="5"/>
+    <path d="M29 40Q27 40 28 42L32 46L36 42Q37 40 35 40Z"/>
+  </g>
+  <path d="M24 46Q28 51 32 45Q36 51 40 46" fill="none" stroke="#302237" stroke-width="2.8" stroke-linecap="round"/>
+  <use href="#head" stroke="#302237" stroke-width="3.8" fill="none"/>
+</svg>
