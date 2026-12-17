@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>Seal point Siamese kitten</title>
+  <defs>
+    <radialGradient id="fur" cx=".5" cy=".58" r=".54">
+      <stop stop-color="#492e29"/><stop offset=".31" stop-color="#704937"/>
+      <stop offset=".56" stop-color="#b78a68"/><stop offset=".85" stop-color="#f5dfc2"/><stop offset="1" stop-color="#fff0da"/>
+    </radialGradient>
+    <radialGradient id="muzzle">
+      <stop stop-color="#34212a"/><stop offset=".5" stop-color="#4d332e" stop-opacity=".86"/><stop offset="1" stop-color="#53372c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ear" x2="0" y2="1"><stop stop-color="#2f2024"/><stop offset=".62" stop-color="#593c34"/><stop offset="1" stop-color="#c8a287"/></linearGradient>
+    <linearGradient id="iris" x2="0" y2="1"><stop stop-color="#4e92e0"/><stop offset=".65" stop-color="#86dbff"/><stop offset="1" stop-color="#d7f9ff"/></linearGradient>
+    <g id="eye">
+      <ellipse rx="6.4" ry="6.8" fill="#38242a"/>
+      <ellipse cy=".65" rx="5.3" ry="5.45" fill="url(#iris)"/>
+      <ellipse cy="-.45" rx="3.55" ry="4.45" fill="#171829"/>
+      <circle cx="-1.8" cy="-2.75" r="1.65" fill="#fff"/>
+      <circle cx="2.9" cy="2" r=".8" fill="#fff"/>
+    </g>
+    <g id="tip">
+      <path d="M5 29Q1 12 5 3Q8-1 23 16L18 29Z" fill="url(#ear)" stroke="#3d2b29" stroke-width="1.5"/>
+      <path d="M8 8Q7 15 9 21L16 17Q12 11 8 8" fill="#bd897c"/>
+    </g>
+  </defs>
+  <use href="#tip"/><use href="#tip" transform="translate(64 0) scale(-1 1)"/>
+  <path d="M32 11C14 11 6 21 3 35C0 49 16 61 32 61S64 49 61 35C58 21 50 11 32 11Z" fill="url(#fur)" stroke="#674435" stroke-width="1.7"/>
+  <ellipse cx="32" cy="38" rx="10" ry="22" fill="url(#muzzle)"/>
+  <ellipse cx="32" cy="45" rx="17" ry="13" fill="url(#muzzle)"/>
+  <use href="#eye" x="20.5" y="34.5"/><use href="#eye" x="43.5" y="34.5"/>
+  <path d="M28 42Q32 40.5 36 42Q36 44 32 46Q28 44 28 42Z" fill="#21171d"/>
+  <path d="M27 47Q29 50 32 46Q35 50 37 47" fill="none" stroke="#edc6a5" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M21 44L3 42M22 47L5 50M43 44L61 42M42 47L59 50" stroke="#fff4dc" stroke-linecap="round" stroke-width="1.25" opacity=".85"/>
+</svg>

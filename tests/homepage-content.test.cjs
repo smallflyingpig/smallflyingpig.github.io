@@ -103,14 +103,14 @@ test('News links to distinct publications and keeps both languages in sync', () 
   }
 });
 
-test('all tabs and touch shortcuts use the siamese icon', () => {
+test('all tabs and touch shortcuts use the kitten icon', () => {
   const pages = ['index.html','index_ch.html','blog/index.html',
     ...readdirSync(path.join(root, 'blog/posts')).filter(name => name.endsWith('.html')).map(name => 'blog/posts/' + name)];
   for (const file of pages) {
     const html = readFileSync(path.join(root,file), 'utf8');
     const icons = [...html.matchAll(/<link rel="(?:apple-touch-icon|icon)"[^>]*href="([^"]+)"/g)];
     assert.deepEqual(icons.map(match => path.resolve(root, path.dirname(file), match[1])),
-      ['siamese-32.png', 'siamese.svg', 'siamese-touch.png'].map(name => path.join(root, 'img', name)));
+      ['kitten-32.png', 'kitten.svg', 'kitten-touch.png'].map(name => path.join(root, 'img', name)));
   }
 });
 

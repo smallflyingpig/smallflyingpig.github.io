@@ -206,9 +206,9 @@ def gen(m, b, s):
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&amp;family=Source+Serif+4:wght@600;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/main.css">
 <link rel="stylesheet" href="../../css/blog.css">
-<link rel="icon" type="image/png" sizes="32x32" href="../../img/siamese-32.png">
-  <link rel="icon" type="image/svg+xml" sizes="any" href="../../img/siamese.svg">
-  <link rel="apple-touch-icon" sizes="180x180" href="../../img/siamese-touch.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../../img/kitten-32.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="../../img/kitten.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../img/kitten-touch.png">
 
 <!-- MathJax for LaTeX rendering -->
 <script>
