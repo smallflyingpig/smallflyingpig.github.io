@@ -43,8 +43,8 @@ test('public role descriptions omit detailed internal-work terminology', () => {
   }
 });
 
-test('bilingual homepages announce the EMNLP 2026 MUSE paper', () => {
-  const paperUrl = 'https://arxiv.org/abs/2604.13828';
+test('bilingual homepages announce the Findings of EMNLP 2026 MUSE paper', () => {
+  const paperUrl = 'https://aclanthology.org/2026.findings-emnlp.2249/';
   const title = 'MUSE: Multi-Domain Chinese User Simulation via Self-Evolving Profiles and Rubric-Guided Alignment';
   const authors = 'Zihao Liu, Hantao Zhou, <strong>Jiguo Li</strong>, Jun Xu, Jiuchong Gao, Jinghua Hao, Renqing He, Peng Wang';
 
@@ -52,11 +52,11 @@ test('bilingual homepages announce the EMNLP 2026 MUSE paper', () => {
     const publications = section(html, 'pub');
     assert.match(publications, new RegExp(`<a href="${paperUrl.replaceAll('.', '\\.')}">${title}</a>`));
     assert.match(publications, new RegExp(authors));
-    assert.match(publications, /<span class="pub-venue badge-ccf-b">EMNLP 2026<\/span>/);
+    assert.match(publications, /<span class="pub-venue badge-ccf-b">Findings of EMNLP 2026<\/span>/);
   }
 
-  assert.match(section(english, 'news'), /2026\.08[\s\S]*MUSE[\s\S]*accepted to <strong>EMNLP 2026<\/strong>/);
-  assert.match(section(chinese, 'news'), /2026\.08[\s\S]*MUSE[\s\S]*被 <strong>EMNLP 2026<\/strong> 接收/);
+  assert.match(section(english, 'news'), /2026\.08[\s\S]*MUSE[\s\S]*accepted to <strong>Findings of EMNLP 2026<\/strong>/);
+  assert.match(section(chinese, 'news'), /2026\.08[\s\S]*MUSE[\s\S]*被 <strong>Findings of EMNLP 2026<\/strong> 接收/);
 });
 
 test('CV remains byte-for-byte unchanged', () => {
@@ -125,4 +125,22 @@ test('the five new works appear once in both publications lists with matching au
     });
     assert.equal(cards[0], cards[1]);
   }
+});
+
+test('publication groups match across languages, are newest first and label every preprint', () => {
+  const lists = [english, chinese].map(html => {
+    const [published, drafts] = section(html,'pub').split('id="preprints"');
+    const grouped = [published, drafts].map((group,i) => {
+      const years = [...group.matchAll(/class="pub-venue[^"]*">[^<]*(20\d\d)<\/span>/g)].map(m => Number(m[1]));
+      assert.equal(years.length, i ? 4 : 12);
+      assert.deepEqual(years, [...years].sort((a,b) => b-a));
+      const papers = [...group.matchAll(/class="pub-title"><a href="([^"]+)"/g)].map(m => m[1]);
+      assert.equal(papers.length, years.length);
+      assert.equal((group.match(/preprint-label">arXiv (预印本|preprint) /g)||[]).length, i ? 4 : 0);
+      return papers;
+    });
+    assert.equal(new Set(grouped.flat()).size, 16);
+    return grouped;
+  });
+  assert.deepEqual(lists[0], lists[1]);
 });

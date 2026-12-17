@@ -170,3 +170,12 @@ h1,h2,h3,.brand,.paper strong { font-family:var(--serif); line-height:1.25; }
   .pub-card:target { background:#3e392b; }
   .footer-logo { background:#fff; border-radius:4px; }
 }
+
+/* Publication groups */
+.pub-group { scroll-margin-top:calc(var(--top-nav-height) + 20px); }
+.pub-group + .pub-group { margin-top:34px; }
+.pub-group > h3 { font:600 19px/1.5 var(--sans); padding-bottom:10px; border-bottom:1px solid var(--divider); }
+.pub-group > h3 span { margin-left:6px; color:var(--text-muted); font-size:15px; }
+.pub-jump { float:right; padding:3px 0; font-size:14px; }
+.pub-card .pub-title { font-family:var(--serif); }
+.pub-card .pub-venue.preprint-label { color:var(--link); font-weight:600; }

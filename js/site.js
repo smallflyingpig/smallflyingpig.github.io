@@ -35,7 +35,7 @@ if (typeof document !== 'undefined') (() => {
   if (home) {
     const syncHash = () => { switcher.hash = location.hash; };
     switcher.addEventListener('click', () => {
-      const sections = [...home.querySelectorAll('.section, .pub-card[id]')];
+      const sections = [...home.querySelectorAll('.section, .pub-group, .pub-card[id]')];
       const visible = sections.filter(el => el.getBoundingClientRect().top <= 116).pop();
       switcher.hash = visible && scrollY > 100 ? visible.id : '';
     });

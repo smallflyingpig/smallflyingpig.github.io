@@ -26,9 +26,9 @@ test('every publication title links to a verified paper and has a publication ye
   for (const file of pages) {
     const publications = read(file).match(/<section id="pub"[\s\S]*?<\/section>/)[0];
     const cards = [...publications.matchAll(/<div class="pub-card[^\"]*"[^>]*>([\s\S]*?)<\/div>/g)];
-    assert.equal(cards.length, file === 'index.html' ? 15 : 16);
+    assert.equal(cards.length, 16);
     for (const [,card] of cards) {
-      assert.match(card, /<h3 class="pub-title"><a href="https:\/\/(?:doi\.org|link\.springer\.com|www\.sciengine\.com|arxiv\.org|aclanthology\.org)\//);
+      assert.match(card, /<h4 class="pub-title"><a href="https:\/\/(?:doi\.org|link\.springer\.com|www\.sciengine\.com|arxiv\.org|aclanthology\.org)\//);
       assert.match(card, /class="pub-venue[^\"]*">[^<]*20\d\d<\/span>/);
     }
   }
