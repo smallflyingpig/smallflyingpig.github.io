@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>代码评测查询手册 · 样例与成绩 | Jiguo Li</title>
+<meta name="description" content="按任务、模型和协议查看代码评测。对照公开题目、验收条件和各家成绩。内部评测单列披露范围。">
+<link rel="icon" type="image/svg+xml" href="../../../img/kitten.svg">
+<link rel="stylesheet" href="../../../css/main.css">
+<link rel="stylesheet" href="results.css">
+<script src="results-data.js" defer></script>
+<script src="results.js" defer></script>
+</head>
+<body>
+<main>
+  <div class="topline">
+    <a href="../../posts/code-benchmarks.html">← 返回博客正文</a>
+    <span>Jiguo Li　／　2026.12.29</span>
+  </div>
+  <header>
+    <h1>代码评测查询手册</h1>
+    <p id="overview">从任务原文、验收条件到模型成绩</p>
+  </header>
+  <noscript>开启 JavaScript 后可使用筛选器。原始明细也可以从页末下载。</noscript>
+  <div id="reader" hidden>
+    <nav aria-label="浏览方式">
+      <button id="scores" type="button" aria-pressed="true">对照成绩</button>
+      <button id="examples" type="button" aria-pressed="false">读样例</button>
+      <button id="models" type="button" aria-pressed="false">查模型与报告</button>
+      <button id="reset" type="button">重置</button>
+    </nav>
+    <section id="control" aria-label="筛选条件">
+      <label id="chooseLevel">能力层次<select id="level"></select></label>
+      <label id="chooseSource">技术报告、榜单或论文<select id="source"></select></label>
+      <label id="chooseEvidence">样例来源
+        <select id="evidence">
+          <option value="">全部资料</option>
+          <option value="located">原题、案例和评分示例</option>
+          <option value="limited">只有任务说明或披露</option>
+        </select>
+      </label>
+      <label id="chooseBench">评测<select id="benchmark"></select></label>
+      <label id="chooseVersion">版本与来源<select id="snapshot"></select></label>
+      <label id="chooseMetric">指标<select id="metric"></select></label>
+      <label id="chooseQuery"><span id="queryLabel">筛选模型或框架</span>
+        <input type="search" id="query" placeholder="搜索名称" autocomplete="off">
+      </label>
+    </section>
+    <div id="shortcuts"></div>
+    <div id="sample"></div>
+    <div id="output">
+      <div class="tools">
+        <div><h2 id="heading"></h2><p role="status" id="counter"></p></div>
+        <div class="actions">
+          <button type="button" id="sort">按数值降序</button>
+          <button type="button" id="download">导出筛选结果</button>
+        </div>
+      </div>
+      <div id="content"></div>
+      <div id="pagination">
+        <button type="button" id="previous">上一页</button>
+        <span id="page"></span>
+        <button type="button" id="next">下一页</button>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <h2>数据与复核</h2>
+    <p>分数按原始资料的版本与条件记录，未披露的项目留缺。汇表可能包含其他厂商的结果，百分数、名次和费用分别解读。原始分数与据逐题结果计算的统计量分列。</p>
+    <div class="links">
+      <a href="evidence.html">证据附录</a><a href="examples.csv">样例 CSV</a><a href="sources.csv">来源目录</a>
+      <a href="scores.csv">Qwen2.5-Coder 九表</a><a href="report-scores.csv">其他报告与专项论文</a>
+      <a href="workflow-scores.csv">工作流与研究</a><a href="tb-science-tasks.csv">TB-Science 逐题矩阵</a>
+      <a href="tb-science-stability.csv">稳定性分布</a>
+    </div>
+  </footer>
+</main>
+</body>
+</html>

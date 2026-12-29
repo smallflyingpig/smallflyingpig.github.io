@@ -1,0 +1,37 @@
+:root{--border:#dce2e0;--soft:#f1f4f2;--accent-ink:#136358}
+body{font:16px/1.8 var(--sans);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{width:min(960px,91%);margin:0 auto}
+.topline,footer,nav,.targets{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;font-size:14px}
+.topline,footer{padding:20px 0;justify-content:space-between;border-bottom:1px solid var(--border)}
+footer{border-top:1px solid var(--border);margin:3em 0}
+nav{padding:1em 0;border-bottom:1px solid var(--border)}
+h1{font-size:clamp(24px,6.4vw,40px);margin:1em 0 .5em;text-wrap:balance}
+h2,h3{scroll-margin-top:16px}
+h2{margin:1.8em 0 .7em;font-size:clamp(22px,3vw,29px)}
+h3{font-size:20px;margin:1.5em 0 .65em}
+p,ol,ul,.scroll{margin:1em 0}
+ol,ul{padding-left:1.4em}
+li{margin:.55em 0}
+p,li{color:var(--body)}
+strong{color:var(--text-primary)}
+code{background:var(--soft);font-size:.92em;padding:.13em .28em;border-radius:3px}
+pre{max-width:100%;background:var(--soft);padding:18px;overflow-x:auto;border-left:3px solid var(--accent-ink);font:14px/1.6 monospace}
+pre code{padding:0;font-size:inherit}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:15px;line-height:1.6;min-width:660px}
+td,th{border-bottom:1px solid var(--border);padding:12px 10px;vertical-align:top}
+th{background:var(--soft);white-space:nowrap}
+td:first-child{font-weight:550;min-width:142px}
+td:nth-child(2){min-width:96px}
+th:nth-child(4),th:nth-child(5){min-width:112px}
+td:last-child{min-width:165px}
+details{border-block-start:1px solid var(--border)}
+summary{color:var(--accent-ink);padding:15px 2px;font-weight:600}
+section{padding:14px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:baseline}
+section:nth-of-type(odd){background:var(--soft)}
+section a{font-size:14px}
+section h4 a{font-size:16px;color:var(--text-primary)}
+.targets{grid-column:1/-1;gap:2px 18px;margin-top:6px}
+@media(max-width:640px){body{font-size:15px}nav,.topline{gap:4px 15px}section{display:block}pre,table{font-size:13px}.scroll{border-inline-end:2px solid var(--border)}}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--border:#394a54;--soft:#1a303d;--body:#e0e6eb;--text-primary:#f1f5f9;--link:#96cef6;--accent-ink:#91dcc1;--bg-primary:#132029}}
+@media print{.scroll,pre{overflow:visible}pre{white-space:pre-wrap}tr{break-inside:avoid}nav,.topline,footer{display:none}}

@@ -13,6 +13,20 @@
     "slug": "code-data"
   },
   {
+    "title": "漫谈 LLM 的 Coding 能力评估",
+    "date": "2026-12-29",
+    "category": "longform",
+    "tags": [
+      "LLM",
+      "Code",
+      "Benchmark",
+      "Agent",
+      "AI for Science"
+    ],
+    "excerpt": "我用七层能力框架梳理了 106 组 Benchmark。对照 HumanEval 的函数题、SWE-bench 的真实工单和 TB-Science 的冰川测高任务，看看各家模型的成绩能说明什么。",
+    "slug": "code-benchmarks"
+  },
+  {
     "title": "评测只差一个换行，为什么结果会变？从 Token 粘连看 LLM Tokenizer 的演进",
     "date": "2026-12-16",
     "category": "longform",

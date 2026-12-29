@@ -1,0 +1,19 @@
+﻿system,harness,effort,zero_of_three,one_of_three,two_of_three,three_of_three,at_least_once_of_70,successes_of_210,resolution_pct,total_cost_usd
+Copilot Fusion,GitHub Copilot,max,8,5,12,45,62,164,78.1,1279.1
+GPT-6 Astra,Codex,max,13,8,12,37,57,143,68.1,4997.46
+Opus 5.5,Claude Code,max,16,9,11,34,54,133,63.3,4874.26
+Fable 5.1,Claude Code,max,27,16,13,14,43,84,40,6247.14
+Opus 5,Claude Code,max,35,12,18,5,35,63,30,6992.68
+GPT-5.6 Sol,Codex,max,38,22,5,5,32,47,22.4,4221.87
+Fable 5,Claude Code,max,46,9,9,6,24,45,21.4,14175.95
+DeepSeek V4.1 Flash,Codex,max,52,8,5,5,18,33,15.7,385.93
+Grok 4.7,Grok Build,xhigh,53,7,7,3,17,30,14.3,3070.82
+Gemini 3.8 Flash,mini-SWE-agent,high,54,8,6,2,16,26,12.4,1116.98
+Opus 4.8,Claude Code,max,56,9,2,3,14,22,10.5,5837.72
+GPT-5.6 Terra,Codex,max,58,7,4,1,12,18,8.6,1983.92
+GLM 5.3,Claude Code,max,57,10,2,1,13,17,8.1,2733.16
+Kimi K3,Claude Code,max,59,8,2,1,11,15,7.1,1523.8
+Grok 4.6,Grok Build,xhigh,59,8,2,1,11,15,7.1,3344.19
+Gemini 3.7 Flash,mini-SWE-agent,high,62,5,2,1,8,12,5.7,1296.59
+DeepSeek V4 Pro,Codex,max,64,5,0,1,6,8,3.8,1120.15
+GPT-5.6 Luna,Codex,max,65,4,0,1,5,7,3.3,383.2

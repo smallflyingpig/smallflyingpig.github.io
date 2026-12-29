@@ -1,0 +1,92 @@
+﻿type,title,source
+报告与模型卡,Meta · Code Llama,https://arxiv.org/pdf/2308.12950v3
+报告与模型卡,Meta · Llama 3,https://arxiv.org/pdf/2407.21783v3
+报告与模型卡,BigCode · StarCoder2,https://arxiv.org/pdf/2402.19173v1
+报告与模型卡,DeepMind · AlphaCode,https://arxiv.org/pdf/2203.07814v1
+报告与模型卡,Google · Gemini 1.0,https://arxiv.org/pdf/2312.11805v5
+报告与模型卡,Google · Gemini 3.1 Pro,https://deepmind.google/models/model-cards/gemini-3-1-pro/
+报告与模型卡,Google · Gemini 4 Neon,https://deepmind.google/models/model-cards/gemini-4-neon/
+报告与模型卡,OpenAI · gpt-oss,https://arxiv.org/pdf/2508.10925v1
+报告与模型卡,OpenAI · GPT-5.4,https://openai.com/index/introducing-gpt-5-4/
+报告与模型卡,OpenAI · GPT-5.5,https://openai.com/index/introducing-gpt-5-5/
+报告与模型卡,OpenAI · GPT-6.3 Astra 发布页,https://openai.com/index/introducing-gpt-6-3-astra/
+报告与模型卡,OpenAI · GPT-6.3 Astra 系统卡,https://deploymentsafety.openai.com/gpt-6-3-astra/gpt-6-3-astra.pdf
+报告与模型卡,Anthropic · Opus 4.7 客户案例,https://www.anthropic.com/news/claude-opus-4-7
+报告与模型卡,Anthropic · Opus 5.5 系统卡,https://assets.claude.com/fc1b44717c85dc068bc6ba5024219938094694bd.pdf
+报告与模型卡,Anthropic · Opus / Sonnet 5.6 发布页,https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6
+报告与模型卡,Anthropic · Opus / Sonnet 5.6 系统卡,https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card
+报告与模型卡,DeepSeek · DeepSeek LLM,https://arxiv.org/pdf/2401.02954v1
+报告与模型卡,DeepSeek · DeepSeek-Coder 评测说明,https://github.com/deepseek-ai/DeepSeek-Coder/blob/2f9fd85927c669dae3c0fbb2d607274023af243e/Evaluation/LeetCode/readme.md
+报告与模型卡,DeepSeek · DeepSeek-Coder-V2,https://arxiv.org/pdf/2406.11931v1
+报告与模型卡,DeepSeek · V3,https://arxiv.org/pdf/2412.19437v2
+报告与模型卡,DeepSeek · V4 Pro,https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro
+报告与模型卡,DeepSeek · V4.1 Flash 1214,https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214
+报告与模型卡,Qwen · Qwen2.5-Coder,https://arxiv.org/pdf/2409.12186v3
+报告与模型卡,Qwen · Qwen3,https://arxiv.org/pdf/2505.09388v1
+报告与模型卡,Qwen · Qwen3-Coder-Next,https://arxiv.org/pdf/2603.00729v1
+报告与模型卡,Qwen · Qwen3.5-397B-A17B,https://huggingface.co/Qwen/Qwen3.5-397B-A17B
+报告与模型卡,Moonshot · Kimi K2,https://arxiv.org/pdf/2507.20534v2
+报告与模型卡,Moonshot · Kimi K2.5,https://huggingface.co/moonshotai/Kimi-K2.5
+报告与模型卡,Moonshot · Kimi K2.6,https://huggingface.co/moonshotai/Kimi-K2.6
+报告与模型卡,Moonshot · Kimi K3.1 Pro,https://huggingface.co/moonshotai/Kimi-K3.1-Pro
+报告与模型卡,Z.ai · GLM-5,https://huggingface.co/zai-org/GLM-5
+报告与模型卡,Z.ai · GLM-5.1,https://huggingface.co/zai-org/GLM-5.1
+报告与模型卡,MiniMax · MiniMax M2.5,https://huggingface.co/MiniMaxAI/MiniMax-M2.5
+报告与模型卡,LongCat · 2.5,https://huggingface.co/meituan-longcat/LongCat-2.5
+报告与模型卡,LongCat · 2.0,https://huggingface.co/meituan-longcat/LongCat-2.0
+报告与模型卡,NVIDIA · Nemotron 3 Super,https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16
+报告与模型卡,Mistral · Devstral 2,https://mistral.ai/news/devstral-2-vibe-cli
+报告与模型卡,xAI · Grok Code Fast 1,https://x.ai/news/grok-code-fast-1
+报告与模型卡,OpenAI · GPT-4.1,https://openai.com/index/gpt-4-1/
+报告与模型卡,OpenAI · GPT-5-Codex,https://openai.com/index/introducing-upgrades-to-codex/
+官方榜与评测项目,Terminal-Bench 4.1,https://www.tbench.ai/?version=4.1
+官方榜与评测项目,Terminal-Bench-Science 0.1,https://www.terminal-bench-science.ai/
+官方榜与评测项目,ProgramBench,https://programbench.com/
+官方榜与评测项目,MLE-bench 项目榜,https://github.com/openai/mle-bench#leaderboard
+官方榜与评测项目,PostTrainBench v1.3,https://posttrainbench.com/?version=v1.3
+官方榜与评测项目,FrontierML,https://www.frontierml.org/blog/
+官方榜与评测项目,DABstep,https://huggingface.co/blog/dabstep
+官方榜与评测项目,FrontierCode 2.0,https://cognition.com/frontiercode
+官方榜与评测项目,SWE-sweep,https://swesweep.com/
+官方榜与评测项目,Vals Code Migration,https://www.vals.ai/benchmarks/code-migration-v1-1
+官方榜与评测项目,CursorBench 4.1,https://cursor.com/cursorbench
+官方榜与评测项目,FrontierSWE V2,https://www.frontierswe.com/
+官方榜与评测项目,FrontierSWE 第 07 题,https://www.frontierswe.com/tasks/opengl-scene-engine
+官方榜与评测项目,METR TH 1.1 模型估计,https://metr.org/assets/benchmark_results_1_1.yaml
+官方榜与评测项目,METR TH 1.1 逐题记录,https://metr.org/assets/task_results_1_1.yaml
+专项论文,AgentActionBench,https://arxiv.org/pdf/2609.11117v1
+专项论文,BLADE,https://arxiv.org/pdf/2408.09667v3
+专项论文,CodeEditorBench,https://arxiv.org/pdf/2404.03543v3
+专项论文,CodeElo,https://arxiv.org/pdf/2501.01257v2
+专项论文,CORE-Bench,https://arxiv.org/pdf/2409.11363v2
+专项论文,EurekaBench,https://arxiv.org/pdf/2610.00492v1
+专项论文,FIRE-Bench,https://arxiv.org/pdf/2602.02905v2
+专项论文,InnovatorBench,https://arxiv.org/pdf/2510.27598v2
+专项论文,Into the Unknown,https://arxiv.org/pdf/2610.19159v1
+专项论文,KernelBench,https://arxiv.org/pdf/2502.10517v1
+专项论文,LabAtlas,https://arxiv.org/pdf/2612.35038v1
+专项论文,McEval,https://arxiv.org/pdf/2406.07436v1
+专项论文,MdEval,https://arxiv.org/pdf/2411.02310v2
+专项论文,MechHypoBench,https://arxiv.org/pdf/2610.05197v2
+专项论文,MLAgentBench,https://arxiv.org/pdf/2310.03302v2
+专项论文,MLE-bench,https://arxiv.org/pdf/2410.07095v6
+专项论文,MLR-Bench,https://arxiv.org/pdf/2505.19955v3
+专项论文,NL2Repo-Bench,https://arxiv.org/pdf/2512.12730v2
+专项论文,NL2Repo-Pro,https://arxiv.org/pdf/2611.38050v5
+专项论文,PaperBench,https://arxiv.org/pdf/2504.01848v3
+专项论文,RE-Bench,https://arxiv.org/pdf/2411.15114v2
+专项论文,ResearchClawBench,https://arxiv.org/pdf/2606.07591v6
+专项论文,ResearchGym,https://arxiv.org/pdf/2602.15112v2
+专项论文,SAFIM,https://arxiv.org/pdf/2403.04814v3
+专项论文,SciCode,https://arxiv.org/pdf/2407.13168v1
+专项论文,ScienceAgentBench,https://arxiv.org/pdf/2410.05080v3
+专项论文,Shadow evaluations,https://arxiv.org/pdf/2607.27191v2
+专项论文,SkillsBench,https://arxiv.org/pdf/2602.12670v4
+专项论文,Station,https://arxiv.org/pdf/2610.08927v1
+专项论文,SWE-bench Multimodal,https://arxiv.org/pdf/2410.03859v1
+专项论文,SWE-bench-Live,https://arxiv.org/pdf/2505.23419v2
+专项论文,SWE-Lancer,https://arxiv.org/pdf/2502.12115v4
+专项论文,TruthInsightBench,https://arxiv.org/pdf/2609.05079v2
+专项论文,SWE Atlas,https://static.scale.com/uploads/6691558a94899f2f65a87a75/Coding_Agent_Eval%20%285%29.pdf
+专项论文,Vision2Web,https://arxiv.org/pdf/2603.26648v3
+专项论文,3DCodeBench,https://arxiv.org/pdf/2606.01057v1

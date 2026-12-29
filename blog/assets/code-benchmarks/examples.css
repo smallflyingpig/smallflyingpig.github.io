@@ -1,0 +1,41 @@
+/* Keep the three overviews readable without scrolling away from the level links. */
+.blog-detail-body .benchmark-framework table{min-width:0;table-layout:fixed}
+.blog-detail-body .benchmark-framework th:first-child{width:25%}
+.blog-detail-body .benchmark-framework th:nth-child(2){width:30%}
+.blog-detail-body .benchmark-framework td:first-child a:first-child{font-weight:600}
+.blog-detail-body .benchmark-framework td:first-child a:last-child{font-size:.93em}
+/* Sample tables and full benchmark index. */
+.blog-detail-body .benchmark-examples table{table-layout:fixed}
+.blog-detail-body .benchmark-examples :is(td,th){overflow-wrap:anywhere;word-break:normal}
+.blog-detail-body .benchmark-examples :is(td,th):first-child{width:29%}
+.blog-detail-body .benchmark-examples :is(td,th):nth-child(2){width:33%}
+.blog-detail-body .benchmark-examples td:first-child a:first-child{font-weight:650}
+.blog-detail-body .benchmark-index ul{list-style:none;padding:0}
+.blog-detail-body .benchmark-index li{padding:10px 0;border-top:1px solid var(--divider);font-size:15px;display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 19px}
+.blog-detail-body .benchmark-index a{white-space:normal;display:inline-block;padding:1px 0}
+.blog-detail-body .benchmark-index strong{flex-basis:100%;margin-bottom:4px}
+.blog-detail-body .benchmark-index a[title]::after{content:'†';vertical-align:super;font-size:.8em;line-height:1;margin-left:2px}
+#tb-science-compare,#mbpp-example{scroll-margin-top:125px}
+@media(max-width:650px){
+  .blog-detail-body .benchmark-framework :is(table,tbody){display:block}
+  .blog-detail-body .benchmark-framework thead{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
+  .blog-detail-body .benchmark-framework tbody tr{display:grid;grid-template-columns:38% 62%;border-bottom:1px solid var(--divider)}
+  .blog-detail-body .benchmark-framework tbody tr:last-child{border-bottom:none}
+  .blog-detail-body .benchmark-framework td{padding:8px 10px;line-height:1.6;border-bottom:none;overflow-wrap:anywhere;text-wrap:pretty}
+  .blog-detail-body .benchmark-framework td:first-child{
+    grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px;
+    border-right:none;background:color-mix(in srgb,var(--link) 6%,transparent);font-size:15px;
+  }
+  .blog-detail-body .benchmark-framework td:first-child br{display:none}
+  .blog-detail-body .benchmark-examples table{min-width:0;display:block}
+  .blog-detail-body .benchmark-examples thead{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
+  .blog-detail-body .benchmark-examples :is(tbody,tr,td){display:block}
+  .blog-detail-body .benchmark-examples tr{border-bottom:1px solid var(--divider);padding:0 0 9px}
+  .blog-detail-body .benchmark-examples tr:last-child{border-bottom:0}
+  .blog-detail-body .benchmark-examples tr td:nth-child(n){padding:6px 12px;border:0;width:auto;font-size:15px;line-height:1.65}
+  .blog-detail-body .benchmark-examples tr td:first-child{font-size:14px;background:color-mix(in srgb,var(--link) 6%,transparent);padding-block:10px}
+  .blog-detail-body .benchmark-examples td:first-child a:first-child{font-size:16px}
+  .blog-detail-body .benchmark-examples td:nth-child(n+2)::before{display:inline;margin-right:8px;font-weight:600;color:var(--text-primary)}
+  .blog-detail-body .benchmark-examples td:nth-child(2)::before{content:'任务'}
+  .blog-detail-body .benchmark-examples td:nth-child(3)::before{content:'验收'}
+}
