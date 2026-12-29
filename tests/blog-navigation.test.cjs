@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { readFileSync, readdirSync } = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const { initBlog, normalizePosts, createCard } = require('../js/blog.js');
+const { initBlog, normalizePosts, createCard, initRecentWriting } = require('../js/blog.js');
 
 const root = path.resolve(__dirname, '..');
 
@@ -41,6 +41,7 @@ class Element {
     for (const listener of this.listeners.get('click') || []) listener({ target: this });
   }
   focus() { this.ownerDocument.activeElement = this; }
+  contains(node) { return this === node || this.children.some(child => child.contains(node)); }
   querySelectorAll(selector) {
     return this.children.flatMap(child => [
       ...(child.tagName.toLowerCase() === selector ? [child] : []),
@@ -74,6 +75,64 @@ const fixtures = [
 ];
 const response = data => ({ ok: true, json: async () => data });
 const flush = () => new Promise(resolve => setImmediate(resolve));
+
+test('recent writing follows publication dates, skipping the feature and repeated slugs', async () => {
+  const { doc } = createPage();
+  const list = doc.createElement('div');
+  const newest = {title: '中文 & <title>', title_en: 'Code & <tests>', date: '2026-05-01', slug: '新 & tests'};
+  const sameDay = {title: 'Another post', date: '2026-05-01', slug: 'another'};
+  const data = [fixtures[2], newest, fixtures[1], newest, sameDay, fixtures[0]];
+  for (const lang of ['en', 'zh-CN']) {
+    doc.documentElement = {lang};
+    await initRecentWriting(list, 'blog/posts/essay.html', () => response(data));
+    assert.deepEqual(list.children.map(el => el.getAttribute('href')), [
+      'blog/posts/%E6%96%B0%20%26%20tests.html', 'blog/posts/another.html',
+      'blog/posts/%E6%8A%80%E6%9C%AF%20%26%20notes.html',
+    ]);
+    assert.equal(list.querySelectorAll('strong')[0].textContent, lang === 'en' ? 'Code & <tests>' : '中文 & <title>');
+    assert.equal(list.querySelectorAll('time')[0].getAttribute('datetime'), '2026-05-01');
+    await initRecentWriting(list, 'blog/posts/%E6%96%B0%20%26%20tests.html', () => response([newest, sameDay]));
+    assert.deepEqual(list.children.map(el => el.getAttribute('href')), ['blog/posts/another.html']);
+  }
+});
+
+test('English recent writing uses index translations before existing labels and otherwise shows the original', async () => {
+  const { doc } = createPage();
+  doc.documentElement = { lang: 'en' };
+  const list = doc.createElement('div');
+  const link = doc.createElement('a');
+  link.setAttribute('href', 'blog/posts/early.html');
+  const label = doc.createElement('strong');
+  label.textContent = 'Earlier notes';
+  link.append(label);
+  list.append(link);
+  await initRecentWriting(list, '', url => {
+    assert.equal(url, 'blog/index.json');
+    return response(fixtures);
+  });
+  const titles = list.querySelectorAll('strong');
+  assert.equal(titles[0].textContent, fixtures[0].title);
+  assert.equal(titles[0].getAttribute('lang'), 'zh-CN');
+  assert.equal(titles[2].textContent, 'Earlier notes');
+  await initRecentWriting(list, '', () => response([{...fixtures[2], title_en: 'Early essays'}]));
+  assert.equal(list.querySelectorAll('strong')[0].textContent, 'Early essays');
+});
+
+test('recent writing preserves the static links on network, HTTP and malformed responses', async () => {
+  const {doc} = createPage();
+  doc.documentElement = {lang:'en'};
+  const list = doc.createElement('div');
+  const fallback = doc.createElement('a');
+  list.append(fallback);
+  for (const request of [async () => { throw new Error('offline'); }, async () => ({ok:false}),
+    () => response([{...fixtures[0], slug:'../bad'}]), () => response([])]) {
+    await initRecentWriting(list, 'blog/posts/essay.html', request);
+    assert.deepEqual(list.children, [fallback]);
+  }
+  fallback.focus();
+  await initRecentWriting(list, '', () => response(fixtures));
+  assert.deepEqual(list.children, [fallback]);
+});
 
 function button(page, id, key, value) {
   return page.get(id).querySelectorAll('button').find(element => element.dataset[key] === value);

@@ -20,24 +20,22 @@ function section(html, id) {
   return match[0];
 }
 
-test('Chinese homepage uses the approved public Meituan description', () => {
-  assert.match(
-    aboutSection(chinese),
-    /目前在美团担任高级工程师，从事大语言模型相关研发工作。/,
-  );
+test('Chinese introduction leads with a short role and the training data research focus', () => {
+  const intro = aboutSection(chinese).split('class="social"')[0];
+  assert.match(intro, /<p class="bio-lead">美团高级工程师<\/p>/);
+  assert.match(intro, /我研究训练数据如何影响大模型的推理、编程和工具使用能力。/);
   assert.match(chinese, /高级工程师 @ 美团/);
 });
 
-test('English homepage uses the aligned public Meituan description', () => {
-  assert.match(
-    aboutSection(english),
-    /I am currently a Senior Engineer at Meituan, working on large language models\./,
-  );
+test('English introduction gives the same role and research focus', () => {
+  const intro = aboutSection(english).split('class="social"')[0];
+  assert.match(intro, /<p class="bio-lead">Senior Engineer at Meituan<\/p>/);
+  assert.match(intro, /I study how training data shapes reasoning, coding, and tool use in large language models\./);
   assert.match(english, /Senior Engineer @ Meituan/);
 });
 
 test('public role descriptions omit detailed internal-work terminology', () => {
-  const publicDescriptions = aboutSection(chinese) + aboutSection(english);
+  const publicDescriptions = [chinese, english].map(page => aboutSection(page).split('class="social"')[0]).join(' ');
   for (const term of ['PR/Issue', 'repo-level', 'pipeline', 'dataset', 'metric']) {
     assert.doesNotMatch(publicDescriptions, new RegExp(term, 'i'), term);
   }

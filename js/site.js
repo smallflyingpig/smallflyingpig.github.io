@@ -158,6 +158,13 @@ if (typeof document !== 'undefined') (() => {
 if (typeof document !== 'undefined') {
   const slider = document.querySelector('#distance');
   if (slider) {
+    const example = slider.closest('details');
+    if (example) {
+      const mobile = window.matchMedia('(max-width:768px)');
+      const setDefault = () => { example.open = !mobile.matches; };
+      setDefault();
+      mobile.addEventListener('change', setDefault);
+    }
     const figure = slider.closest('figure');
     const results = figure.querySelectorAll('code output');
     const english = document.documentElement.lang === 'en';

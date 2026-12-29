@@ -283,6 +283,7 @@ def build():
         if isinstance(tg, str): tg = [tg]
         idx.append({
             'title': m.get('title', 'Untitled'),
+            **({'title_en': m['title_en']} if m.get('title_en') else {}),
             'date': m.get('date', ''),
             'category': m.get('category', 'other'),
             'tags': tg,

@@ -14,6 +14,7 @@
       }
       return {
         title: post.title,
+        title_en: typeof post.title_en === 'string' ? post.title_en.trim() : '',
         slug: post.slug,
         date: post.date,
         category: Object.hasOwn(categoryLabels, post.category) ? post.category : 'other',
@@ -30,6 +31,47 @@
     if (className) element.className = className;
     if (text !== undefined) element.textContent = text;
     return element;
+  }
+
+  async function initRecentWriting(list, featuredHref, fetchIndex) {
+    const doc = list.ownerDocument;
+    const english = doc.documentElement.lang === 'en';
+    let posts;
+    try {
+      const response = await fetchIndex('blog/index.json');
+      if (!response.ok) return;
+      posts = normalizePosts(await response.json());
+    } catch {
+      // Keep the three static links if the archive is unavailable.
+      return;
+    }
+    // The English page also carries the translations for pre-existing posts.
+    const translations = new Map();
+    if (english) {
+      for (const link of list.querySelectorAll('a')) {
+        const title = link.querySelectorAll('strong')[0];
+        if (title) translations.set(link.getAttribute('href'), title.textContent);
+      }
+    }
+    const seen = new Set([featuredHref]);
+    const items = [];
+    for (const post of posts) {
+      const href = 'blog/posts/' + encodeURIComponent(post.slug) + '.html';
+      if (seen.has(href) || !post.title.trim()) continue;
+      seen.add(href);
+      const item = createElement(doc, 'a', 'writing');
+      item.setAttribute('href', href);
+      const time = createElement(doc, 'time', '', post.date.replaceAll('-', '.'));
+      time.setAttribute('datetime', post.date);
+      const translated = english && (post.title_en || translations.get(href));
+      const title = createElement(doc, 'strong', '', translated || post.title);
+      if (english && !translated) title.setAttribute('lang', 'zh-CN');
+      item.append(time, title);
+      items.push(item);
+      if (items.length === 3) break;
+    }
+    // A slow request must not remove the link a visitor is already using.
+    if (items.length && !list.contains(doc.activeElement)) list.replaceChildren(...items);
   }
 
   function createCard(doc, post) {
@@ -235,9 +277,15 @@
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { initBlog, normalizePosts, createCard };
+    module.exports = { initBlog, normalizePosts, createCard, initRecentWriting };
   }
   if (typeof document !== 'undefined') {
-    initBlog(document, function (url) { return window.fetch(url); });
+    const recent = document.getElementById('recent-writing');
+    if (recent) {
+      const featured = document.querySelector('.story h2 a');
+      initRecentWriting(recent, featured?.getAttribute('href') || '', url => window.fetch(url));
+    } else {
+      initBlog(document, url => window.fetch(url));
+    }
   }
 })();
