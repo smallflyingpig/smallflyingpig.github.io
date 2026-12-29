@@ -70,6 +70,18 @@
   letter-spacing: -0.018em;
 }
 .blog-detail-header .blog-card-meta { margin-top: 16px; }
+.blog-detail-header:has(+ .blog-detail-cover) {
+  margin-bottom: 22px;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.blog-detail-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto 28px;
+  border-radius: 6px;
+}
 
 .math-render-warning {
   display: none;

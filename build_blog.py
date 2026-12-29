@@ -190,6 +190,15 @@ def gen(m, b, s):
     tg = m.get('tags', [])
     if isinstance(tg, str): tg = [tg]
     tg_h = ' '.join(f'<span class="tag-item">{html.escape(str(t))}</span>' for t in tg)
+    cover_h = ''
+    if m.get('cover'):
+        size = ''
+        if m.get('cover_width') and m.get('cover_height'):
+            size = f' width="{int(m["cover_width"])}" height="{int(m["cover_height"])}"'
+        cover_h = (
+            f'\n        <img class="blog-detail-cover" src="{html.escape(str(m["cover"]))}"'
+            f' alt="{html.escape(str(m.get("cover_alt", "")))}"{size} fetchpriority="high">'
+        )
     toc_h = (
         f'<nav class="article-toc" aria-label="文章目录">'
         f'<details open><summary class="article-toc-label">本文目录</summary>{toc}</details></nav>'
@@ -250,7 +259,7 @@ MathJax = {{
           <h1 class="blog-detail-title">{title}</h1>
           <div class="blog-card-meta"><time class="blog-card-date" datetime="{date}">{date}</time><span class="blog-card-cat {cat_class}">{cat_label}</span></div>
           <div class="blog-card-tags">{tg_h}</div>
-        </header>
+        </header>{cover_h}
         <div class="math-render-warning" id="mathRenderWarning" role="status">公式组件加载失败，请刷新页面后重试。</div>
         <div class="blog-detail-body">{h}</div>
         <a href="../index.html" class="blog-back">← 返回博客列表</a>

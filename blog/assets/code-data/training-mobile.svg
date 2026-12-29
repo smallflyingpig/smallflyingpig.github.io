@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 520" width="360" height="520" role="img" aria-labelledby="title desc">
+<title id="title">交互轨迹怎样进入训练</title><desc id="desc">真实开发材料和合成任务都能用来采集轨迹。模型在中训练中学习这些过程，后训练继续强化，最终在工具环境中执行任务。</desc>
+<defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#748993"/></marker></defs>
+<g font-family="system-ui, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif">
+<rect x="1" y="1" width="358" height="518" rx="14" fill="#fafbf9" stroke="#d9e0df"/>
+<rect x="16" y="17" width="34" height="25" rx="5" fill="#1d3448" stroke="none"/>
+<text x="33" y="35" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">01</text>
+<text x="60" y="36" font-size="16" font-weight="700" fill="#1d3448" text-anchor="start">交互轨迹怎样进入训练</text>
+<rect x="14" y="62" width="154" height="68" rx="10" fill="#eaf1f8" stroke="none"/>
+<text x="91.0" y="91.0" font-size="15" font-weight="700" fill="#315f8a" text-anchor="middle">开发材料</text>
+<text x="91.0" y="113.0" font-size="13" font-weight="450" fill="#3c5362" text-anchor="middle">代码、文档与变更</text>
+<rect x="192" y="62" width="154" height="68" rx="10" fill="#fff0de" stroke="none"/>
+<text x="269.0" y="91.0" font-size="15" font-weight="700" fill="#995119" text-anchor="middle">构造任务</text>
+<text x="269.0" y="113.0" font-size="13" font-weight="450" fill="#3c5362" text-anchor="middle">真实问题或合成故障</text>
+<path d="M169 96H188" fill="none" stroke="#748993" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M269 131V155" fill="none" stroke="#748993" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="132" y="160" width="214" height="68" rx="10" fill="#e5f3ef" stroke="none"/>
+<text x="239.0" y="189.0" font-size="15" font-weight="700" fill="#14685e" text-anchor="middle">教师模型执行</text>
+<text x="239.0" y="211.0" font-size="13" font-weight="450" fill="#3c5362" text-anchor="middle">搜索 → 修改 → 测试 → 重试</text>
+<path d="M239 229V271H287V303" fill="none" stroke="#748993" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<text x="247" y="255" font-size="13" font-weight="600" fill="#14685e" text-anchor="start">筛选轨迹</text>
+<path d="M76 131V303" fill="none" stroke="#748993" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<text x="86" y="253" font-size="13" font-weight="600" fill="#315f8a" text-anchor="start">源码</text>
+<path d="M197 131V144H120V271H165V303" fill="none" stroke="#748993" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<text x="133" y="253" font-size="13" font-weight="600" fill="#995119" text-anchor="start">合成问答</text>
+<rect x="14" y="308" width="332" height="65" rx="10" fill="#145a54" stroke="none"/>
+<text x="180.0" y="335.5" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">Mid-training</text>
+<text x="180.0" y="357.5" font-size="13" font-weight="450" fill="#ffffff" text-anchor="middle">从预训练基座出发，混合学习代码和行动</text>
+<path d="M180 374V386H91V397" fill="none" stroke="#748993" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="14" y="402" width="154" height="84" rx="10" fill="#eaf1f8" stroke="none"/>
+<text x="91.0" y="439.0" font-size="15" font-weight="700" fill="#315f8a" text-anchor="middle">Post-training</text>
+<text x="91.0" y="461.0" font-size="13" font-weight="450" fill="#3c5362" text-anchor="middle">SFT 示范与 RL 探索</text>
+<rect x="192" y="402" width="154" height="84" rx="10" fill="#e5f3ef" stroke="none"/>
+<text x="269.0" y="439.0" font-size="15" font-weight="700" fill="#14685e" text-anchor="middle">Coding Agent</text>
+<text x="269.0" y="461.0" font-size="13" font-weight="450" fill="#3c5362" text-anchor="middle">执行、观察与再决策</text>
+<path d="M169 444H188" fill="none" stroke="#748993" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+</g></svg>

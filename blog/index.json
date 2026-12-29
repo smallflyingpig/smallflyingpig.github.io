@@ -1,5 +1,18 @@
 [
   {
+    "title": "LLM 训练中的代码数据：现状、挑战与未来方向",
+    "date": "2026-12-29",
+    "category": "longform",
+    "tags": [
+      "LLM",
+      "Code",
+      "Data",
+      "Agent"
+    ],
+    "excerpt": "百万条轨迹怎样进入 Mid-training？验证损失下降，Agent 就能多解决问题吗？从代码训练的实测结果出发，讨论程序生成图形、视频、设计、动作和训练环境的前景。",
+    "slug": "code-data"
+  },
+  {
     "title": "评测只差一个换行，为什么结果会变？从 Token 粘连看 LLM Tokenizer 的演进",
     "date": "2026-12-16",
     "category": "longform",

@@ -49,6 +49,7 @@ test('generated articles expose a useful TOC, footnotes, and scrollable tables',
   const html = result.stdout;
 
   assert.equal((html.match(/class="blog-detail-title"/g) || []).length, 1);
+  assert.doesNotMatch(html, /class="blog-detail-cover"/);
   assert.doesNotMatch(html, /<div class="blog-detail-body"><h1/,
     'the Markdown title must not duplicate the article header');
   assert.match(html, /class="article-toc"/);
@@ -57,6 +58,23 @@ test('generated articles expose a useful TOC, footnotes, and scrollable tables',
   assert.match(html, /class="table-scroll"/);
   assert.match(html, /\$x_i\$/);
   assert.doesNotMatch(html, /MATHPLACEHOLDER/i);
+});
+
+test('an optional cover follows the article header with reserved space', () => {
+  const html = runPython(
+    'import json,sys,build_blog; print(build_blog.gen(json.load(sys.stdin), "## Section", "fixture"))',
+    JSON.stringify({
+      title: 'Fixture',
+      cover: '../assets/hero.webp',
+      cover_alt: 'Code & "worlds"',
+      cover_width: '1774',
+      cover_height: '887',
+    }),
+  );
+  assert.match(html, /<\/header>\s*<img class="blog-detail-cover"[^>]*>[\s\S]*?<div class="blog-detail-body">/);
+  assert.ok(html.includes('src="../assets/hero.webp"'));
+  assert.ok(html.includes('alt="Code &amp; &quot;worlds&quot;"'));
+  assert.ok(html.includes('width="1774" height="887"'));
 });
 
 test('MathJax delimiters survive the Python and JavaScript escaping layers', () => {

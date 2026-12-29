@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 421" width="800" height="421" role="img" aria-labelledby="title desc">
+<title id="title">交互轨迹怎样进入训练</title><desc id="desc">真实开发材料和合成任务都能用来采集轨迹。模型在中训练中学习这些过程，后训练继续强化，最终在工具环境中执行任务。</desc>
+<defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#748993"/></marker></defs>
+<g font-family="system-ui, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif">
+<rect x="1" y="1" width="798" height="419" rx="14" fill="#fafbf9" stroke="#d9e0df"/>
+<rect x="24" y="17" width="34" height="25" rx="5" fill="#1d3448" stroke="none"/>
+<text x="41" y="35" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">01</text>
+<text x="72" y="36" font-size="21" font-weight="700" fill="#1d3448" text-anchor="start">交互轨迹怎样进入训练</text>
+<rect x="24" y="67" width="222" height="78" rx="10" fill="#eaf1f8" stroke="none"/>
+<text x="135.0" y="101.0" font-size="18" font-weight="700" fill="#315f8a" text-anchor="middle">开发材料</text>
+<text x="135.0" y="123.0" font-size="15" font-weight="450" fill="#3c5362" text-anchor="middle">代码、文档、Issue 与 PR</text>
+<rect x="288" y="67" width="224" height="78" rx="10" fill="#fff0de" stroke="none"/>
+<text x="400.0" y="101.0" font-size="18" font-weight="700" fill="#995119" text-anchor="middle">构造任务</text>
+<text x="400.0" y="123.0" font-size="15" font-weight="450" fill="#3c5362" text-anchor="middle">真实问题或合成故障</text>
+<rect x="554" y="67" width="222" height="78" rx="10" fill="#e5f3ef" stroke="none"/>
+<text x="665.0" y="101.0" font-size="18" font-weight="700" fill="#14685e" text-anchor="middle">教师模型执行</text>
+<text x="665.0" y="123.0" font-size="15" font-weight="450" fill="#3c5362" text-anchor="middle">搜索 → 修改 → 测试 → 重试</text>
+<path d="M248 106H283" fill="none" stroke="#748993" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M514 106H549" fill="none" stroke="#748993" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M135 146V186H315V217" fill="none" stroke="#748993" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M400 146V217" fill="none" stroke="#748993" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M665 146V186H485V217" fill="none" stroke="#748993" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<text x="224" y="177" font-size="15" font-weight="600" fill="#315f8a" text-anchor="middle">仓库与变更</text>
+<text x="412" y="177" font-size="15" font-weight="600" fill="#995119" text-anchor="start">合成问答</text>
+<text x="577" y="177" font-size="15" font-weight="600" fill="#14685e" text-anchor="middle">筛选后的轨迹</text>
+<rect x="24" y="222" width="196" height="92" rx="10" fill="#eaf1f8" stroke="none"/>
+<text x="122.0" y="263.0" font-size="18" font-weight="700" fill="#315f8a" text-anchor="middle">Pre-training</text>
+<text x="122.0" y="285.0" font-size="15" font-weight="450" fill="#3c5362" text-anchor="middle">通用基座</text>
+<rect x="262" y="222" width="276" height="92" rx="10" fill="#145a54" stroke="none"/>
+<text x="400.0" y="263.0" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">Mid-training</text>
+<text x="400.0" y="285.0" font-size="15" font-weight="450" fill="#ffffff" text-anchor="middle">在继续预训练中学习行动过程</text>
+<rect x="580" y="222" width="196" height="92" rx="10" fill="#e5f3ef" stroke="none"/>
+<text x="678.0" y="263.0" font-size="18" font-weight="700" fill="#14685e" text-anchor="middle">Post-training</text>
+<text x="678.0" y="285.0" font-size="15" font-weight="450" fill="#3c5362" text-anchor="middle">SFT 示范与 RL 探索</text>
+<path d="M222 268H257" fill="none" stroke="#748993" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M540 268H575" fill="none" stroke="#748993" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M678 316V342" fill="none" stroke="#748993" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="24" y="347" width="752" height="52" rx="10" fill="#1d3448" stroke="none"/>
+<text x="44" y="380" font-size="18" font-weight="700" fill="#ffffff" text-anchor="start">Coding Agent</text>
+<text x="222" y="380" font-size="16" font-weight="500" fill="#ffffff" text-anchor="start">用户给出目标　→　模型调用工具　→　读取结果　→　决定下一步</text>
+</g></svg>

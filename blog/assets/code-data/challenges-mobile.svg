@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 794" width="360" height="794" role="img" aria-labelledby="title desc">
+<title id="title">代码数据在各阶段难在哪里？</title><desc id="desc">预训练缺高质量长尾代码，CPT 需平衡配比与重复，Mid-training 缺真实交互，后训练受环境成本和误判影响，Agent 还面临真实需求与工具变化。跨阶段要解决评测波动和规模外推。</desc>
+<defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#748993"/></marker></defs>
+<g font-family="system-ui, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif">
+<rect x="1" y="1" width="358" height="792" rx="14" fill="#fafbf9" stroke="#d9e0df"/>
+<rect x="16" y="17" width="34" height="25" rx="5" fill="#1d3448" stroke="none"/>
+<text x="33" y="35" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">02</text>
+<text x="60" y="36" font-size="16" font-weight="700" fill="#1d3448" text-anchor="start">代码数据在各阶段难在哪里？</text>
+<rect x="12" y="58" width="336" height="108" rx="8" fill="#ffffff" stroke="#dae4e5"/>
+<text x="24" y="81" font-size="15" font-weight="700" fill="#315f8a" text-anchor="start">Pre-training</text>
+<text x="334" y="81" font-size="13" font-weight="500" fill="#3c5362" text-anchor="end">预训练</text>
+<g transform="translate(23 108) scale(0.62)">
+<rect x="4" y="4" width="30" height="40" rx="3" fill="#eaf1f8" stroke="#315f8a"/>
+<path d="M10 13h16" fill="none" stroke="#315f8a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M10 21h16" fill="none" stroke="#315f8a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M10 29h16" fill="none" stroke="#315f8a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="17" y="4" width="30" height="40" rx="3" fill="#eaf1f8" stroke="#315f8a"/>
+<path d="M23 13h16" fill="none" stroke="#315f8a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M23 21h16" fill="none" stroke="#315f8a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M23 29h16" fill="none" stroke="#315f8a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="30" y="4" width="30" height="40" rx="3" fill="#eaf1f8" stroke="#315f8a"/>
+<path d="M36 13h16" fill="none" stroke="#315f8a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M36 21h16" fill="none" stroke="#315f8a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M36 29h16" fill="none" stroke="#315f8a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="73" y="4" width="30" height="40" rx="3" fill="#fff0de" stroke="#995119"/>
+<text x="88" y="32" font-size="23" font-weight="700" fill="#995119" text-anchor="middle">?</text>
+</g>
+<text x="100" y="116" font-size="15" font-weight="700" fill="#1d3448" text-anchor="start">高质量代码稀缺</text>
+<text x="100" y="142" font-size="13" font-weight="450" fill="#3c5362" text-anchor="start">副本容易收集，长尾用法难找。</text>
+<rect x="12" y="174" width="336" height="108" rx="8" fill="#ffffff" stroke="#dae4e5"/>
+<text x="24" y="197" font-size="15" font-weight="700" fill="#315f8a" text-anchor="start">CPT</text>
+<text x="334" y="197" font-size="13" font-weight="500" fill="#3c5362" text-anchor="end">继续预训练</text>
+<g transform="translate(23 224) scale(0.62)">
+<rect x="2" y="5" width="103" height="13" rx="3" fill="#c2d6e4" stroke="none"/>
+<rect x="2" y="5" width="30" height="13" rx="3" fill="#14685e" stroke="none"/>
+<path d="M32 5v13" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="2" y="31" width="103" height="13" rx="3" fill="#c2d6e4" stroke="none"/>
+<rect x="2" y="31" width="74" height="13" rx="3" fill="#14685e" stroke="none"/>
+<path d="M76 31v13" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="100" y="232" font-size="15" font-weight="700" fill="#1d3448" text-anchor="start">配比与重复次数难平衡</text>
+<text x="100" y="258" font-size="13" font-weight="450" fill="#3c5362" text-anchor="start">多读旧代码，也会挤占其他语料。</text>
+<rect x="12" y="290" width="336" height="108" rx="8" fill="#ffffff" stroke="#dae4e5"/>
+<text x="24" y="313" font-size="15" font-weight="700" fill="#315f8a" text-anchor="start">Mid-training</text>
+<text x="334" y="313" font-size="13" font-weight="500" fill="#3c5362" text-anchor="end">中期训练</text>
+<g transform="translate(23 340) scale(0.62)">
+<path d="M8 25H99" fill="none" stroke="#748993" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<circle cx="9" cy="25" r="7" fill="#14685e" stroke="none" stroke-width="2"/>
+<circle cx="38" cy="25" r="7" fill="#14685e" stroke="none" stroke-width="2"/>
+<circle cx="97" cy="25" r="7" fill="#14685e" stroke="none" stroke-width="2"/>
+<circle cx="67" cy="25" r="13" fill="#fff0de" stroke="#995119" stroke-width="2"/>
+<text x="67" y="31" font-size="17" font-weight="700" fill="#995119" text-anchor="middle">?</text>
+</g>
+<text x="100" y="348" font-size="15" font-weight="700" fill="#1d3448" text-anchor="start">真实轨迹少，合成易失真</text>
+<text x="100" y="374" font-size="13" font-weight="450" fill="#3c5362" text-anchor="start">提交只留结果，合成容易漏掉试错。</text>
+<rect x="12" y="406" width="336" height="108" rx="8" fill="#ffffff" stroke="#dae4e5"/>
+<text x="24" y="429" font-size="15" font-weight="700" fill="#315f8a" text-anchor="start">Post-training</text>
+<text x="334" y="429" font-size="13" font-weight="500" fill="#3c5362" text-anchor="end">后训练</text>
+<g transform="translate(23 456) scale(0.62)">
+<circle cx="23" cy="25" r="20" fill="#ffffff" stroke="#315f8a" stroke-width="2"/>
+<path d="M23 12V25L33 31" fill="none" stroke="#315f8a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="6" width="46" height="38" rx="4" fill="#fff0de" stroke="#995119"/>
+<path d="M64 17l4 4 7 -9M84 15h10" fill="none" stroke="#14685e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M65 28l8 8M73 28l-8 8M84 32h10" fill="none" stroke="#995119" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="100" y="464" font-size="15" font-weight="700" fill="#1d3448" text-anchor="start">RL 环境昂贵，奖励有噪声</text>
+<text x="100" y="490" font-size="13" font-weight="450" fill="#3c5362" text-anchor="start">环境难重建，测试会误判正确解。</text>
+<rect x="12" y="522" width="336" height="108" rx="8" fill="#eaf1f8" stroke="#dae4e5"/>
+<text x="24" y="545" font-size="15" font-weight="700" fill="#315f8a" text-anchor="start">Coding Agent</text>
+<text x="334" y="545" font-size="13" font-weight="500" fill="#3c5362" text-anchor="end">工具交互</text>
+<g transform="translate(23 572) scale(0.62)">
+<path d="M9 25H36L68 9H99" fill="none" stroke="#14685e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M36 25L68 41H99" fill="none" stroke="#995119" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="9" cy="25" r="5" fill="#14685e" stroke="none" stroke-width="2"/>
+<circle cx="36" cy="25" r="5" fill="#14685e" stroke="none" stroke-width="2"/>
+<circle cx="68" cy="9" r="5" fill="#14685e" stroke="none" stroke-width="2"/>
+<circle cx="98" cy="9" r="5" fill="#14685e" stroke="none" stroke-width="2"/>
+<circle cx="68" cy="41" r="5" fill="#995119" stroke="none" stroke-width="2"/>
+<path d="M93 35l11 11M104 35L93 46" fill="none" stroke="#995119" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="100" y="580" font-size="15" font-weight="700" fill="#1d3448" text-anchor="start">真实操作和训练轨迹有差距</text>
+<text x="100" y="606" font-size="13" font-weight="450" fill="#3c5362" text-anchor="start">工具或需求变化后，旧轨迹难复用。</text>
+<rect x="12" y="645" width="336" height="136" rx="10" fill="#1d3448" stroke="none"/>
+<text x="28" y="672" font-size="15" font-weight="700" fill="#c9ede7" text-anchor="start">所有阶段都要回答</text>
+<text x="28" y="701" font-size="14" font-weight="700" fill="#ffffff" text-anchor="start">评测波动</text>
+<text x="106" y="701" font-size="13" font-weight="450" fill="#ffffff" text-anchor="start">分数变化超出随机波动了吗？</text>
+<text x="28" y="731" font-size="14" font-weight="700" fill="#ffffff" text-anchor="start">规模外推</text>
+<text x="106" y="731" font-size="13" font-weight="450" fill="#ffffff" text-anchor="start">小模型选出的配方，放大后</text>
+<text x="106" y="752" font-size="13" font-weight="450" fill="#ffffff" text-anchor="start">还能提高 Agent 任务得分吗？</text>
+</g></svg>
