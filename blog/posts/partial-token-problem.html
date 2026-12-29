@@ -6,7 +6,7 @@
 <title>评测只差一个换行，为什么结果会变？从 Token 粘连看 LLM Tokenizer 的演进 - Jiguo Li</title>
 <meta name="description" content="把换行从题面移到答案，完整程序一个字节都没变，Qwen3 的评分边界错位却从 1 道增至 164 道。从 HumanEval 的配对实验出发，比较 Qwen、DeepSeek 与 Kimi 的 31 份分词器快照，再看 SuperBPE、BytePiece、BLT 和 H-Net 如何选择边界。">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&amp;family=Source+Serif+4:wght@600;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../css/main.css">
+<link rel="stylesheet" href="../../css/main.css?v=20261229-4">
 <link rel="stylesheet" href="../../css/blog.css">
 <link rel="icon" type="image/png" sizes="32x32" href="../../img/kitten-32.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="../../img/kitten.svg">
@@ -37,6 +37,7 @@ MathJax = {
       <a href="../../blog/index.html" class="active" aria-current="page">博客</a>
       <a href="../../index_ch.html#pub">研究</a>
       <a href="../../index_ch.html#profile">关于</a>
+      <a href="../../learningagi_ch.html">LearningAGI</a>
     </div>
     <div class="language-switch" aria-label="导航语言">
       <span aria-current="true">中文</span>
@@ -994,6 +995,6 @@ for i in range(1, len(s) + 1):
   math.onerror = () => document.getElementById('mathRenderWarning').classList.add('visible');
   document.head.append(math);
 </script>
-<script src="../../js/site.js"></script>
+<script src="../../js/site.js?v=20261229-4"></script>
 </body>
 </html>

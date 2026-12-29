@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="416" height="210" viewBox="0 0 416 210" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <g id="leaf">
+      <path d="M208 179 Q140 144 15 165 L57 69 Q144 36 208 84 Z" fill="#16343b" stroke="#83caba"/>
+      <path d="M208 168 Q140 132 20 153 M208 156 Q140 118 25 141 M208 144 Q141 105 31 129 M208 132 Q141 91 36 117 M208 120 Q142 77 41 105 M208 108 Q142 63 46 93 M208 96 Q143 50 52 81"/>
+      <path d="M41 161 77 62 M67 159 96 60 M92 158 116 58 M117 159 135 59 M141 161 154 62 M164 165 172 67 M186 171 190 74"/>
+      <path d="M11 172 Q139 151 208 186 M8 179 Q135 159 208 193" stroke="#83caba"/>
+    </g>
+  </defs>
+  <g stroke="#407a7b" stroke-width="1">
+    <use href="#leaf"/>
+    <use href="#leaf" transform="translate(416) scale(-1 1)"/>
+  </g>
+  <path d="M72 137 C109 122 122 87 148 103 S195 159 234 117 S262 72 294 66 S338 39 355 16" stroke="#93f6da" stroke-width="2.5"/>
+  <path d="M72 137 Q122 122 148 103 T234 117 Q263 141 314 113 L372 149" stroke="#c2dedd" stroke-dasharray="3 5"/>
+  <g stroke="#18333b" stroke-width="2" fill="#b1f4df">
+    <circle cx="72" cy="137" r="5"/>
+    <circle cx="148" cy="103" r="5"/>
+    <circle cx="234" cy="117" r="5"/>
+    <circle cx="294" cy="66" r="5"/>
+    <circle cx="355" cy="16" r="6" fill="#efc57a"/>
+    <circle cx="314" cy="113" r="4"/>
+    <circle cx="372" cy="149" r="4"/>
+  </g>
+</svg>

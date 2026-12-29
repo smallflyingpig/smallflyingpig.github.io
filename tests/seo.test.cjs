@@ -63,6 +63,8 @@ test('robots advertises a sitemap that covers every canonical HTML page', () => 
   const expectedUrls = [
     'https://smallflyingpig.github.io/',
     'https://smallflyingpig.github.io/index_ch.html',
+    'https://smallflyingpig.github.io/learningagi.html',
+    'https://smallflyingpig.github.io/learningagi_ch.html',
     'https://smallflyingpig.github.io/blog/',
     ...readdirSync(path.join(root, 'blog/posts'))
       .filter((name) => name.endsWith('.html') && name !== 'tokenizer-evolution.html')

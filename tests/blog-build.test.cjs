@@ -112,7 +112,7 @@ test('blog pages use the shared navigation menu in the header', () => {
   for (const page of pages) {
     const html = readFileSync(page, 'utf8');
     assert.match(html, /<nav class="top-nav"[^]*?<button id="menu" aria-expanded="false" aria-controls="primary"/);
-    assert.match(html, /<script src="[^"]*js\/site\.js"><\/script>/);
+    assert.match(html, /<script src="[^"]*js\/site\.js(?:\?v=[\d-]+)?"><\/script>/);
     assert.doesNotMatch(html, /sidebar-toggle/);
     assert.doesNotMatch(html, /onclick="toggleSidebar\(\)"/);
   }

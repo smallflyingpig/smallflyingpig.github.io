@@ -20,6 +20,7 @@ if (typeof document !== 'undefined') (() => {
   const menu = document.getElementById('menu');
   const links = [...nav.querySelectorAll('.primary-nav a')];
   const home = document.querySelector('.home');
+  const community = document.querySelector('.community');
   const archive = document.querySelector('.archive');
   const language = nav.querySelector('.language-switch');
   const switcher = language.querySelector('a');
@@ -28,7 +29,7 @@ if (typeof document !== 'undefined') (() => {
   const langKey = 'navigationLanguage';
   let lang = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
   try {
-    if (!home) lang = query.get('lang') || localStorage.getItem(langKey) || lang;
+    if (!home && !community) lang = query.get('lang') || localStorage.getItem(langKey) || lang;
     localStorage.setItem(langKey, lang === 'en' ? 'en' : 'zh');
   } catch { /* Storage is optional. */ }
 
@@ -79,6 +80,10 @@ if (typeof document !== 'undefined') (() => {
     switcher.addEventListener('click', syncSwitch);
     switcher.addEventListener('focus', syncSwitch);
     switcher.addEventListener('pointerenter', syncSwitch);
+  } else if (community) {
+    const syncSection = () => { switcher.hash = location.hash; };
+    syncSection();
+    window.addEventListener('hashchange', syncSection);
   } else {
     const english = lang === 'en';
     const root = archive ? '../' : '../../';
@@ -92,7 +97,9 @@ if (typeof document !== 'undefined') (() => {
       menu.setAttribute('aria-label', 'Navigation');
       language.setAttribute('aria-label', 'Navigation language');
       document.getElementById('primary').setAttribute('aria-label','Navigation');
-      links.forEach((a,i) => { a.textContent = ['Home','Blog','Research','About'][i]; });
+      const communityLink = nav.querySelector('a[href$="learningagi_ch.html"]');
+      if (communityLink) communityLink.href = root + 'learningagi.html';
+      ['Home','Blog','Research','About'].forEach((label,i) => { links[i].textContent = label; });
       current.textContent = 'EN';
       switcher.textContent = '中文';
       const label = (selector, text) => {

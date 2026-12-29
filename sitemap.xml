@@ -2,6 +2,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://smallflyingpig.github.io/</loc></url>
   <url><loc>https://smallflyingpig.github.io/index_ch.html</loc></url>
+  <url><loc>https://smallflyingpig.github.io/learningagi.html</loc></url>
+  <url><loc>https://smallflyingpig.github.io/learningagi_ch.html</loc></url>
   <url><loc>https://smallflyingpig.github.io/blog/</loc></url>
   <url><loc>https://smallflyingpig.github.io/blog/posts/2021-06-LoRA-Hu-Microsoft.html</loc></url>
   <url><loc>https://smallflyingpig.github.io/blog/posts/2022-01-Chain-of-Thought-Wei-Google.html</loc></url>

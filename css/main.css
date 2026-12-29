@@ -138,6 +138,8 @@ h1,h2,h3,.brand,.paper strong { font-family:var(--serif); line-height:1.25; }
 .footer-logo { max-width:88px; max-height:42px; }
 .site-visit-counter { text-align:center; margin:20px 0 50px; }
 @media(max-width:980px) {
+  .primary-nav { gap:22px; }
+  .language-switch { margin-left:22px; padding-left:18px; }
   .bio-content,.more-content { grid-template-columns:1fr; gap:18px; }
   #education .timeline-item { grid-template-columns:9em 1fr; }
   .row h2 { font-size:23px; }

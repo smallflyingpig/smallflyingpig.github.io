@@ -67,6 +67,8 @@ test('public pages do not expose a CV entry', () => {
   const publicPages = [
     path.join(root, 'index.html'),
     path.join(root, 'index_ch.html'),
+    path.join(root, 'learningagi.html'),
+    path.join(root, 'learningagi_ch.html'),
     path.join(root, 'blog/index.html'),
     ...readdirSync(path.join(root, 'blog/posts'))
       .filter((name) => name.endsWith('.html'))
@@ -103,7 +105,7 @@ test('News announces peer-reviewed papers and excludes preprint releases in both
 });
 
 test('all tabs and touch shortcuts use the kitten icon', () => {
-  const pages = ['index.html','index_ch.html','blog/index.html',
+  const pages = ['index.html','index_ch.html','learningagi.html','learningagi_ch.html','blog/index.html',
     ...readdirSync(path.join(root, 'blog/posts')).filter(name => name.endsWith('.html')).map(name => 'blog/posts/' + name)];
   for (const file of pages) {
     const html = readFileSync(path.join(root,file), 'utf8');

@@ -213,7 +213,7 @@ def gen(m, b, s):
 <title>{title} - Jiguo Li</title>
 <meta name="description" content="{description}">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&amp;family=Source+Serif+4:wght@600;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../css/main.css">
+<link rel="stylesheet" href="../../css/main.css?v=20261229-4">
 <link rel="stylesheet" href="../../css/blog.css">
 <link rel="icon" type="image/png" sizes="32x32" href="../../img/kitten-32.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="../../img/kitten.svg">
@@ -244,6 +244,7 @@ MathJax = {{
       <a href="../../blog/index.html" class="active" aria-current="page">博客</a>
       <a href="../../index_ch.html#pub">研究</a>
       <a href="../../index_ch.html#profile">关于</a>
+      <a href="../../learningagi_ch.html">LearningAGI</a>
     </div>
     <div class="language-switch" aria-label="导航语言">
       <span aria-current="true">中文</span>
@@ -266,7 +267,7 @@ MathJax = {{
       </article>
 </main>
 {math_loader}
-<script src="../../js/site.js"></script>
+<script src="../../js/site.js?v=20261229-4"></script>
 </body>
 </html>'''
 
