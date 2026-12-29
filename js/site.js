@@ -32,15 +32,53 @@ if (typeof document !== 'undefined') (() => {
     localStorage.setItem(langKey, lang === 'en' ? 'en' : 'zh');
   } catch { /* Storage is optional. */ }
 
+  const atPageEnd = () => scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
   if (home) {
-    const syncHash = () => { switcher.hash = location.hash; };
-    switcher.addEventListener('click', () => {
-      const sections = [...home.querySelectorAll('.section, .pub-group, .pub-card[id]')];
-      const visible = sections.filter(el => el.getBoundingClientRect().top <= 116).pop();
-      switcher.hash = visible && scrollY > 100 ? visible.id : '';
+    const panels = [...home.querySelectorAll('details[id]')];
+    const allPapers = home.querySelector('[data-all-papers]');
+    allPapers?.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      home.querySelectorAll('details.pub-group').forEach(panel => { panel.open = true; });
     });
-    syncHash();
-    window.addEventListener('hashchange', syncHash);
+    // Reveal the target before the browser scrolls, including old links such as #awards.
+    function reveal(hash) {
+      const target = document.getElementById(hash.slice(1));
+      const panel = target?.closest('details');
+      if (panel && !panel.open) {
+        panel.open = true;
+        target.scrollIntoView();
+      }
+    }
+    const expanded = query.get('open')?.split(',') || [];
+    for (const panel of panels) {
+      if (expanded.includes(panel.id)) panel.open = true;
+    }
+    reveal(location.hash);
+    window.addEventListener('hashchange', () => reveal(location.hash));
+    home.querySelector('a[href="#preprints"]')?.addEventListener('click', () => reveal('#preprints'));
+    function readingAnchor() {
+      if (scrollY <= 100) return '';
+      const sections = [...home.querySelectorAll('.section, .pub-group, .pub-card[id], details[id], #work, #education')]
+        .filter(el => !el.closest('details:not([open])'));
+      // A short final section cannot always scroll all the way up to the header.
+      if (atPageEnd()) {
+        const target = sections.find(el => '#' + el.id === location.hash && el.getBoundingClientRect().top >= nav.offsetHeight);
+        if (target) return target.id;
+        return document.getElementById('more')?.open ? 'more' : 'profile';
+      }
+      return sections.filter(el => el.getBoundingClientRect().top <= 116).pop()?.id || '';
+    }
+    function syncSwitch() {
+      const next = new URL(switcher.href);
+      next.hash = readingAnchor();
+      const open = panels.filter(panel => panel.open).map(panel => panel.id);
+      if (open.length) next.searchParams.set('open', open.join(','));
+      else next.searchParams.delete('open');
+      switcher.href = next.href;
+    }
+    switcher.addEventListener('click', syncSwitch);
+    switcher.addEventListener('focus', syncSwitch);
+    switcher.addEventListener('pointerenter', syncSwitch);
   } else {
     const english = lang === 'en';
     const root = archive ? '../' : '../../';
@@ -134,6 +172,7 @@ if (typeof document !== 'undefined') (() => {
     for (const [a,el] of targets) {
       if (el.getBoundingClientRect().top <= (toc && innerWidth < 1050 ? 145 : 116)) next = a;
     }
+    if (home && atPageEnd()) next = links[3];
     if (next === active || (!home && !toc)) return;
     if (home || active?.closest('.toc')) {
       active?.classList.remove('active');

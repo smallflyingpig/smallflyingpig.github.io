@@ -49,6 +49,46 @@ test('both homepages offer the same three distinct fallback posts and load the a
   assert.deepEqual(links[0], links[1]);
 });
 
+test('contact and compact sections stay aligned on the two homepages', () => {
+  const shared = pages.map(file => {
+    const html = read(file);
+    const social = html.match(/<div class="social">([\s\S]*?)<\/div>/)[1];
+    const mail = social.match(/href="mailto:jiguolee@gmail\.com"[^>]*>([^<]+)<\/a>/);
+    assert.equal(mail?.[1], file === 'index.html' ? 'Email' : '邮箱');
+    assert.equal((social.match(/<a /g) || []).length, 3);
+    const news = html.match(/<section id="news"[\s\S]*?<\/section>/)[0];
+    assert.equal((news.split('<details')[0].match(/class="timeline-item"/g) || []).length, 3);
+    assert.doesNotMatch(news, /Outstanding Paper/);
+    const profile = html.match(/<section id="profile"[\s\S]*?<\/section>/)[0];
+    assert.match(profile, /id="work"/);
+    const more = html.match(/<details id="more" class="section">([\s\S]*?)<\/details>/)[1];
+    const counts = ['awards', 'patents', 'services', 'links'].map(id => {
+      const content = more.split('id="' + id + '"')[1].split('</section>')[0];
+      return (content.match(id === 'links' ? /<a href=/g : /<li>/g) || []).length;
+    });
+    assert.deepEqual(counts, [7, 7, 2, 13]);
+    assert.ok(html.indexOf('class="site-visit-counter"') > html.indexOf('</details>', html.indexOf('id="more"')));
+    return {
+      work: [...profile.matchAll(/class="timeline-date">([^<]+)</g)].map(m => m[1].replace(/至今|present/i, 'now')),
+      people: [...more.matchAll(/href="([^"]+)"/g)].map(m => m[1]).sort(),
+    };
+  });
+  assert.deepEqual(shared[0], shared[1]);
+});
+
+test('only five published papers are expanded initially; earlier work and preprints stay distinct', () => {
+  for (const file of pages) {
+    const html = read(file);
+    const papers = html.match(/<section id="pub"[\s\S]*?<\/section>/)[0];
+    const [recent, older, preprints] = papers.split(/<details id="(?:earlier-papers|preprints)" class="pub-group">/);
+    const count = section => (section.match(/class="pub-card/g) || []).length;
+    assert.deepEqual([recent, older, preprints].map(count), [5, 7, 4]);
+    assert.doesNotMatch(papers, /badge-award/);
+    assert.match(preprints, /<summary>.*arXiv/);
+    assert.match(html, /href="#pub" data-all-papers/);
+  }
+});
+
 test('every publication title links to a verified paper and has a publication year', () => {
   for (const file of pages) {
     const publications = read(file).match(/<section id="pub"[\s\S]*?<\/section>/)[0];
