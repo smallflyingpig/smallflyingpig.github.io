@@ -116,7 +116,8 @@ MathJax = {
 #dpo-rankings .direct{padding-top:.85em;border-top:1px solid #bdcacf;font-weight:650}
 #dpo-rankings [data-adjust]{margin-top:.8em;font-size:.96em}
 #dpo-rankings label{display:block;line-height:1.6}
-#dpo-rankings input{display:block;width:100%;min-height:38px;margin:0;cursor:pointer;accent-color:#0b756e}
+#dpo-rankings [data-extra]{display:inline-block;width:2ch;text-align:right;font-variant-numeric:tabular-nums}
+#dpo-rankings input{display:block;width:100%;min-height:44px;margin:0;cursor:pointer;accent-color:#0b756e}
 #dpo-rankings input:focus-visible{outline:2px solid #a06a1f;outline-offset:2px}
 #dpo-rankings output{display:block;color:#075d57;font-weight:650}
 #dpo-rankings figcaption{margin-top:.7em;font-size:.86em;line-height:1.6;color:#475c6e}
@@ -128,7 +129,7 @@ MathJax = {
 <div class="duel direct"><span>DPO 直接胜过 PPO</span><b data-count>50%</b></div>
 <div class="score" aria-hidden="true" style="background:#345b86"><span data-win style="width:50%"></span><i></i></div>
 <div data-adjust hidden>
-<label for="more-wins">可调整顺序的 96 篇里，让 DPO 赢 <b data-extra>46</b> 篇</label>
+<label for="more-wins">可调的 96 篇里，DPO 赢 <b data-extra>46</b> 篇</label>
 <input type="range" min="0" max="96" value="46" step="1" id="more-wins">
 <output for="more-wins">DPO 胜 50 次，PPO 胜 50 次。</output>
 </div>

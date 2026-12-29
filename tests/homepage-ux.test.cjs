@@ -39,8 +39,10 @@ test('both homepages offer the same three distinct fallback posts and load the a
     assert.equal(new Set(items.map(item => item[1])).size, 3);
     for (const [,href,,title] of items) {
       assert.notEqual(href, featured);
-      assert.match(read(decodeURIComponent(href)), /class="blog-detail-title"/);
+      const heading = read(decodeURIComponent(href)).match(/<h1 class="blog-detail-title">([^<]+)<\/h1>/);
+      assert.ok(heading, href);
       if (file === 'index.html') assert.doesNotMatch(title, /\p{Script=Han}/u);
+      else assert.equal(title, heading[1], href);
     }
     return items.map(([,href,date]) => [href, date]);
   });
