@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 402" width="360" height="402" role="img" aria-labelledby="title">
+<title id="title">相同预期删除量下，目录过滤和独立随机删文件会损失多少候选跨文件调用？</title>
+<style>text{font-family:Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect x="0" y="0" width="360" height="402" rx="10" fill="#f6f7f6"/>
+<rect x="0" y="0" width="5" height="402" rx="0" fill="#0b756e"/>
+<text x="20" y="31" text-anchor="start" font-size="18" font-weight="700" fill="#192f44">删掉的跨文件候选调用占比</text>
+<circle cx="25" cy="53" r="5" fill="#0b756e" />
+<text x="36" y="58" text-anchor="start" font-size="13" font-weight="400" fill="#475c6e">按目录删</text>
+<circle cx="124" cy="53" r="5" fill="#b34d2a" />
+<text x="135" y="58" text-anchor="start" font-size="13" font-weight="400" fill="#475c6e">独立随机删，按仓库匹配预算</text>
+<text x="87" y="89" text-anchor="middle" font-size="12" font-weight="400" fill="#475c6e">0%</text>
+<line x1="87" y1="99" x2="87" y2="355" stroke="#d4dedf" stroke-width="1" stroke-dasharray="4 4" />
+<text x="139.75" y="89" text-anchor="middle" font-size="12" font-weight="400" fill="#475c6e">25%</text>
+<line x1="139.75" y1="99" x2="139.75" y2="355" stroke="#d4dedf" stroke-width="1" stroke-dasharray="4 4" />
+<text x="192.5" y="89" text-anchor="middle" font-size="12" font-weight="400" fill="#475c6e">50%</text>
+<line x1="192.5" y1="99" x2="192.5" y2="355" stroke="#d4dedf" stroke-width="1" stroke-dasharray="4 4" />
+<text x="245.25" y="89" text-anchor="middle" font-size="12" font-weight="400" fill="#475c6e">75%</text>
+<line x1="245.25" y1="99" x2="245.25" y2="355" stroke="#d4dedf" stroke-width="1" stroke-dasharray="4 4" />
+<text x="298" y="89" text-anchor="middle" font-size="12" font-weight="400" fill="#475c6e">100%</text>
+<line x1="298" y1="99" x2="298" y2="355" stroke="#d4dedf" stroke-width="1" stroke-dasharray="4 4" />
+<text x="20" y="130" text-anchor="start" font-size="14" font-weight="650" fill="#192f44">Python</text>
+<rect x="87" y="109" width="83.1857" height="10" rx="2" fill="#0b756e"/>
+<text x="176.186" y="119" text-anchor="start" font-size="12" font-weight="600" fill="#0b756e">39.42%</text>
+<rect x="87" y="129" width="83.0544" height="10" rx="2" fill="#b34d2a"/>
+<text x="176.054" y="139" text-anchor="start" font-size="12" font-weight="600" fill="#b34d2a">39.36%</text>
+<text x="20" y="196" text-anchor="start" font-size="14" font-weight="650" fill="#192f44">Java</text>
+<rect x="87" y="175" width="178.042" height="10" rx="2" fill="#0b756e"/>
+<text x="271.042" y="185" text-anchor="start" font-size="12" font-weight="600" fill="#0b756e">84.38%</text>
+<rect x="87" y="195" width="161.182" height="10" rx="2" fill="#b34d2a"/>
+<text x="254.182" y="205" text-anchor="start" font-size="12" font-weight="600" fill="#b34d2a">76.39%</text>
+<text x="20" y="262" text-anchor="start" font-size="14" font-weight="650" fill="#192f44">C++</text>
+<rect x="87" y="241" width="147.888" height="10" rx="2" fill="#0b756e"/>
+<text x="240.888" y="251" text-anchor="start" font-size="12" font-weight="600" fill="#0b756e">70.09%</text>
+<rect x="87" y="261" width="172.97" height="10" rx="2" fill="#b34d2a"/>
+<text x="265.97" y="271" text-anchor="start" font-size="12" font-weight="600" fill="#b34d2a">81.98%</text>
+<text x="20" y="328" text-anchor="start" font-size="14" font-weight="650" fill="#192f44">合计</text>
+<line x1="20" y1="292" x2="340" y2="292" stroke="#afbdc4" stroke-width="1" stroke-dasharray="none" />
+<rect x="87" y="307" width="143.829" height="10" rx="2" fill="#0b756e"/>
+<text x="236.829" y="317" text-anchor="start" font-size="12" font-weight="600" fill="#0b756e">68.17%</text>
+<rect x="87" y="327" width="136.26" height="10" rx="2" fill="#b34d2a"/>
+<text x="229.26" y="337" text-anchor="start" font-size="12" font-weight="600" fill="#b34d2a">64.58%</text>
+<text x="20" y="383" text-anchor="start" font-size="12.5" font-weight="400" fill="#475c6e">24 个仓库 · 分母为过滤前的跨文件候选调用次数</text>
+</svg>

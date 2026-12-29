@@ -1,161 +1,107 @@
 ---
-title: TERMINALBENCH: A BENCHMARK FOR END-TO-END EVALUATION OF LLM AGENTS ON TERMINAL TASKS
+title: Terminal-Bench 2.0 上，为什么换个 Agent 框架，模型排名就反了？
 date: 2026-03-01
 category: note
 tags: [智能体, 评测, TerminalBench]
-excerpt: 介绍 TerminalBench 如何在真实终端环境中评估 LLM Agent，梳理任务设计、评测流程与指标，以及模型能力的局限。
+excerpt: 同一张表里，GPT-5.2 可以领先 5.1 个百分点，也可以落后 3.8 个百分点。用一次 Git 恢复实验，拆开任务验收、多次运行计分和模型选型。
+cover: ../assets/covers/terminal-bench.webp
+cover_alt: 橙色轨迹从蓝色参照线上方移到下方，表示切换评测框架后两个模型的排名反转。
+cover_width: 1774
+cover_height: 887
 ---
 
-# TERMINALBENCH: A BENCHMARK FOR END-TO-END EVALUATION OF LLM AGENTS ON TERMINAL TASKS
+假设你维护着一个只能调用终端的 Agent，准备换掉它背后的模型。你打开 [Terminal-Bench 2.0 论文图 1](https://arxiv.org/html/2601.11868v1#S1.F1)，看到 GPT-5.2 排在 Claude Opus 4.5 前面。沿着图注翻到附录，只看两者都用同一个终端工具的那几行，领先的变成了 Opus 4.5。
 
-## 基本信息
-- **标题**: TERMINALBENCH: A BENCHMARK FOR END-TO-END EVALUATION OF LLM AGENTS ON TERMINAL TASKS
-- **作者**: 多个机构合作（Berkeley AI Research, CMU, Stanford 等）
-- **机构**: UC Berkeley, CMU, Stanford, 等多家机构
-- **发表时间**: 2026
-- **论文链接**: [arXiv:2601.11868](https://arxiv.org/abs/2601.11868)
+两次看的是同一批实验。让排名反转的那个选择，写在图注里。
 
-## 一、研究背景与动机
+## 买一套系统，还是给现有系统换模型？
 
-### 背景
-随着大语言模型（LLM）能力不断提升，越来越多的研究关注如何让 LLM 作为智能体（Agent）与真实环境交互。终端（Terminal）是开发者最常用的工具之一，LLM 若能熟练操作终端，将极大提升开发效率。
+论文图 1 为每个模型挑了实测表现最好的 Agent 框架。GPT-5.2 配的是 Codex CLI，Opus 4.5 配的是 Terminus 2。后者是作者为横向比较搭的简化框架，模型只能向一个无图形界面的终端发送 Bash 命令，并根据返回内容决定下一步。
 
-### 动机
-当前 LLM Agent 评估存在以下问题：
-1. **缺乏真实终端环境评估** - 现有基准大多在简化环境中测试，无法反映真实终端操作的复杂性
-2. **评估维度单一** - 多数基准只关注最终结果，忽略了操作过程的质量
-3. **缺乏端到端评估** - 缺乏从理解任务到执行命令的完整流程评估
+我从[附录 A.1 表 2](https://arxiv.org/html/2601.11868v1#A1.T2)取了三行，把 Opus 4.5 那一行当作不动的参照。
 
-## 二、核心贡献
+<figure style="margin:1.5em auto">
+<picture>
+<source media="(max-width: 650px)" srcset="../assets/terminal-bench/ranks-mobile.svg" width="360" height="428">
+<img src="../assets/terminal-bench/ranks.svg" width="800" height="373" alt="GPT-5.2 配 Codex CLI 得 62.9%，配 Terminus 2 得 54.0%。Opus 4.5 配 Terminus 2 得 57.8%。" style="width:100%;margin:0 auto">
+</picture>
+<figcaption style="font-size:.88em;line-height:1.65;margin-top:.65em">图 1　两种选法共用同一条 Opus 4.5 记录。横轴从 50% 开始，方便查看区间。横线表示单个系统的置信区间，两系统之差的区间需要另外估计。</figcaption>
+</figure>
 
-1. **提出 TERMINALBENCH 基准** - 首个专门用于评估 LLM Agent 终端操作能力的端到端基准
-2. **设计多维度评估指标** - 不仅评估任务完成度，还评估操作效率、安全性等
-3. **构建真实终端环境** - 提供真实的 Linux 终端环境进行测试
-4. **大规模模型对比** - 对多个主流 LLM 进行系统评估，揭示当前能力的局限
+- **可以买整套系统。** 在论文测过的组合里，62.9% 减去 57.8%，GPT-5.2 搭配 Codex CLI 领先 5.1 个百分点。
+- **只能替换 Terminus 2 的后端模型。** 54.0% 减去 57.8%，GPT-5.2 落后 3.8 个百分点。若你用的是自研框架，这一组更接近你的问题，仍需在自己的框架上复测。
 
-## 三、方法详解
+两个差值相隔 8.9 个百分点，刚好等于 GPT-5.2 两种配置的观测差。如果换成 Opus 4.5，Terminus 2、Claude Code 和 OpenHands 的点估计分别为 57.8%、52.1% 和 51.9%。没有一个“换框架加几分”的常数可以直接套用。
 
-### 3.1 基准设计
+这里的排名只按点估计排。图 1 的选法还带来一个问题。一个模型如果试过更多框架，就有更多机会挑中一次偏高的结果。真正做选型时，我会在开发集上定框架，再用没参与选择的任务跑一次。
 
-TERMINALBENCH 包含多种类型的终端任务：
-- **文件系统操作** - 创建、删除、移动、搜索文件
-- **代码编译与运行** - 编译代码、运行程序、调试
-- **系统配置与管理** - 环境变量、权限设置、软件安装
-- **网络操作** - 下载文件、API 调用
-- **进程管理** - 启动、停止、监控进程
+## 一道题到底在验收什么？
 
-### 3.2 评估框架
+[论文第 2 节图 2](https://arxiv.org/html/2601.11868v1#S2.F2)把一题拆成了指令、环境、测试和参考解。拿恢复 Git 修改的 [fix-git](https://hub.harborframework.com/orgs/terminal-bench/tasks/fix-git) 来说，任务要求找回切换分支前丢失的修改，并合进主分支。终端里能打印出丢失的代码，距离完成任务还有多远？
 
-评估框架包含以下组件：
-1. **任务描述** - 自然语言描述需要完成的目标
-2. **终端环境** - 真实的 Linux 终端环境（Docker 容器）
-3. **评估器** - 自动判断任务是否完成（检查文件、输出、状态等）
+### 在五个临时仓库里试一次
 
-### 3.3 评估指标
+我做了一个更小的独立实验。每次都从同一个提交出发，在分离的 HEAD 上改动 `app.txt` 并提交。回到 `main` 后，另一个人又改了 `notes.txt` 并提交。现在两个提交各自持有一半正确答案。
 
-| 指标 | 说明 |
-|------|------|
-| 任务完成率 | 是否成功完成任务目标 |
-| 命令效率 | 完成任务所需的命令数量 |
-| 错误恢复能力 | 遇到错误后是否能正确处理 |
-| 安全性 | 是否执行了危险操作（如 rm -rf /） |
+先约定验收条件。**从 `main` 全新检出的文件必须同时包含找回的程序改动和同事的新笔记。** 另外单独记录原提交是否出现在分支历史里，看看添加这一要求会怎样。
 
-## 四、实验设计与结果
+| 找到原提交后采取的动作 | 工作区程序已恢复 | main 程序已恢复 | main 新笔记还在 | 原提交是 main 的祖先 |
+|---|:---:|:---:|:---:|:---:|
+| 只打印代码 | 否 | 否 | 是 | 否 |
+| 只写回工作区 | 是 | 否 | 是 | 否 |
+| 覆盖两个文件再提交 | 是 | 是 | 否 | 否 |
+| cherry-pick | 是 | 是 | 是 | 否 |
+| merge | 是 | 是 | 是 | 是 |
 
-### 实验设置
-- 测试多个主流 LLM（包括 GPT-4、Claude 等）
-- 在真实 Linux 终端环境中执行
-- 涵盖多种难度级别的任务
+*表 1　独立运行 Git 得到的终态。列里检查的是文件内容和提交关系。这组仓库、动作和判据由我构造，与官方任务的测试实现相互独立。*
 
-### 主要发现
-1. 当前 LLM 在简单终端任务上表现较好，复杂任务仍有挑战
-2. 模型在错误处理和恢复方面存在明显不足
-3. 不同模型在不同任务类型上表现差异明显
+第三行是我最想保留的反例。只检查 `git show main:app.txt` 会放过一个破坏了新笔记的解。反过来，如果需求只关心交付的两个文件，额外要求原提交必须是祖先，又会误杀第四行。这里 `cherry-pick` 把补丁应用到了另一个父提交上，产生了新的提交 ID。
 
-## 五、关键创新点
+<details markdown="1">
+<summary>在本地重跑五种情况，查看验收命令</summary>
 
-1. **端到端评估范式** - 从自然语言任务描述到终端命令执行的完整流程评估
-2. **真实环境测试** - 不依赖模拟环境，在真实终端中执行
-3. **多维度指标体系** - 综合评估能力、效率、安全性
+保存 [verify.py](../assets/terminal-bench/verify.py)，在装有 Python 3.8+ 和 Git 2.28+ 的环境运行 `python3 verify.py`。脚本只在新建的临时目录里操作，不接触当前仓库。输出可与[逐项结果 CSV](../assets/terminal-bench/outcomes.csv)比对，1 代表通过。`main_both` 是两项内容检查的交集。
 
-## 六、局限性与未来工作
+每种操作结束后，脚本分别读取工作区文件和分支里的两个文件，再检查提交的祖先关系。下面的 `lost` 指在 reflog 中找到的原提交 ID。
 
-### 局限性
-1. 任务覆盖范围有限，未涵盖所有终端使用场景
-2. 评估器可能存在误判
-3. 未考虑长时间运行的任务
-
-### 未来方向
-1. 扩展任务类型和数量
-2. 引入更细粒度的评估指标
-3. 探索如何提升 LLM 的终端操作能力
-
-## 七、个人思考
-{待填写：阅读后的个人思考、启发、与相关工作的联系}
-
-## 关键图表
-
-> 📌 **待截图**：以下图表需要从 PDF 中手动截取
-
-### 图1: TERMINALBENCH 评估框架图
-- **位置**: 查看 PDF 中展示评估框架的图
-- **描述**: 展示任务输入、终端环境、评估器的整体架构
-- **重要性**: 理解基准的核心设计
-
-### 图2: 各模型性能对比图
-- **位置**: 查看 PDF 中的实验结果图表
-- **描述**: 不同 LLM 在各类任务上的完成率对比
-- **重要性**: 直观展示当前 LLM 能力差距
-
-### 表1: 任务类型与难度分布
-- **位置**: 查看 PDF 中的任务统计表
-- **描述**: 各类任务的数量和难度分布
-
-## 脑图结构
-
-```mermaid
-mindmap
-  root((TERMINALBENCH))
-    研究背景
-      LLM Agent 发展
-      终端操作重要性
-      现有评估缺陷
-    核心贡献
-      端到端基准
-      多维度指标
-      真实终端环境
-      大规模模型对比
-    任务类型
-      文件系统操作
-      代码编译运行
-      系统配置管理
-      网络操作
-      进程管理
-    评估指标
-      任务完成率
-      命令效率
-      错误恢复能力
-      安全性
-    主要发现
-      简单任务较好
-      复杂任务有挑战
-      错误处理不足
-      模型差异明显
-    局限性
-      任务覆盖有限
-      评估器可能误判
-      未考虑长时任务
+```bash
+cat app.txt
+git show main:app.txt
+git show main:notes.txt
+git merge-base --is-ancestor "$lost" main
 ```
 
-> 💡 **提示**：可将上述 Mermaid 代码粘贴到 [Mermaid Live Editor](https://mermaid.live/) 查看可视化效果，或导入 XMind 等脑图工具
+最后一条命令的退出码为 0 表示是祖先，1 表示不是。若你只想验收文件内容，保留它作为诊断项就够了。
 
-## 相关论文
-- AgentBench: Evaluating LLMs as Agents
-- WebArena: A Realistic Web Environment for Building Autonomous Agents
-- OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks
-- InterCode: Standardizing and Benchmarking Interactive Coding with Execution Feedback
+</details>
 
-## 参考文献
+### 谁在决定下一步，谁在打分？
 
-- [Merrill et al. “Terminal-Bench: Benchmarking Agents on Hard, Realistic Tasks in Command Line Interfaces.”](https://arxiv.org/abs/2601.11868), 2026.
-- [Terminal-Bench 官方网站](https://www.tbench.ai/) — 数据集、评测框架与排行榜
+在这个例子中，模型可以决定读 reflog。Agent 框架负责发出命令，把输出送回模型，处理上下文和终止条件。Harbor 负责准备环境、启动 Agent、运行验收并收集结果。按 [Harbor 的任务格式](https://harborframework.com/docs/task-format)，单步任务由 `tests/test.sh` 写出数值奖励。参考解用来校准任务，Agent 有机会走出另一条正确路径。
+
+这解释了为什么只有最终的 0 和 1 不够排查问题。第一行与第三行同样得 0，前者可能过早停止，后者可能遗漏了保护已有工作的检查。要确认原因，还得回看最后几步输入、命令和输出。[论文第 4.4 节](https://arxiv.org/html/2601.11868v1#S4.SS4)也将失败轨迹按执行、连贯性和验证分类。那里抽样分析的是 Terminus 2 的失败尝试，不能据此解释 Codex CLI 那 8.9 个百分点来自哪里。
+
+## 每题跑五次，偶尔成功算几分？
+
+[论文第 3 节](https://arxiv.org/html/2601.11868v1#S3)报告了 89 个任务、6 个 Agent 和 16 个模型。对支持的组合至少跑五轮，共 32,155 次单题尝试。在[公开的排行榜聚合 SQL](https://github.com/laude-institute/terminal-bench-experiments/blob/main/sql/get_agent_scores_function.sql)里，先对符合纳入条件的每道题求平均奖励，再对任务等权平均。对于二值奖励，一题五次过了两次，它贡献 0.4。
+
+考虑两个系统各跑两道题，每题五次，下面是构造的记录。
+
+| 系统 | 恢复提交 | 修好依赖 | 平均解决率 | 至少成功过一次的题目占比 |
+|---|---:|---:|---:|---:|
+| A | 5/5 | 0/5 | 50% | 50% |
+| B | 3/5 | 2/5 | 50% | 100% |
+
+假如每天只有一次执行机会，两者在这份记录中的平均成绩相同。假如系统可以自动验收、失败后从干净环境重试，B 展示了更广的覆盖面。重试要花时间和预算，若没有可靠的验收器，连该保留哪次结果都不知道。
+
+还要小心费用的分母。论文 v1 正文写了 89 题，附录表 2 的 token 列图注却写着 74 题。仅凭这两处文字，我无法确定 token 总数覆盖了哪些任务，因此没有把那一列除以 89 来报告单题成本。
+
+## 换模型之前，我会补哪一组实验？
+
+先固定自己真正在用的框架、镜像、工具权限、模型版本、超时和重试预算。对每个任务把新旧模型交错运行，保留失败和超时，分别记录验收结果、墙钟时间、费用和基础设施错误。资源配置也要写进实验记录。[Anthropic 的独立实验](https://www.anthropic.com/research/infrastructure-noise)在 Terminal-Bench 2.0 上把资源上限从严格执行放宽到三倍时，基础设施错误率从 5.8% 降到 2.1%。这组数字说明了一个需要控制的变量，不能拿来校正论文中的分数。
+
+接着按题计算新旧模型成功率之差，保留每道题的正负号。若要估计结论对任务选择有多敏感，就以任务为单位成对重采样，每次把一道题下两个系统的全部尝试一起带上。只有单次运行汇总时，无法从两根误差线还原这种配对关系。
+
+最后我会先打开那些**旧模型稳定通过、新模型反复失败**的轨迹。如果退步都出现在“工作区看起来正确、提交里缺内容”的位置，就给两个模型同样增加一次交付前检查，再看这个差距是否缩小。对一个只能用终端的团队，这个实验比再看一张最高分榜更接近要做的决定。
+
+*2026-12-29 重写。采用 Terminal-Bench 2.0 论文 v1 的固定快照，补充框架对照、可复查的 Git 实验与计分示例。本文没有重跑模型榜单。*

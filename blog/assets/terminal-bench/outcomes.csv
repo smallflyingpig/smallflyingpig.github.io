@@ -1,0 +1,6 @@
+action,worktree_app,main_app,main_notes,main_both,original_commit_in_history
+locate,0,0,1,0,0
+worktree,1,0,1,0,0
+overwrite,1,1,0,0,0
+cherry-pick,1,1,1,1,0
+merge,1,1,1,1,1

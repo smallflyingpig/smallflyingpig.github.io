@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LongLoRA: Efficient Fine-tuning of Long-Context Large Language Models - Jiguo Li</title>
-<meta name="description" content="解读 LongLoRA 的长上下文微调方案，介绍低秩适配、移位短注意力与位置编码扩展，以及训练和推理阶段的不同设计。">
+<title>LongLoRA 训到了 100k，模型能从多远找回一句话？ - Jiguo Li</title>
+<meta name="description" content="一张注意力分组图和四组原论文对照，拆开 LongLoRA 的训练长度、远距离检索、耗时与显存。为什么两种稀疏训练方式成绩相近，换成全注意力后差距却扩大了？">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&amp;family=Source+Serif+4:wght@600;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/main.css">
 <link rel="stylesheet" href="../../css/blog.css">
@@ -48,383 +48,207 @@ MathJax = {
 <main class="reading">
     <nav class="article-toc" aria-label="文章目录"><details open><summary class="article-toc-label">本文目录</summary><div class="toc">
 <ul>
-<li><a href="#基本信息">基本信息</a></li>
-<li><a href="#一研究背景与动机">一、研究背景与动机</a><ul>
-<li><a href="#问题背景">问题背景</a></li>
-<li><a href="#现有方法的局限">现有方法的局限</a></li>
-<li><a href="#研究动机">研究动机</a></li>
+<li><a href="#100k-那一行测了什么">100k 那一行测了什么</a></li>
+<li><a href="#把训练做便宜省的是哪一部分">把训练做便宜，省的是哪一部分？</a><ul>
+<li><a href="#看位置-9-如何越过分组边界">看位置 9 如何越过分组边界</a></li>
+<li><a href="#为什么要在推理模式下再比一次">为什么要在推理模式下再比一次？</a></li>
 </ul>
 </li>
-<li><a href="#二核心贡献">二、核心贡献</a></li>
-<li><a href="#三方法详解">三、方法详解</a><ul>
-<li><a href="#31-整体框架">3.1 整体框架</a></li>
-<li><a href="#32-lora扩展">3.2 LoRA扩展</a></li>
-<li><a href="#33-math-2-attn-shift-short-attention">3.3 $S^2$-Attn (Shift Short Attention)</a></li>
-<li><a href="#34-位置编码扩展">3.4 位置编码扩展</a></li>
-</ul>
-</li>
-<li><a href="#四实验设计与结果">四、实验设计与结果</a><ul>
-<li><a href="#41-实验设置">4.1 实验设置</a></li>
-<li><a href="#42-主要实验结果">4.2 主要实验结果</a></li>
-<li><a href="#43-效率分析">4.3 效率分析</a></li>
-<li><a href="#44-消融实验">4.4 消融实验</a></li>
-</ul>
-</li>
-<li><a href="#五关键创新点">五、关键创新点</a><ul>
-<li><a href="#51-训练-推理分离策略">5.1 训练-推理分离策略</a></li>
-<li><a href="#52-shift机制">5.2 Shift机制</a></li>
-<li><a href="#53-训练稳定性">5.3 训练稳定性</a></li>
-</ul>
-</li>
-<li><a href="#六局限性与未来工作">六、局限性与未来工作</a><ul>
-<li><a href="#局限性">局限性</a></li>
-<li><a href="#未来方向">未来方向</a></li>
-</ul>
-</li>
-<li><a href="#七个人思考">七、个人思考</a><ul>
-<li><a href="#技术启发">技术启发</a></li>
-<li><a href="#与相关工作的联系">与相关工作的联系</a></li>
-<li><a href="#实践价值">实践价值</a></li>
-</ul>
-</li>
-<li><a href="#脑图结构">脑图结构</a></li>
-<li><a href="#相关论文">相关论文</a></li>
-<li><a href="#参考文献">参考文献</a></li>
+<li><a href="#加大-lora-的秩为什么没解决问题">加大 LoRA 的秩为什么没解决问题？</a></li>
+<li><a href="#省了四成时间显存也能省四成吗">省了四成时间，显存也能省四成吗？</a></li>
+<li><a href="#最后口令究竟找到了多远">最后，口令究竟找到了多远？</a></li>
 </ul>
 </div>
 </details></nav>
       <article class="blog-detail-content">
         <header class="blog-detail-header">
-          <h1 class="blog-detail-title">LongLoRA: Efficient Fine-tuning of Long-Context Large Language Models</h1>
+          <h1 class="blog-detail-title">LongLoRA 训到了 100k，模型能从多远找回一句话？</h1>
           <div class="blog-card-meta"><time class="blog-card-date" datetime="2023-09-01">2023-09-01</time><span class="blog-card-cat note">论文笔记</span></div>
           <div class="blog-card-tags"><span class="tag-item">长上下文</span> <span class="tag-item">参数高效微调</span></div>
         </header>
+        <img class="blog-detail-cover" src="../assets/covers/longlora.webp" alt="两排蓝绿色局部窗口错位排列，金色细线穿过相邻窗口的交界。" width="1774" height="887" fetchpriority="high">
         <div class="math-render-warning" id="mathRenderWarning" role="status">公式组件加载失败，请刷新页面后重试。</div>
-        <div class="blog-detail-body"><h2 id="基本信息">基本信息<a class="headerlink" href="#基本信息" title="本节链接">&para;</a></h2>
-<ul>
-<li><strong>标题</strong>: LongLoRA: Efficient Fine-tuning of Long-Context Large Language Models</li>
-<li><strong>作者</strong>: Yukang Chen, Shengju Qian, Haotian Tang, Xin Liao, Jizhong Han, Pengcheng He, Jianfeng Gao, Jiwen Lu, Yujun Lin, Song Han</li>
-<li><strong>机构</strong>: The Chinese University of Hong Kong, MIT, S-Lab, NVIDIA, Tsinghua University, Microsoft</li>
-<li><strong>发表时间</strong>: 2023 (arXiv:2309.12307)</li>
-<li><strong>论文链接</strong>: https://arxiv.org/abs/2309.12307</li>
-<li><strong>本地PDF</strong>: 已下载</li>
-</ul>
-<h2 id="一研究背景与动机">一、研究背景与动机<a class="headerlink" href="#一研究背景与动机" title="本节链接">&para;</a></h2>
-<h3 id="问题背景">问题背景<a class="headerlink" href="#问题背景" title="本节链接">&para;</a></h3>
-<p>随着大语言模型的发展，长上下文能力变得越来越重要：<br />
-- 长文档理解与摘要<br />
-- 多轮对话记忆<br />
-- 代码库级别的理解与生成<br />
-- 复杂推理任务</p>
-<h3 id="现有方法的局限">现有方法的局限<a class="headerlink" href="#现有方法的局限" title="本节链接">&para;</a></h3>
-<ol>
-<li><strong>全量微调成本高</strong>：扩展上下文窗口需要对位置编码进行全量微调，计算开销巨大</li>
-<li><strong>LoRA直接应用效果差</strong>：标准LoRA在扩展上下文长度时性能下降明显</li>
-<li><strong>注意力机制复杂度</strong>：标准自注意力复杂度为O(n²)，长序列下计算和内存开销巨大</li>
-</ol>
-<h3 id="研究动机">研究动机<a class="headerlink" href="#研究动机" title="本节链接">&para;</a></h3>
-<p>如何在<strong>保持性能的同时，大幅降低长上下文微调的计算成本</strong>？</p>
-<h2 id="二核心贡献">二、核心贡献<a class="headerlink" href="#二核心贡献" title="本节链接">&para;</a></h2>
-<ol>
-<li><strong>提出LongLoRA</strong>：一种高效的长上下文微调方法，结合LoRA的低秩适配与改进的注意力机制</li>
-<li><strong>设计$S^2$-Attn（Shift Short Attention）</strong>：将长序列注意力分解为短序列注意力，大幅降低计算复杂度</li>
-<li><strong>实证验证</strong>：在LLaMA2系列模型上验证，可从2k扩展至100k tokens，性能与全量微调相当</li>
-<li><strong>工程价值</strong>：显著降低GPU内存需求，使普通研究者在单卡上也能进行长上下文微调</li>
-</ol>
-<h2 id="三方法详解">三、方法详解<a class="headerlink" href="#三方法详解" title="本节链接">&para;</a></h2>
-<h3 id="31-整体框架">3.1 整体框架<a class="headerlink" href="#31-整体框架" title="本节链接">&para;</a></h3>
-<p>LongLoRA的核心思想是：<strong>训练时使用稀疏注意力，推理时使用完整注意力</strong></p>
-<pre><code>┌─────────────────────────────────────────────────────────┐
-│                    LongLoRA Framework                    │
-├─────────────────────────────────────────────────────────┤
-│  预训练模型 (LLaMA) + LoRA适配器 + $S^2$-Attn + 扩展RoPE │
-│                                                          │
-│  训练阶段: $S^2$-Attn (稀疏注意力)                        │
-│  推理阶段: 标准注意力 (完整注意力)                         │
-└─────────────────────────────────────────────────────────┘
-</code></pre>
-<h3 id="32-lora扩展">3.2 LoRA扩展<a class="headerlink" href="#32-lora扩展" title="本节链接">&para;</a></h3>
-<p>标准LoRA仅在attention的Q、V投影上添加低秩适配器，LongLoRA进行了扩展：</p>
-<p><strong>可训练组件</strong>：<br />
-- <strong>LoRA适配器</strong>：应用于Q、K、V、O投影层<br />
-- <strong>嵌入层</strong>：对embedding进行微调<br />
-- <strong>归一化层</strong>：对LayerNorm进行微调</p>
-<p><strong>关键发现</strong>：仅训练LoRA层不足以获得好的长上下文性能，需要同时微调embedding和norm层。</p>
-<h3 id="33-math-2-attn-shift-short-attention">3.3 $S^2$-Attn (Shift Short Attention)<a class="headerlink" href="#33-math-2-attn-shift-short-attention" title="本节链接">&para;</a></h3>
-<p>这是LongLoRA的核心创新，解决长序列注意力计算效率问题。</p>
-<p><strong>设计思路</strong>：<br />
-1. <strong>分组注意力</strong>：将长度为L的序列分成g个长度为L/g的组，在组内进行注意力计算<br />
-2. <strong>Shift操作</strong>：相邻层之间对组进行shift，实现跨组信息流动</p>
-<p><strong>数学表达</strong>：<br />
-- 输入序列长度：L<br />
-- 分组数：g<br />
-- 每组长度：L/g<br />
-- 复杂度：从O(L²)降低到O(L²/g)</p>
-<p><strong>Shift机制详解</strong>：</p>
-<pre><code>Layer i:
-  Group 1: [tokens 1-4]
-  Group 2: [tokens 5-8]
-  Group 3: [tokens 9-12]
+        <div class="blog-detail-body"><p>一台 8 卡机器把 7B 模型微调到了 100,000 token。现在有一份接近这个长度的日志，里面只出现过一次请求编号。把日志交给这个模型，它能从头部找回编号吗？</p>
+<p><a href="https://arxiv.org/abs/2309.12307v3">Chen 等人的 LongLoRA 论文</a>给了我们几种容易混淆的数字。表 4 写着 100,000，图 4 的模型训练到了 32,768，图中还有一条把位置插值扩到 48k 的曲线。要判断能不能找回请求编号，先把实验对象分开。</p>
+<h2 id="100k-那一行测了什么">100k 那一行测了什么<a class="headerlink" href="#100k-那一行测了什么" title="本节链接">&para;</a></h2>
+<p><a href="https://arxiv.org/pdf/2309.12307v3#page=7">表 4 和附录 A.1</a>讨论的是在单机 8 张 A100 上，各种尺寸的 Llama 2 能微调到多长。原始上下文为 4,096。最长窗口的这组实验使用 FlashAttention-2 和 DeepSpeed ZeRO Stage 3，表中按评测上下文长度报告语言建模困惑度（PPL）。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Llama 2</th>
+<th style="text-align: right;">微调长度</th>
+<th style="text-align: right;">以 4,096 评测的 PPL</th>
+<th style="text-align: right;">以该行最长长度评测的 PPL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7B</td>
+<td style="text-align: right;">100,000</td>
+<td style="text-align: right;">3.01</td>
+<td style="text-align: right;">2.52</td>
+</tr>
+<tr>
+<td>13B</td>
+<td style="text-align: right;">65,536</td>
+<td style="text-align: right;">2.88</td>
+<td style="text-align: right;">2.38</td>
+</tr>
+<tr>
+<td>70B</td>
+<td style="text-align: right;">32,768</td>
+<td style="text-align: right;">2.57</td>
+<td style="text-align: right;">2.17</td>
+</tr>
+</tbody>
+</table></div>
+<p>沿着第一行读，提供更长上下文时，模型在这批文本上更容易预测后面的词。可一份日志里，时间戳、重复字段和常见模板占了绝大多数。模型只要把这些位置预测得稍好一点，就可能抵消它在那个请求编号上犯的错。</p>
+<p>做个数量级估算。在 100,000 个计入损失的位置中，如果只把某一个位置正确 token 的概率从 0.5 降到 0.005，其余位置完全不动，平均负对数似然只增加 $\log(100)/100000$。困惑度乘上约 1.000046。对读日志的人，这一次错就足以让查询失败。</p>
+<h2 id="把训练做便宜省的是哪一部分">把训练做便宜，省的是哪一部分？<a class="headerlink" href="#把训练做便宜省的是哪一部分" title="本节链接">&para;</a></h2>
+<p>LoRA 冻结原权重，用低秩增量拟合任务，能少存很多梯度和优化器状态。<a href="2021-06-LoRA-Hu-Microsoft.html">这篇 LoRA 笔记</a>算过具体的参数量。可序列从 4k 拉到 32k 后，每个查询要和多少个键计算相关性，仍由注意力模式决定。冻结权重解决不了这笔开销。</p>
+<p>LongLoRA 同时改了几个环节。<a href="https://arxiv.org/abs/2306.15595">位置插值</a>把较长序列的位置坐标缩放到模型熟悉的范围。训练时的移位稀疏注意力缩小一次计算覆盖的区域。低秩适配之外，模型还更新词嵌入和归一化参数。推理时则恢复全注意力。</p>
+<h3 id="看位置-9-如何越过分组边界">看位置 9 如何越过分组边界<a class="headerlink" href="#看位置-9-如何越过分组边界" title="本节链接">&para;</a></h3>
+<p>把一串 token 从 1 开始编号，每 4 个分一组。位置 8 写着一个变量的名字，位置 9 需要接着使用它。普通分组把 5 到 8 放在一组，9 到 12 放在下一组。加上因果掩码，位置 9 在自己的组里只能看到自己。</p>
+<figure style="margin:1.5em auto">
+<picture>
+<source media="(max-width: 650px)" srcset="../assets/longlora/shift-mobile.svg" width="360" height="368">
+<img src="../assets/longlora/shift.svg" width="800" height="372" alt="普通头将位置 9 到 12 分成一组。移位头将位置 7 到 10 分成一组，位置 9 可以多看到 7 和 8，仍然看不到 10。" style="width:100%;margin:0 auto">
+</picture>
+<figcaption style="font-size:.88em;line-height:1.65;margin-top:.65em">图 1　根据论文图 2 和算法 1 缩小绘制。两行属于同一层的两组注意力头，方括号标出各自的分组。</figcaption>
+</figure>
 
-Layer i+1 (shifted by half group):
-  Group 1: [tokens 3-6]   # 跨越原Group 1和2
-  Group 2: [tokens 7-10]  # 跨越原Group 2和3
-  Group 3: [tokens 11-14]
-</code></pre>
-<p>通过多层堆叠，每个token最终可以"看到"整个序列的信息。</p>
-<h3 id="34-位置编码扩展">3.4 位置编码扩展<a class="headerlink" href="#34-位置编码扩展" title="本节链接">&para;</a></h3>
-<p>采用<strong>位置插值(Position Interpolation)</strong>方法扩展RoPE：</p>
-<ul>
-<li>原始上下文长度：L₀</li>
-<li>目标上下文长度：L</li>
-<li>插值比例：s = L/L₀</li>
-<li>位置编码调整：将位置索引从[0, L)压缩到[0, L₀)</li>
-</ul>
-<h2 id="四实验设计与结果">四、实验设计与结果<a class="headerlink" href="#四实验设计与结果" title="本节链接">&para;</a></h2>
-<h3 id="41-实验设置">4.1 实验设置<a class="headerlink" href="#41-实验设置" title="本节链接">&para;</a></h3>
-<p><strong>基础模型</strong>：LLaMA2系列（7B、13B、70B）</p>
-<p><strong>扩展目标</strong>：<br />
-- 7B/13B：从4k扩展到32k、64k、100k<br />
-- 70B：从4k扩展到32k</p>
-<p><strong>训练配置</strong>：<br />
-- 训练数据：PG19 + proof-pile-2（长文档数据集）<br />
-- 训练时长：约1000 GPU小时（LLaMA2 7B）</p>
-<p><strong>评估基准</strong>：<br />
-- 语言建模困惑度（Perplexity）<br />
-- 长文档理解任务<br />
-- Passkey检索任务</p>
-<h3 id="42-主要实验结果">4.2 主要实验结果<a class="headerlink" href="#42-主要实验结果" title="本节链接">&para;</a></h3>
-<h4 id="困惑度对比">困惑度对比<a class="headerlink" href="#困惑度对比" title="本节链接">&para;</a></h4>
+<p>让<strong>同一层里一半的注意力头</strong>把分组边界移动半个组宽。位置 9 在这些头里和 7、8、10 同组。它能读取 7 和 8，位置 10 仍因在未来而不可见。两类头的输出在同一层合并，原来卡在边界两侧的内容有了直接的信息通路。</p>
+<p>这个小例子也有上限。第 9 个位置在一层内仍看不到第 5 个位置。沿着网络反向追踪，经过两层才有一条从 5 经 7 到 9 的路径。存在路径并不保证模型真的记住了那段信息。</p>
+<details>
+<summary>分组能省多少计算？首尾怎么处理？</summary>
+<p>长度为 $N$，各组宽度为 $G$。假设整除，在应用因果掩码之前，全矩阵有 $N^2$ 个位置。分组后共有 $N/G$ 个小矩阵，每个有 $G^2$ 个位置，合计 $NG$。论文给出的 8,192 配 2,048 的例子，矩阵元素从 67,108,864 减到 16,777,216。</p>
+<p>若始终让组宽等于总长度的四分之一，计算量依然随长度平方增长。只有固定组宽，组内注意力部分才随长度线性增长。位置投影、前馈层、通信等开销也仍然存在。</p>
+<p><a href="https://arxiv.org/pdf/2309.12307v3#page=5">算法 1</a>用循环移位实现分组，末尾和开头可能在同一组里相遇。<a href="https://arxiv.org/pdf/2309.12307v3#page=14">附录 B.3、表 8</a>专门比较了几种边界处理。配套脚本在序列两端直接截断组，并按原位置施加因果约束，展示中部的可见性。它不模拟循环移位的首尾连接，也不执行注意力内核。</p>
+</details>
+<h3 id="为什么要在推理模式下再比一次">为什么要在推理模式下再比一次？<a class="headerlink" href="#为什么要在推理模式下再比一次" title="本节链接">&para;</a></h3>
+<p>把移位安排在相邻层，直觉上也能在不同组之间传递信息。<a href="https://arxiv.org/pdf/2309.12307v3#page=9">表 6</a>真的比较了这两种设计。作者在 RedPajama 上把 7B 模型微调到 32,768，以 PG19 验证集困惑度评价，越低越好。</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
-<th>模型</th>
-<th>上下文长度</th>
-<th>全量微调</th>
-<th>LongLoRA</th>
-<th>标准LoRA</th>
+<th>训练时的分组</th>
+<th style="text-align: right;">测试沿用稀疏模式</th>
+<th style="text-align: right;">测试恢复全注意力</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>LLaMA2 7B</td>
-<td>32k</td>
-<td>5.44</td>
-<td><strong>5.48</strong></td>
-<td>6.92</td>
+<td>同层不同头分别移位和不移位</td>
+<td style="text-align: right;">8.64</td>
+<td style="text-align: right;"><strong>8.12</strong></td>
 </tr>
 <tr>
-<td>LLaMA2 7B</td>
-<td>64k</td>
-<td>5.12</td>
-<td><strong>5.16</strong></td>
-<td>8.74</td>
+<td>相邻层交替移位</td>
+<td style="text-align: right;"><strong>8.63</strong></td>
+<td style="text-align: right;">9.70</td>
 </tr>
 <tr>
-<td>LLaMA2 7B</td>
-<td>100k</td>
-<td>-</td>
-<td><strong>4.97</strong></td>
-<td>-</td>
+<td>所有头都不移位</td>
+<td style="text-align: right;">9.17</td>
+<td style="text-align: right;">8.39</td>
 </tr>
 <tr>
-<td>LLaMA2 13B</td>
-<td>64k</td>
-<td>4.68</td>
-<td><strong>4.70</strong></td>
-<td>6.42</td>
+<td>所有头都移位</td>
+<td style="text-align: right;">9.64</td>
+<td style="text-align: right;">9.81</td>
 </tr>
 </tbody>
 </table></div>
-<h4 id="passkey检索任务">Passkey检索任务<a class="headerlink" href="#passkey检索任务" title="本节链接">&para;</a></h4>
+<p>只看左列，两种交替方式相差 0.01。切到右列，差距变成 1.58，排序也变了。如果上线时打算使用全注意力，就该用右列做选择。这比单独说“让两组 token 交流”更能解释论文为什么采用同层分头的做法。至于模型内部如何适应两种注意力模式，表里的 PPL 还不足以给出唯一解释。</p>
+<h2 id="加大-lora-的秩为什么没解决问题">加大 LoRA 的秩为什么没解决问题？<a class="headerlink" href="#加大-lora-的秩为什么没解决问题" title="本节链接">&para;</a></h2>
+<p><a href="https://arxiv.org/pdf/2309.12307v3#page=6">表 2</a>固定 Llama 2 7B、32,768 长度和移位稀疏注意力，改变参与训练的参数。这里也看 PG19 验证集 PPL。</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
-<th>序列长度</th>
-<th>Full FT</th>
-<th>LongLoRA</th>
-<th>标准LoRA</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>16k</td>
-<td>100%</td>
-<td><strong>100%</strong></td>
-<td>78%</td>
-</tr>
-<tr>
-<td>32k</td>
-<td>100%</td>
-<td><strong>100%</strong></td>
-<td>52%</td>
-</tr>
-<tr>
-<td>64k</td>
-<td>100%</td>
-<td><strong>98%</strong></td>
-<td>31%</td>
-</tr>
-<tr>
-<td>100k</td>
-<td>-</td>
-<td><strong>96%</strong></td>
-<td>-</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="43-效率分析">4.3 效率分析<a class="headerlink" href="#43-效率分析" title="本节链接">&para;</a></h3>
-<p><strong>GPU内存对比</strong>（LLaMA2 7B，100k上下文）：</p>
-<div class="table-scroll" tabindex="0"><table>
-<thead>
-<tr>
-<th>方法</th>
-<th>内存占用</th>
-<th>训练时间</th>
+<th>可训练部分</th>
+<th style="text-align: right;">PPL</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>全量微调</td>
-<td>~80GB</td>
-<td>基线</td>
+<td style="text-align: right;">8.08</td>
 </tr>
 <tr>
-<td>LongLoRA</td>
-<td><strong>~16GB</strong></td>
-<td>快10倍+</td>
+<td>仅 LoRA，秩 8</td>
+<td style="text-align: right;">11.44</td>
 </tr>
 <tr>
-<td>标准LoRA</td>
-<td>~14GB</td>
-<td>快10倍+</td>
+<td>仅 LoRA，秩 256</td>
+<td style="text-align: right;">11.98</td>
+</tr>
+<tr>
+<td>秩 8，另训归一化层</td>
+<td style="text-align: right;">10.49</td>
+</tr>
+<tr>
+<td>秩 8，另训嵌入层</td>
+<td style="text-align: right;">8.29</td>
+</tr>
+<tr>
+<td>秩 8，另训归一化层和嵌入层</td>
+<td style="text-align: right;">8.12</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="44-消融实验">4.4 消融实验<a class="headerlink" href="#44-消融实验" title="本节链接">&para;</a></h3>
+<p>最有信息量的是中间几行。把秩扩大 32 倍没有缩小差距，保留秩 8、开放嵌入层后却改善了 3.15。继续开放归一化层，又改善了 0.17。调秩只会改变已经选中的矩阵能容纳多少更新，开放新模块改变了更新发生的位置。</p>
+<p>这也不等于“嵌入层每个参数的收益更高”。几组的可训练参数量并不相等。要回答参数效率问题，应把嵌入层新增的权重、梯度和优化器状态一起计入预算。</p>
+<h2 id="省了四成时间显存也能省四成吗">省了四成时间，显存也能省四成吗？<a class="headerlink" href="#省了四成时间显存也能省四成吗" title="本节链接">&para;</a></h2>
+<p><a href="https://arxiv.org/pdf/2309.12307v3#page=16">附录表 12</a>把 7B 模型放在 8 张 A100 上训练 1,000 步。每张卡的 batch size 为 1，梯度累积 8 步，使用 FlashAttention-2 和 ZeRO Stage 2。这组设置与表 4 的极限长度实验有区别。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">上下文</th>
+<th style="text-align: right;">LoRA → LongLoRA，小时</th>
+<th style="text-align: right;">节省时间</th>
+<th style="text-align: right;">GPU 显存，GB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">8,192</td>
+<td style="text-align: right;">6.0 → 5.2</td>
+<td style="text-align: right;">13.3%</td>
+<td style="text-align: right;">25.7 → 25.6</td>
+</tr>
+<tr>
+<td style="text-align: right;">16,384</td>
+<td style="text-align: right;">14.0 → 11.3</td>
+<td style="text-align: right;">19.3%</td>
+<td style="text-align: right;">34.7 → 34.6</td>
+</tr>
+<tr>
+<td style="text-align: right;">32,768</td>
+<td style="text-align: right;">36.5 → 24.6</td>
+<td style="text-align: right;">32.6%</td>
+<td style="text-align: right;">46.5 → 46.4</td>
+</tr>
+<tr>
+<td style="text-align: right;">65,536</td>
+<td style="text-align: right;">92.5 → 52.4</td>
+<td style="text-align: right;">43.4%</td>
+<td style="text-align: right;">71.1 → 69.8</td>
+</tr>
+</tbody>
+</table></div>
+<p>最后一行节省 40.1 小时，按 8 卡持续占用换算约 320.8 GPU 小时。显存只减少 1.3 GB，约 1.83%。论文附录 B.5 指出，FlashAttention-2 已经大幅优化注意力的内存使用。减少注意力计算仍能节省时间，但峰值显存的变化小得多。</p>
+<p>因此，一台机器已经能跑普通 LoRA、想缩短排队后占机的时间，可以参考这里的耗时。若目标是把一个还差几十 GB 才装得下的任务塞进单卡，这张表给不出所需的依据。表 12 最长的一行也只到 65,536。</p>
+<h2 id="最后口令究竟找到了多远">最后，口令究竟找到了多远？<a class="headerlink" href="#最后口令究竟找到了多远" title="本节链接">&para;</a></h2>
+<p>回到开头的请求编号。<a href="https://arxiv.org/pdf/2309.12307v3#page=8">图 4 及第 4.2 节</a>用大量重复文本包住一串随机数字，在文末要求模型把它找回来。这里有三种长度。</p>
 <ol>
-<li>
-<p><strong>$S^2$-Attn vs 其他注意力机制</strong><br />
-   - $S^2$-Attn性能最优<br />
-   - 简单分组注意力性能较差（缺乏跨组信息流动）<br />
-   - 全注意力计算成本过高</p>
-</li>
-<li>
-<p><strong>可训练组件分析</strong><br />
-   - 仅LoRA：性能较差<br />
-   - LoRA + Embedding：性能提升<br />
-   - LoRA + Embedding + Norm：<strong>最佳性能</strong></p>
-</li>
+<li><strong>微调长度为 32,768。</strong> 参与检索实验的是这个 7B 检查点。表 4 微调到 100,000 的模型有单独的语言建模成绩。</li>
+<li><strong>常规检索测试覆盖约 1k 到 34k。</strong> 论文说每隔约 1k 测一次，每个长度更换随机口令测试 10 次。一次答错就会改变该点 10 个百分点。</li>
+<li><strong>额外的位置插值把设置改到 48k。</strong> 没有再训练。作者报告在约 33k 到 45k 的区间，扩展后的检索准确率约为 60% 到 90%。图中横轴的末端不能当成可靠检索距离。</li>
 </ol>
-<h2 id="五关键创新点">五、关键创新点<a class="headerlink" href="#五关键创新点" title="本节链接">&para;</a></h2>
-<h3 id="51-训练-推理分离策略">5.1 训练-推理分离策略<a class="headerlink" href="#51-训练-推理分离策略" title="本节链接">&para;</a></h3>
-<p><strong>核心洞察</strong>：训练时不需要完整的注意力矩阵</p>
-<ul>
-<li>训练阶段使用$S^2$-Attn（稀疏）</li>
-<li>推理阶段使用标准注意力（完整）</li>
-<li>两者数学等价，无需额外适配</li>
-</ul>
-<h3 id="52-shift机制">5.2 Shift机制<a class="headerlink" href="#52-shift机制" title="本节链接">&para;</a></h3>
-<p>通过简单的shift操作，在不增加计算量的情况下实现跨组信息流动：<br />
-- 每层只计算组内注意力<br />
-- 多层堆叠后信息全局传播<br />
-- 类似于卷积网络的感受野扩张</p>
-<h3 id="53-训练稳定性">5.3 训练稳定性<a class="headerlink" href="#53-训练稳定性" title="本节链接">&para;</a></h3>
-<p>相比其他长上下文扩展方法：<br />
-- 训练过程稳定<br />
-- 无需复杂的初始化或正则化<br />
-- 与标准LoRA训练流程兼容</p>
-<h2 id="六局限性与未来工作">六、局限性与未来工作<a class="headerlink" href="#六局限性与未来工作" title="本节链接">&para;</a></h2>
-<h3 id="局限性">局限性<a class="headerlink" href="#局限性" title="本节链接">&para;</a></h3>
-<ol>
-<li><strong>推理成本未降低</strong>：虽然训练效率提升，但推理时仍需完整注意力计算</li>
-<li><strong>长距离依赖</strong>：极端长距离依赖（如100k tokens跨度的依赖）可能仍有信息损失</li>
-<li><strong>任务泛化</strong>：在某些需要全局注意力的任务上可能略逊于全量微调</li>
-</ol>
-<h3 id="未来方向">未来方向<a class="headerlink" href="#未来方向" title="本节链接">&para;</a></h3>
-<ol>
-<li>结合其他高效注意力机制（如FlashAttention）</li>
-<li>探索推理阶段的注意力稀疏化</li>
-<li>扩展到更多模型架构（如MoE模型）</li>
-</ol>
-<h2 id="七个人思考">七、个人思考<a class="headerlink" href="#七个人思考" title="本节链接">&para;</a></h2>
-<h3 id="技术启发">技术启发<a class="headerlink" href="#技术启发" title="本节链接">&para;</a></h3>
-<ol>
-<li><strong>分治思想的巧妙应用</strong>：将长序列问题分解为短序列问题，通过shift实现信息整合</li>
-<li><strong>训练-推理分离</strong>：打破"训练什么就用什么"的思维定式</li>
-<li><strong>低成本实验</strong>：使长上下文研究民主化，降低研究门槛</li>
-</ol>
-<h3 id="与相关工作的联系">与相关工作的联系<a class="headerlink" href="#与相关工作的联系" title="本节链接">&para;</a></h3>
-<ul>
-<li><strong>位置插值</strong>：LongLoRA建立在位置插值方法之上</li>
-<li><strong>LoRA</strong>：对标准LoRA进行了扩展和改进</li>
-<li><strong>稀疏注意力</strong>：$S^2$-Attn是一种特殊形式的稀疏注意力</li>
-</ul>
-<h3 id="实践价值">实践价值<a class="headerlink" href="#实践价值" title="本节链接">&para;</a></h3>
-<ul>
-<li>单卡即可进行长上下文微调</li>
-<li>为开源模型长上下文能力提升提供了可行路径</li>
-<li>可与QLoRA等量化方法结合，进一步降低成本</li>
-</ul>
-<h2 id="脑图结构">脑图结构<a class="headerlink" href="#脑图结构" title="本节链接">&para;</a></h2>
-<pre><code class="language-mermaid">mindmap
-  root((LongLoRA))
-    研究背景
-      长上下文需求增长
-      全量微调成本高
-      标准LoRA效果差
-    核心方法
-      S²-Attn
-        分组注意力
-        Shift操作
-        跨组信息流动
-      LoRA扩展
-        QKVO投影
-        Embedding微调
-        Norm微调
-      位置编码
-        RoPE扩展
-        位置插值
-    实验结果
-      困惑度
-        与全量微调相当
-        远超标准LoRA
-      Passkey检索
-        100k长度96%准确
-      效率提升
-        内存降低5倍
-        训练加速10倍
-    创新点
-      训练-推理分离
-      Shift机制
-      低成本扩展
-    局限性
-      推理成本未降
-      极长距离依赖
-      任务泛化性
-</code></pre>
-<blockquote>
-<p>💡 <strong>提示</strong>：可将上述 Mermaid 代码粘贴到 <a href="https://mermaid.live/">Mermaid Live Editor</a> 或支持 Mermaid 的编辑器中查看</p>
-</blockquote>
-<h2 id="相关论文">相关论文<a class="headerlink" href="#相关论文" title="本节链接">&para;</a></h2>
-<ol>
-<li><strong>LoRA: Low-Rank Adaptation of Large Language Models</strong> (2021) - LoRA原始论文</li>
-<li><strong>Extending Context Window of Large Language Models via Positional Interpolation</strong> (2023) - 位置插值方法</li>
-<li><strong>FlashAttention: Fast and Memory-Efficient Exact Attention</strong> (2022) - 高效注意力实现</li>
-<li><strong>Landmark Attention: Random-Access Infinite Context Length</strong> (2023) - 另一种长上下文方法</li>
-<li><strong>LongNet: Scaling Transformers to 1B Tokens</strong> (2023) - 超长序列Transformer</li>
-</ol>
-<h2 id="参考文献">参考文献<a class="headerlink" href="#参考文献" title="本节链接">&para;</a></h2>
-<ul>
-<li><a href="https://arxiv.org/abs/2309.12307">Chen et al. “LongLoRA: Efficient Fine-tuning of Long-Context Large Language Models.”</a>, 2023.</li>
-</ul>
-<pre><code class="language-bibtex">@article{chen2023longlora,
-  title={LongLoRA: Efficient Fine-tuning of Long-Context Large Language Models},
-  author={Chen, Yukang and Qian, Shengju and Tang, Haotian and Liao, Xin and others},
-  journal={arXiv preprint arXiv:2309.12307},
-  year={2023}
-}
-</code></pre></div>
+<p>还有一个更细的区别。文档总长 32k 时，口令出现在倒数第二句和出现在第一句，真正需要跨越的距离差了几个数量级。<a href="https://arxiv.org/pdf/2309.12307v3#page=13">附录 A.2</a>的模板允许在口令前后放不等量的填充文字。要回答“能从多远找回一句话”，还要单独记录口令到查询之间的 token 数。</p>
+<p>如果用日志选型，我会给同一个请求编号做两组配对测试。一组固定日志总长度，只把编号从末尾移到开头。另一组固定编号到提问的距离，只往编号前追加内容。前者观察距离与位置的影响，后者检查总长度和绝对位置改变时是否退化。再加入几个相似的干扰编号，核对返回值是否属于正确的请求。</p>
+<p>这时才有可能给出一句对使用者有意义的结论，包含哪个检查点、哪种推理模式、多少干扰项、距离多远、试了几次、答对几次。<strong>论文已经展示 100k 长度的微调和语言建模结果。对于相隔近 100k 的那条请求编号，仍需补做检索实验。</strong></p>
+<p><a href="../assets/longlora/check.py">下载可见性和成本复算脚本</a>。运行 <code>python3 check.py</code> 可核对图 1、不同层数的信息路径与表 12 的差值。脚本不依赖模型权重。</p>
+<p><em>2026-12-29 修订。按 ICLR 2024 论文 v3 更正注意力移位方式、硬件和训练长度，移除无出处的 100k 检索成绩。模型结果均引自原论文。</em></p></div>
         <a href="../index.html" class="blog-back">← 返回博客列表</a>
       </article>
 </main>

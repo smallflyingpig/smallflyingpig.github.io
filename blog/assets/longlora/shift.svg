@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 372" width="800" height="372" role="img" aria-labelledby="title">
+<title id="title">查询位置 9。普通分组只能取位置 9，移位分组能取 7、8、9，不能取未来的 10。</title>
+<style>text{font-family:Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect x="0" y="0" width="800" height="372" rx="10" fill="#f6f7f6"/>
+<rect x="0" y="0" width="5" height="372" rx="0" fill="#0b756e"/>
+<text x="32" y="41" text-anchor="start" font-size="23" font-weight="700" fill="#192f44">第 9 个位置能直接读到哪里？</text>
+<text x="32" y="72" text-anchor="start" font-size="16" font-weight="400" fill="#475c6e">同一层 · 每组 4 个位置 · 只画序列中部</text>
+<text x="32" y="134" text-anchor="start" font-size="18" font-weight="650" fill="#192f44">普通头</text>
+<rect x="154" y="105" width="73" height="44" rx="4" fill="#e1e7eb"/>
+<text x="190" y="134" text-anchor="middle" font-size="19" font-weight="600" fill="#475c6e">5</text>
+<rect x="232" y="105" width="73" height="44" rx="4" fill="#e1e7eb"/>
+<text x="268" y="134" text-anchor="middle" font-size="19" font-weight="600" fill="#475c6e">6</text>
+<rect x="310" y="105" width="73" height="44" rx="4" fill="#e1e7eb"/>
+<text x="346" y="134" text-anchor="middle" font-size="19" font-weight="600" fill="#475c6e">7</text>
+<rect x="388" y="105" width="73" height="44" rx="4" fill="#e1e7eb"/>
+<text x="424" y="134" text-anchor="middle" font-size="19" font-weight="600" fill="#475c6e">8</text>
+<rect x="466" y="105" width="73" height="44" rx="4" fill="#345b86"/>
+<text x="502" y="134" text-anchor="middle" font-size="19" font-weight="600" fill="white">9</text>
+<rect x="544" y="105" width="73" height="44" rx="4" fill="#e1e7eb"/>
+<text x="580" y="134" text-anchor="middle" font-size="19" font-weight="600" fill="#475c6e">10</text>
+<rect x="622" y="105" width="73" height="44" rx="4" fill="#e1e7eb"/>
+<text x="658" y="134" text-anchor="middle" font-size="19" font-weight="600" fill="#475c6e">11</text>
+<rect x="700" y="105" width="73" height="44" rx="4" fill="#e1e7eb"/>
+<text x="736" y="134" text-anchor="middle" font-size="19" font-weight="600" fill="#475c6e">12</text>
+<polyline fill="none" stroke="#8293a1" stroke-width="2" points="155.00,155.00 155.00,162.00 458.00,162.00 458.00,155.00"/>
+<polyline fill="none" stroke="#0b756e" stroke-width="2" points="467.00,155.00 467.00,162.00 770.00,162.00 770.00,155.00"/>
+<text x="502" y="182" text-anchor="middle" font-size="16" font-weight="650" fill="#0b756e">本组 9–12</text>
+<text x="32" y="240" text-anchor="start" font-size="18" font-weight="650" fill="#192f44">移位头</text>
+<rect x="154" y="211" width="73" height="44" rx="4" fill="#e1e7eb"/>
+<text x="190" y="240" text-anchor="middle" font-size="19" font-weight="600" fill="#475c6e">5</text>
+<rect x="232" y="211" width="73" height="44" rx="4" fill="#e1e7eb"/>
+<text x="268" y="240" text-anchor="middle" font-size="19" font-weight="600" fill="#475c6e">6</text>
+<rect x="310" y="211" width="73" height="44" rx="4" fill="#0b756e"/>
+<text x="346" y="240" text-anchor="middle" font-size="19" font-weight="600" fill="white">7</text>
+<rect x="388" y="211" width="73" height="44" rx="4" fill="#0b756e"/>
+<text x="424" y="240" text-anchor="middle" font-size="19" font-weight="600" fill="white">8</text>
+<rect x="466" y="211" width="73" height="44" rx="4" fill="#345b86"/>
+<text x="502" y="240" text-anchor="middle" font-size="19" font-weight="600" fill="white">9</text>
+<rect x="544" y="211" width="73" height="44" rx="4" fill="#e1e7eb"/>
+<text x="580" y="240" text-anchor="middle" font-size="19" font-weight="600" fill="#475c6e">10</text>
+<rect x="622" y="211" width="73" height="44" rx="4" fill="#e1e7eb"/>
+<text x="658" y="240" text-anchor="middle" font-size="19" font-weight="600" fill="#475c6e">11</text>
+<rect x="700" y="211" width="73" height="44" rx="4" fill="#e1e7eb"/>
+<text x="736" y="240" text-anchor="middle" font-size="19" font-weight="600" fill="#475c6e">12</text>
+<polyline fill="none" stroke="#8293a1" stroke-width="2" points="155.00,261.00 155.00,268.00 302.00,268.00 302.00,261.00"/>
+<polyline fill="none" stroke="#0b756e" stroke-width="2" points="311.00,261.00 311.00,268.00 614.00,268.00 614.00,261.00"/>
+<polyline fill="none" stroke="#8293a1" stroke-width="2" points="623.00,261.00 623.00,268.00 770.00,268.00 770.00,261.00"/>
+<text x="463" y="288" text-anchor="middle" font-size="16" font-weight="650" fill="#0b756e">本组 7–10</text>
+<rect x="32" y="328" width="13" height="13" rx="2" fill="#345b86"/>
+<text x="51" y="340" text-anchor="start" font-size="16" font-weight="400" fill="#475c6e">查询位置</text>
+<rect x="237" y="328" width="13" height="13" rx="2" fill="#0b756e"/>
+<text x="256" y="340" text-anchor="start" font-size="16" font-weight="400" fill="#475c6e">新增可见</text>
+<rect x="442" y="328" width="13" height="13" rx="2" fill="#cbd6de"/>
+<text x="461" y="340" text-anchor="start" font-size="16" font-weight="400" fill="#475c6e">不可见</text>
+</svg>

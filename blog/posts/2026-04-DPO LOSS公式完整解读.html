@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DPO LOSS公式完整解读 - Jiguo Li</title>
-<meta name="description" content="从符号含义和数值示例理解 DPO 损失，逐步推导偏好优化目标，并解释参考策略、概率比与温度参数的作用。">
+<title>DPO 损失下降，偏好回答的概率一定会上升吗？ - Jiguo Li</title>
+<meta name="description" content="让两条回答的概率一起下降，为什么损失还会变小？用一对偏好样本手算两种 β，推导归一化项如何抵消，再看训练日志里还该记什么。">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&amp;family=Source+Serif+4:wght@600;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/main.css">
 <link rel="stylesheet" href="../../css/blog.css">
@@ -48,265 +48,111 @@ MathJax = {
 <main class="reading">
     <nav class="article-toc" aria-label="文章目录"><details open><summary class="article-toc-label">本文目录</summary><div class="toc">
 <ul>
-<li><a href="#一公式">一、公式</a></li>
-<li><a href="#二符号说明">二、符号说明</a></li>
-<li><a href="#三直观理解">三、直观理解</a><ul>
-<li><a href="#简化为三个关键部分">简化为三个关键部分</a></li>
-<li><a href="#符号含义对照">符号含义对照</a></li>
-<li><a href="#优化目标">优化目标</a></li>
-</ul>
-</li>
-<li><a href="#四具体数值例子">四、具体数值例子</a></li>
-<li><a href="#五β-的作用">五、β 的作用</a></li>
-<li><a href="#六完整推导过程">六、完整推导过程</a><ul>
-<li><a href="#step-1-kl-约束下的最优策略">Step 1: KL 约束下的最优策略</a></li>
-<li><a href="#step-2-用拉格朗日乘子法求最优解">Step 2: 用拉格朗日乘子法求最优解</a></li>
-<li><a href="#step-3-反解奖励函数">Step 3: 反解奖励函数</a></li>
-<li><a href="#step-4-代入-bradley-terry-模型">Step 4: 代入 Bradley-Terry 模型</a></li>
-<li><a href="#step-5-最大似然估计">Step 5: 最大似然估计</a></li>
-</ul>
-</li>
-<li><a href="#七与-ppo-的联系">七、与 PPO 的联系</a></li>
-<li><a href="#八一句话总结">八、一句话总结</a></li>
+<li><a href="#一对回答贡献多少损失">一对回答贡献多少损失</a></li>
+<li><a href="#两条概率都下跌损失也能下降">两条概率都下跌，损失也能下降</a></li>
+<li><a href="#β-变大时发生什么">β 变大时发生什么</a></li>
+<li><a href="#和-ppo-的关系">和 PPO 的关系</a></li>
 <li><a href="#参考文献">参考文献</a></li>
 </ul>
 </div>
 </details></nav>
       <article class="blog-detail-content">
         <header class="blog-detail-header">
-          <h1 class="blog-detail-title">DPO LOSS公式完整解读</h1>
+          <h1 class="blog-detail-title">DPO 损失下降，偏好回答的概率一定会上升吗？</h1>
           <div class="blog-card-meta"><time class="blog-card-date" datetime="2026-04-01">2026-04-01</time><span class="blog-card-cat longform">深度文章</span></div>
           <div class="blog-card-tags"><span class="tag-item">强化学习</span> <span class="tag-item">DPO</span></div>
         </header>
+        <img class="blog-detail-cover" src="../assets/covers/dpo-loss.webp" alt="蓝、橙两束点阵从相近的位置向下展开，橙色一束降得更多，终点间距拉大。" width="1774" height="887" fetchpriority="high">
         <div class="math-render-warning" id="mathRenderWarning" role="status">公式组件加载失败，请刷新页面后重试。</div>
-        <div class="blog-detail-body"><h2 id="一公式">一、公式<a class="headerlink" href="#一公式" title="本节链接">&para;</a></h2>
-<p>$$\mathcal{L}_{DPO} = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma \left( \beta \log \frac{\pi_\theta(y_w|x)}{\pi_{ref}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{ref}(y_l|x)} \right) \right]$$</p>
-<h2 id="二符号说明">二、符号说明<a class="headerlink" href="#二符号说明" title="本节链接">&para;</a></h2>
+        <div class="blog-detail-body"><p>对同一个问题，两条回答的概率一起下降，DPO 损失还能变小吗？先把它算出来。这个反例也解释了为什么训练日志里最好分开记录两条回答的 log probability。</p>
+<h2 id="一对回答贡献多少损失">一对回答贡献多少损失<a class="headerlink" href="#一对回答贡献多少损失" title="本节链接">&para;</a></h2>
+<p>给定输入 $x$，标注者更喜欢 $y_w$，另一条回答记为 $y_l$。用 $\pi_\theta$ 表示当前策略，$\pi_{\mathrm{ref}}$ 表示固定的参考策略。下文用自然对数，$\beta&gt;0$。</p>
+<p>把 <a href="https://arxiv.org/pdf/2305.18290#page=4">DPO 论文式 7</a> 拆成两步。先计算一条完整回答相对参考模型的对数概率变化。</p>
+<p>$$s(y)=\log\frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}$$</p>
+<p>再比较两条回答，令 $\Delta=s(y_w)-s(y_l)$。单对偏好样本的负对数似然为</p>
+<p>$$\ell=-\log\sigma(\beta\Delta)$$</p>
+<p>$$\ell=\log(1+\exp(-\beta\Delta))$$</p>
+<p>这里 $\sigma$ 是 sigmoid 函数。训练时把样本损失取平均。固定 $\beta$ 后，单个样本的损失随 $\Delta$ 增大而下降。把两个对数合并，就能看出 $\Delta$ 比较的是当前策略与参考策略各自的<strong>两条回答的概率比</strong>。</p>
+<h2 id="两条概率都下跌损失也能下降">两条概率都下跌，损失也能下降<a class="headerlink" href="#两条概率都下跌损失也能下降" title="本节链接">&para;</a></h2>
+<p>参考模型把 0.3 的概率给偏好回答，把 0.5 给另一回答，其余回答合计占 0.2。下面构造四组值，把所有其他回答合在一列，以便检查每行之和。</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
-<th>符号</th>
-<th>含义</th>
+<th style="text-align: right;">偏好回答</th>
+<th style="text-align: right;">另一回答</th>
+<th style="text-align: right;">其他回答</th>
+<th style="text-align: right;">β</th>
+<th style="text-align: right;">Δ</th>
+<th style="text-align: right;">单对损失</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>$x$</td>
-<td>用户输入（prompt）</td>
+<td style="text-align: right;">0.3</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.693147</td>
 </tr>
 <tr>
-<td>$y_w$</td>
-<td>偏好回复（chosen / winner）</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.3</td>
+<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.021651</td>
+<td style="text-align: right;">0.307485</td>
 </tr>
 <tr>
-<td>$y_l$</td>
-<td>非偏好回复（rejected / loser）</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.3</td>
+<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">1.021651</td>
+<td style="text-align: right;">0.643369</td>
 </tr>
 <tr>
-<td>$\pi_\theta$</td>
-<td>当前策略（正在优化的模型）</td>
-</tr>
-<tr>
-<td>$\pi_{ref}$</td>
-<td>参考策略（SFT 模型，固定不变）</td>
-</tr>
-<tr>
-<td>$\sigma(\cdot)$</td>
-<td>Sigmoid 函数 $\frac{1}{1+e^{-x}}$</td>
-</tr>
-<tr>
-<td>$\beta$</td>
-<td>温度参数，控制 KL 约束强度</td>
+<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">0.7</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.203973</td>
+<td style="text-align: right;">0.262364</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="三直观理解">三、直观理解<a class="headerlink" href="#三直观理解" title="本节链接">&para;</a></h2>
-<h3 id="简化为三个关键部分">简化为三个关键部分<a class="headerlink" href="#简化为三个关键部分" title="本节链接">&para;</a></h3>
-<pre><code>损失 = -log(sigmoid( 偏好回复的提升  -  非偏好回复的提升 ))
-                         ↑                      ↑
-                    想让它大                想让它小
-</code></pre>
-<h3 id="符号含义对照">符号含义对照<a class="headerlink" href="#符号含义对照" title="本节链接">&para;</a></h3>
-<div class="table-scroll" tabindex="0"><table>
-<thead>
-<tr>
-<th>符号</th>
-<th>直观含义</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$\log \frac{\pi_\theta(y_w)}{\pi_{ref}(y_w)}$</td>
-<td>偏好回复的概率提升了多少</td>
-</tr>
-<tr>
-<td>$\log \frac{\pi_\theta(y_l)}{\pi_{ref}(y_l)}$</td>
-<td>非偏好回复的概率提升了多少</td>
-</tr>
-<tr>
-<td>两者相减</td>
-<td>偏好回复比非偏好回复"好多少"</td>
-</tr>
-<tr>
-<td>$\sigma(\cdot)$</td>
-<td>把差异映射到 [0,1] 区间</td>
-</tr>
-<tr>
-<td>$-\log(\cdot)$</td>
-<td>让括号内越大越好</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="优化目标">优化目标<a class="headerlink" href="#优化目标" title="本节链接">&para;</a></h3>
-<p><strong>最小化损失 = 最大化括号内值 = 让偏好回复概率 ↑，非偏好回复概率 ↓</strong></p>
-<pre><code>初始状态:
-  P(偏好回复) = 30%     P(非偏好回复) = 50%
+<p>第二行把两条回答的概率互换。代入未舍入的数值，</p>
+<p>$$\Delta=2\log(5/3)$$</p>
+<p>$$\ell=\log(1+9/25)\approx0.307485$$</p>
+<p>再看最后一行。偏好回答的概率从 0.3 降到 0.2，另一条从 0.5 降到 0.1。两者之比从 0.6 升到 2。相对优势增加得比第二行还多，损失也更小。<strong>单看损失，分辨不出多出的概率质量去了哪里。</strong></p>
+<pre><code class="language-python">from math import exp, log, log1p
 
-优化后:
-  P(偏好回复) = 50% ↑   P(非偏好回复) = 30% ↓
+for w, l, beta in [(0.3, 0.5, 1), (0.5, 0.3, 1),
+                   (0.5, 0.3, 0.1), (0.2, 0.1, 1)]:
+    gap = log(w / 0.3) - log(l / 0.5)
+    print(f&quot;{log1p(exp(-beta * gap)):.6f}&quot;)
 </code></pre>
-<h2 id="四具体数值例子">四、具体数值例子<a class="headerlink" href="#四具体数值例子" title="本节链接">&para;</a></h2>
-<p>假设参考模型 $\pi_{ref}$ 和当前模型 $\pi_\theta$ 对两个回复的概率：</p>
-<div class="table-scroll" tabindex="0"><table>
-<thead>
-<tr>
-<th></th>
-<th>$\pi_{ref}$</th>
-<th>$\pi_\theta$ (初始)</th>
-<th>$\pi_\theta$ (优化后)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$y_w$ (偏好)</td>
-<td>0.3</td>
-<td>0.3</td>
-<td><strong>0.5</strong> ↑</td>
-</tr>
-<tr>
-<td>$y_l$ (非偏好)</td>
-<td>0.5</td>
-<td>0.5</td>
-<td><strong>0.3</strong> ↓</td>
-</tr>
-</tbody>
-</table></div>
-<p>计算 log ratio：</p>
-<ul>
-<li>初始：$\log\frac{\pi_\theta(y_w)}{\pi_{ref}(y_w)} = \log\frac{0.3}{0.3} = 0$</li>
-<li>初始：$\log\frac{\pi_\theta(y_l)}{\pi_{ref}(y_l)} = \log\frac{0.5}{0.5} = 0$</li>
-<li>优化后：$\log\frac{\pi_\theta(y_w)}{\pi_{ref}(y_w)} = \log\frac{0.5}{0.3} \approx 0.51$</li>
-<li>优化后：$\log\frac{\pi_\theta(y_l)}{\pi_{ref}(y_l)} = \log\frac{0.3}{0.5} \approx -0.51$</li>
-</ul>
-<p>损失变化：</p>
-<ul>
-<li>初始：$-\log\sigma(0 - 0) = -\log(0.5) \approx 0.69$</li>
-<li>优化后：$-\log\sigma(0.51 - (-0.51)) = -\log\sigma(1.02) \approx 0.26$ ✓ 损失降低</li>
-</ul>
-<h2 id="五β-的作用">五、β 的作用<a class="headerlink" href="#五β-的作用" title="本节链接">&para;</a></h2>
-<div class="table-scroll" tabindex="0"><table>
-<thead>
-<tr>
-<th>β 值</th>
-<th>效果</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>β 大</td>
-<td>越保守，模型变化小（强 KL 约束）</td>
-</tr>
-<tr>
-<td>β 小</td>
-<td>越激进，模型可能过拟合偏好数据</td>
-</tr>
-<tr>
-<td>典型值</td>
-<td>0.1 ~ 0.5</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="六完整推导过程">六、完整推导过程<a class="headerlink" href="#六完整推导过程" title="本节链接">&para;</a></h2>
-<h3 id="step-1-kl-约束下的最优策略">Step 1: KL 约束下的最优策略<a class="headerlink" href="#step-1-kl-约束下的最优策略" title="本节链接">&para;</a></h3>
-<p><strong>原始优化目标：</strong></p>
-<p>$$\max_\pi \mathbb{E}_{x \sim \mathcal{D}, y \sim \pi(\cdot|x)}[r(x,y)] - \beta \cdot \mathbb{E}_{x \sim \mathcal{D}}[\text{KL}(\pi(\cdot|x) || \pi_{ref}(\cdot|x))]$$</p>
-<p><strong>KL 散度定义：</strong></p>
-<p>$$\text{KL}(\pi || \pi_{ref}) = \sum_y \pi(y|x) \log \frac{\pi(y|x)}{\pi_{ref}(y|x)}$$</p>
-<p><strong>展开 KL 项：</strong></p>
-<p>注意：$y$ 是从 $\pi(\cdot|x)$ 采样的，所以：</p>
-<p>$$\sum_y \pi(y|x) \log \frac{\pi(y|x)}{\pi_{ref}(y|x)} = \mathbb{E}_{y \sim \pi(\cdot|x)}\left[\log \frac{\pi(y|x)}{\pi_{ref}(y|x)}\right]$$</p>
-<p><strong>更严谨的优化目标写法：</strong></p>
-<p>$$\max_\pi \mathbb{E}_{x \sim \mathcal{D}} \left[ \mathbb{E}_{y \sim \pi(\cdot|x)}[r(x,y)] - \beta \cdot \text{KL}(\pi(\cdot|x) || \pi_{ref}(\cdot|x)) \right]$$</p>
-<p>展开 KL：</p>
-<p>$$= \max_\pi \mathbb{E}_{x \sim \mathcal{D}} \left[ \mathbb{E}_{y \sim \pi}[r(x,y)] - \beta \cdot \mathbb{E}_{y \sim \pi}\left[\log \frac{\pi(y|x)}{\pi_{ref}(y|x)}\right] \right]$$</p>
-<p>合并期望：</p>
-<p>$$= \max_\pi \mathbb{E}_{x \sim \mathcal{D}, y \sim \pi} \left[ r(x,y) - \beta \log \frac{\pi(y|x)}{\pi_{ref}(y|x)} \right]$$</p>
-<h3 id="step-2-用拉格朗日乘子法求最优解">Step 2: 用拉格朗日乘子法求最优解<a class="headerlink" href="#step-2-用拉格朗日乘子法求最优解" title="本节链接">&para;</a></h3>
-<p>引入拉格朗日乘子 $\lambda(x)$ 保证 $\sum_y \pi(y|x) = 1$：</p>
-<p>$$\mathcal{L} = \sum_y \pi(y|x) \left[ r(x,y) - \beta \log \frac{\pi(y|x)}{\pi_{ref}(y|x)} \right] + \lambda(x) \left( \sum_y \pi(y|x) - 1 \right)$$</p>
-<p>对 $\pi(y|x)$ 求偏导：</p>
-<p>$$\frac{\partial \mathcal{L}}{\partial \pi(y|x)} = r(x,y) - \beta \log \frac{\pi(y|x)}{\pi_{ref}(y|x)} - \beta + \lambda(x) = 0$$</p>
-<p>解得：</p>
-<p>$$\log \frac{\pi(y|x)}{\pi_{ref}(y|x)} = \frac{r(x,y)}{\beta} + \frac{\lambda(x) - \beta}{\beta}$$</p>
-<p>$$\pi(y|x) = \pi_{ref}(y|x) \cdot e^{r(x,y)/\beta} \cdot e^{(\lambda(x) - \beta)/\beta}$$</p>
-<p>利用归一化条件 $\sum_y \pi(y|x) = 1$，设 $Z(x) = \sum_y \pi_{ref}(y|x) e^{r(x,y)/\beta}$：</p>
-<p>$$\boxed{\pi^*(y|x) = \frac{1}{Z(x)} \pi_{ref}(y|x) \cdot e^{r(x,y)/\beta}}$$</p>
-<h3 id="step-3-反解奖励函数">Step 3: 反解奖励函数<a class="headerlink" href="#step-3-反解奖励函数" title="本节链接">&para;</a></h3>
-<p>从最优策略表达式中反解奖励函数：</p>
-<p>$$r(x,y) = \beta \log \frac{\pi^*(y|x)}{\pi_{ref}(y|x)} + \beta \log Z(x)$$</p>
-<p><strong>关键洞察</strong>：$\beta \log Z(x)$ 只与 $x$ 有关，与 $y$ 无关，在 Bradley-Terry 模型中会消掉！</p>
-<h3 id="step-4-代入-bradley-terry-模型">Step 4: 代入 Bradley-Terry 模型<a class="headerlink" href="#step-4-代入-bradley-terry-模型" title="本节链接">&para;</a></h3>
-<p>人类偏好概率：</p>
-<p>$$p(y_w \succ y_l | x) = \sigma(r(x, y_w) - r(x, y_l))$$</p>
-<p>代入隐式奖励（$Z(x)$ 项消掉）：</p>
-<p>$$p(y_w \succ y_l | x) = \sigma\left(\beta \log \frac{\pi(y_w|x)}{\pi_{ref}(y_w|x)} - \beta \log \frac{\pi(y_l|x)}{\pi_{ref}(y_l|x)}\right)$$</p>
-<h3 id="step-5-最大似然估计">Step 5: 最大似然估计<a class="headerlink" href="#step-5-最大似然估计" title="本节链接">&para;</a></h3>
-<p>最大化偏好数据的对数似然：</p>
-<p>$$\mathcal{L}_{DPO} = -\mathbb{E}\left[\log p(y_w \succ y_l | x)\right]$$</p>
-<p>得到最终公式：</p>
-<p>$$\boxed{\mathcal{L}_{DPO} = -\mathbb{E}\left[\log \sigma\left(\beta \log \frac{\pi_\theta(y_w|x)}{\pi_{ref}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{ref}(y_l|x)}\right)\right]}$$</p>
-<h2 id="七与-ppo-的联系">七、与 PPO 的联系<a class="headerlink" href="#七与-ppo-的联系" title="本节链接">&para;</a></h2>
-<p>PPO 优化目标：</p>
-<p>$$\max_\pi \mathbb{E}[r(x,y)] - \beta \cdot \text{KL}(\pi || \pi_{ref})$$</p>
-<p>DPO 的 $\beta \log \frac{\pi}{\pi_{ref}}$ 正是这个 KL 约束下最优奖励函数的<strong>闭式解</strong>。</p>
-<div class="table-scroll" tabindex="0"><table>
-<thead>
-<tr>
-<th>方面</th>
-<th>PPO</th>
-<th>DPO</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>奖励模型</td>
-<td>需要显式训练</td>
-<td>不需要（隐式）</td>
-</tr>
-<tr>
-<td>参考模型</td>
-<td>需要（KL 约束）</td>
-<td>需要（计算对数比率）</td>
-</tr>
-<tr>
-<td>价值模型</td>
-<td>需要（优势估计）</td>
-<td>不需要</td>
-</tr>
-<tr>
-<td>训练稳定性</td>
-<td>需要精细调参</td>
-<td>相对稳定</td>
-</tr>
-<tr>
-<td>计算开销</td>
-<td>高</td>
-<td>低</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="八一句话总结">八、一句话总结<a class="headerlink" href="#八一句话总结" title="本节链接">&para;</a></h2>
-<p><strong>DPO 通过对比"偏好回复的概率提升"和"非偏好回复的概率降低"，直接优化人类偏好，无需显式奖励模型。</strong></p>
+<p>实际语言模型给完整序列的概率往往极小。计算 $s(y)$ 时，把回答各位置的条件对数概率相加，保持两模型的分词、回答起点、结束符和掩码一致。改用按长度平均的分数会改写目标，尤其会影响长短悬殊的配对。</p>
+<h2 id="β-变大时发生什么">β 变大时发生什么<a class="headerlink" href="#β-变大时发生什么" title="本节链接">&para;</a></h2>
+<p>第二、三行只改了 $\beta$。对已经分对的这对回答，增大它会降低当前损失。若 $\Delta$ 为负，结果恰好反过来。比较训练曲线前，应先确认两次训练的 $\beta$ 是否一致。</p>
+<p>在下面的奖励优化问题中，$\beta$ 乘在 KL 项上。固定奖励函数并求精确最优解时，较大的 $\beta$ 使策略更靠近参考分布。在有限数据上做梯度更新时，实际移动了多少还要看学习率、步数和偏好数据。</p>
+<details>
+<summary>展开推导，为什么归一化常数会消失</summary>
+<p>固定一个输入 $x$，在参考策略有支持的回答上，最大化期望奖励减去 KL 惩罚。</p>
+<p>$$\max_\pi\ \mathbb{E}_{y\sim\pi}[r(x,y)]-\beta D_{\mathrm{KL}}(\pi\|\pi_{\mathrm{ref}})$$</p>
+<p>引入拉格朗日乘子 $\lambda(x)$ 约束概率之和为 1。对每个回答的概率求偏导并令其为零，得到</p>
+<p>$$r(x,y)-\beta\log\frac{\pi(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}-\beta+\lambda(x)=0.$$</p>
+<p>移项后取指数。所有只依赖 $x$ 的因子归到归一化常数中。</p>
+<p>$$Z(x)=\sum_y \pi_{\mathrm{ref}}(y\mid x)e^{r(x,y)/\beta}$$</p>
+<p>$$\pi^*(y\mid x)=\frac{\pi_{\mathrm{ref}}(y\mid x)e^{r(x,y)/\beta}}{Z(x)}$$</p>
+<p>由此反解奖励。</p>
+<p>$$r(x,y)=\beta\log\frac{\pi^*(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}+\beta\log Z(x)$$</p>
+<p>Bradley–Terry 模型用奖励差描述成对偏好，$P(y_w\succ y_l\mid x)=\sigma(r_w-r_l)$。两条回答共享输入，$\beta\log Z(x)$ 在相减时抵消。用待训练的策略参数化上式中的最优策略，就得到开头的 $\sigma(\beta\Delta)$。最后对观测到的偏好标签取负对数似然。</p>
+</details>
+<h2 id="和-ppo-的关系">和 PPO 的关系<a class="headerlink" href="#和-ppo-的关系" title="本节链接">&para;</a></h2>
+<p>上面推导所用的是带 KL 正则的奖励目标。<a href="https://arxiv.org/pdf/1707.06347#page=3">PPO 的剪切目标</a>描述了优化策略的一种方法。在常见的 RLHF 流程里，可以训练一个奖励模型，在线采样后用 PPO 更新策略。DPO 用策略与参考模型的对数概率比表示隐式奖励，直接对给定的偏好配对做分类。二者所需的数据、采样步骤和可见的训练信号不同。</p>
+<p>如果训练日志显示平均损失下降，可以接着把偏好与非偏好回答的平均对数概率分开画，再按回答长度分组。要判断生成质量是否改善，还得让新策略实际生成回答。关于原论文怎样比较任务奖励、KL 和生成质量，见<a href="2023-05-DPO-Rafailov-Stanford.html">实验解读</a>。</p>
+<p><em>2026-12-29 修订。更正交换两条概率时的损失，补充两条概率同时下降的反例。</em></p>
 <h2 id="参考文献">参考文献<a class="headerlink" href="#参考文献" title="本节链接">&para;</a></h2>
 <ul>
 <li><a href="https://arxiv.org/abs/2305.18290">Rafailov et al. “Direct Preference Optimization: Your Language Model is Secretly a Reward Model.”</a>, 2023.</li>

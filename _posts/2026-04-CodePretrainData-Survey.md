@@ -1,313 +1,139 @@
 ---
-title: Code 预训练数据优化：最新进展与关键文献
+title: 代码预训练该留下哪些文件？从 24 个仓库读懂去重、过滤与配比
 date: 2026-04-01
 category: longform
 tags: [代码预训练, 数据质量]
-excerpt: 围绕代码预训练数据，整理主流模型技术报告与关键文献，比较数据混合、仓库级组织、去重、质量过滤和 Scaling Laws。
+excerpt: 删除测试目录省下了 44% 的 token，也带走了 68% 的跨文件候选调用。和等预算随机过滤比，代价还有多大？再用四份技术报告拆开语料规模、重复采样和模型收益。
+cover: ../assets/covers/code-pretrain.webp
+cover_alt: 三条橙色引用路径穿过斜向网格，中间一条在过滤留下的空缺处断开。
+cover_width: 1774
+cover_height: 887
 ---
 
-# Code 预训练数据优化：最新进展与关键文献
+如果预训练预算突然少了一半，你会先删掉代码仓库里的测试文件吗？
 
-> 调研时间：2026-04，聚焦 pretrain 阶段的 code 数据优化，涵盖数据管线、混合比例、repo 级长文组织、去重与质量过滤、Scaling Laws 等。
+这个选择很诱人。断言长得相似，测试夹具占了大段上下文，许多文件甚至连函数名都只差一个后缀。可要弄清一个接口传入空值时该返回空列表，还是抛出异常，最短的答案往往就在那几行测试里。
 
----
+我把这个问题放到 [24 个开源仓库的固定快照](../assets/code-data/reproduction.zip)上算了一遍。去掉路径中名为 `test` 或 `tests` 的目录，能省下 **44.26% 的 token**，同时会丢掉 **68.17% 的跨文件候选调用**。一眼看上去，这笔买卖很亏。
 
-## 一、业界 Code 模型全景（技术报告速览）
+这里漏了一个对照。一次跨文件调用有两个端点。哪怕闭着眼睛删文件，两个端点只要丢掉一个，这条关系就断了。
 
-做 code 预训练，先了解头部模型的训练方案是最高效的入门方式：
+## 删掉一半文件，能留下多少调用？
 
-| 模型 | arXiv | 时间 | 总 Tokens | 架构 | Code 占比 | 核心特点 |
-|------|-------|------|----------|------|----------|---------|
-| **StarCoder 2** | [2402.19173](https://arxiv.org/abs/2402.19173) | 2024.02 | 4.3T | Dense 3B/7B/15B | ~100% | 从零训练，纯 code，The Stack v2 数据集 |
-| **DeepSeek-Coder-V2** | [2405.04448](https://arxiv.org/abs/2405.04448) | 2024.05 | 6T | MoE 236B/21B active | 87% code + 13% math | 从零训练，repo 级，338 语言，无 general text |
-| **OpenCoder** | [2411.06485](https://arxiv.org/abs/2411.06485) | 2024.11 | - | Dense 1.5B/8B | - | **完全可复现的开源 cookbook**，8B 打平 CodeLlama-70B |
-| **Qwen2.5-Coder** | [2412.14586](https://arxiv.org/abs/2412.14586) | 2024.12 | 5.5T | Dense 0.5B-32B | 50→65→75%（渐进） | 继续 pretrain 自 Qwen2.5，三阶段课程学习 |
-| **MiniMax-01** | [2503.21404](https://arxiv.org/abs/2503.21404) | 2025.03 | ~4.5T | MoE 456B/45.6B active | 未公开 | 混合注意力（线性+softmax），400 万 context |
-| **CodeGeeX4** (GLM) | [2505.17448](https://arxiv.org/abs/2505.17448) | 2025.05 | 9.8T | Dense 9B | ~63% code | 统一预训练 code+math+text，从零训练 |
-| **Llama 4 Maverick** | [2601.11659](https://arxiv.org/abs/2601.11659) | 2025.01 | ~25T | MoE 400B/17B active | ~45% | Code 成最大类别，分阶段课程学习 |
-| **Kimi K2** | [2507.02847](https://arxiv.org/abs/2507.02847) | 2025.07 | 15.7T | MoE 1T/32B active | 显著（未公开） | 通用 MoE，大量合成数据，agent 能力强 |
+先做一道小题。假设每个文件独立地以一半概率留下。定义和调用点分属两个文件，两边都留下的概率只有四分之一。即使过滤器对代码内容毫无偏好，也会丢掉四分之三的跨文件关系。
 
-### 各模型数据混合策略对比
+实际仓库的测试占比悬殊。我在每个仓库内单独计算目录过滤删去的 token 比例 $q$，再构造一个对照，让该仓库里的每个文件独立地以概率 $q$ 被删除。两种方法删除的 **token 数在期望上相同**。一条跨文件调用消失的概率为
 
-```
-StarCoder 2:     ████████████████████████████████████████ 100% code
-DeepSeek-Coder-V2: ████████████████████████████████████████████████ 87% code + 13% math
-CodeGeeX4 (GLM): ████████████████████████████████████████████ 63% code + 21% math + 16% text
-Qwen2.5-Coder:    ████████████████████████████████████████████ 50→75% code（渐进）+ math + text
-Llama 4 Maverick: ████████████████████████████████████████████████████████████ ~45% code + 55% 其他
-Kimi K2:          通用模型，code+math+synthetic 占显著份额（具体未公开）
-```
+$$1-(1-q)^2=2q-q^2.$$
 
-### 关键观察
+把这个概率乘以各仓库原有的跨文件调用次数，再对 24 个仓库求和，就能算出随机过滤的预期损失。这里用解析解，没有随机抽取某一批文件。
 
-1. **两种流派**：
-   - **纯 code 派**（StarCoder2, DeepSeek-Coder-V2）：从零训练，纯 code（+math），code 能力上限高但通用性弱
-   - **混合派**（Qwen, CodeGeeX4, Llama 4, Kimi K2）：code + math + general text 混合，通用性和 code 能力兼顾
+<figure style="margin:1.5em auto">
+<picture>
+<source media="(max-width: 650px)" srcset="../assets/code-pretrain/calls-mobile.svg" width="360" height="402">
+<img src="../assets/code-pretrain/calls.svg" width="800" height="364" alt="按目录删除与随机删除时，跨文件候选调用分别损失 68.17% 和 64.58%。Java 的前者更高，C++ 的后者更高。" style="width:100%;margin:0 auto">
+</picture>
+<figcaption style="font-size:.88em;line-height:1.65;margin-top:.65em">图 1　按语言汇总，每种语言 8 个项目。随机对照在每个项目内匹配预期删除的 token 数。柱长按调用次数计算。</figcaption>
+</figure>
 
-2. **课程学习是共识**：几乎所有模型都在训练过程中调整 data mix，而非固定比例
-   - Qwen2.5-Coder 三阶段：50% → 65% → 75% code
-   - Llama 4：训练后期提高 code 比例
-   - 这是 2024-2025 的标准做法
+随机过滤的预期损失已经达到 **64.58%**。目录规则额外带走约 **3.59 个百分点**的候选调用。再往下拆，Java 多损失约 8 个百分点，C++ 却少损失约 12 个百分点。这里的语言差异也混合了项目类型、目录习惯和调用匹配难度，不能直接拿来给整门语言定策略。
 
-3. **OpenCoder 是最佳入门参考**：完全开源的训练 pipeline、数据、中间 checkpoint，8B 模型打平 70B 级模型
+| 样本 | 删除的 token | 消失的跨文件调用 | 保留下来、却失去全部跨文件调用示例的定义 |
+|---|---:|---:|---:|
+| Python | 35.45% | 5,124 / 12,997 | 230 / 1,084 |
+| Java | 44.67% | 19,091 / 22,625 | 1,025 / 1,962 |
+| C++ | 57.26% | 2,437 / 3,477 | 27 / 290 |
+| 合计 | 44.26% | 26,652 / 39,099 | 1,282 / 3,336 |
 
----
+我更关心最后一列。一个接口被同一种写法调用了一百次，少看九十九次，模型还有机会看到一次用法。另一个接口只在单测里被调用一次，删掉那个文件，源码还在，示例已经没有了。这里的分母只包含**定义被保留、过滤前至少有一个跨文件候选调用点**的定义。每个定义只算一次。
 
-## 二、核心数据集（原材料）
+### 把 testing 也加进去，会怎样？
 
-| 数据集 | 规模 | 来源 | 亮点 |
-|--------|------|------|------|
-| **The Stack v2** (BigCode) | ~6.4T tokens, 600+ 语言 | GitHub 按许可证过滤 | 2024-2025 code 预训练事实标准 |
-| **Dolma-v2** (Ai2) | 数T tokens, 含 code 子集 | Web + GitHub + StackOverflow | 完全开源，OLMo/Tülu 家族基座 |
-| **FineWeb-Edu v1.1** (HF) | ~1.3T tokens | CommonCrawl 教育质量过滤 | 教育解释类文本提升 code reasoning |
-| **RedPajama-V2** (Together) | 30T+ tokens | 84 个 CommonCrawl dump | 含 code 子集，per-document 质量标注 |
-| **Cosmopedia-v2** (Ai2) | 合成数据 | LLM 生成 | 含合成 code 数据 |
+在 pytest 8.3.4 里，第一版规则只删去 285 个 token。它的测试大量放在 `testing/` 下。把这一个目录名加入规则，删去的 token 变成 433,208 个，5,965 个跨文件候选调用点有 4,392 个消失。24 个项目合计的 token 删除比例也从 44.26% 变成 51.05%。
 
----
+这解释了为什么只记录“去掉测试文件”很难复现实验。规则写法、仓库清单和版本都可能改变结论。按项目等权平均，第一版规则下失去全部跨文件示例的定义占 30.99%。把定义汇总后再除，得到 38.43%。大型项目对后一种统计的影响更大。
 
-## 三、代码预训练数据管线关键环节
+<details markdown="1">
+<summary>下载逐仓库记录，复算图 1，检查匹配误差</summary>
 
-### 3.1 去重 (Deduplication)
+下载[统计脚本](../assets/code-pretrain/audit.py)、[固定输入包](../assets/code-data/reproduction.zip)和[两种规则的 48 行结果](../assets/code-pretrain/counts.csv)。脚本只用 Python 标准库，直接读压缩包内的图数据。保存为 `audit.py` 和 `reproduction.zip` 后运行
 
-业界共识从「能去就去」转向**结构感知的精准去重**：
-
-| 方法 | 代表 | 优势 | 风险 |
-|------|------|------|------|
-| 精确匹配 + MinHash-LSH | StarCoder2, DeepSeek-Coder-V2 | 标准做法，成熟 | 无法识别语义相似但文本不同的代码 |
-| 语义级去重 | CodeBERT/UniXcoder embedding | 比文本匹配更精准 | 计算成本高 |
-| 结构感知去重 | 保留功能不同但文本相似的变体 | 不丢失有价值模式 | 实现复杂 |
-
-**关键发现（2025 共识）：** 过度去重会移除有价值的长尾代码模式，降低模型在 edge case 上的表现。推荐**轻度去重 + 结构保留**策略。
-
-### 3.2 质量过滤 (Quality Filtering)
-
-| 策略 | 方法 | 评价 |
-|------|------|------|
-| 规则+启发式 | 文件大小、字符比率、AST 解析成功率 | 基础且有效 |
-| 学习型评分 | fastText 分类器、LLM-as-judge、perplexity-based | 更精细但有计算成本 |
-| 复合评分 | 规则 + perplexity + AST 组合 | 单一过滤器不如组合 |
-
-**2025 核心反转：** 多篇论文发现「最小过滤（只删明显损坏文件）」在某些场景下比「重度过滤」效果更好，取决于总数据量。**宁可多留，不要过度清洗。**
-
-### 3.3 数据混合比例 (Data Mixing)
-
-#### Qwen2.5-Coder 的三阶段课程学习（详细参考）
-
-| 阶段 | Tokens | Code | Math | General Text |
-|------|--------|------|------|-------------|
-| Stage 1 | 前 2T | ~50% | ~25% | ~25% |
-| Stage 2 | 中 2T | ~65% | ~15% | ~20% |
-| Stage 3 | 后 1.5T | ~75% | ~10% | ~15% |
-
-- 580+ 编程语言，Python ~25%, JavaScript ~15%, Java ~12%, C/C++ ~10%
-- 继续 pretrain 自 Qwen2.5 base（非从零训练）
-
-#### Llama 4 的分阶段课程学习
-
-| 模型 | 总 Tokens | Code 占比 | 对比前代 |
-|------|----------|----------|---------|
-| Llama 3.1 | ~15T | ~20% | 基线 |
-| Llama 4 Scout | ~10T | ~35% | +15pp |
-| Llama 4 Maverick | ~25T | ~45%（后期更高）| Code 成为最大类别 |
-
-**参考来源：**
-- Llama 4 技术报告: [arXiv 2601.11659](https://arxiv.org/abs/2601.11659)（注：已被 Meta 撤回）
-- [Sebastian Raschka 博客](https://sebastianraschka.com/blog/) — LLM 训练细节分析的最佳独立来源
-
-### 3.4 污染审计 (Decontamination)
-
-> 这是任何 code 预训练的**必修课**，必须在去重/过滤之后单独做。
-
-- 超过 60% 的主流 code benchmark（HumanEval, MBPP 等）在主要 code 语料库中存在显著污染
-- 必须在去重/过滤**之后**单独做 benchmark leakage 检测
-- 参考论文：*Contamination in Code LLM Benchmarks: A Systematic Audit* (2025)
-
----
-
-## 四、Repo 级别与长文预训练（Midtrain）
-
-### 4.1 Repo 级别上下文
-
-| 模型 | 总 Tokens | Repo 级特性 | 亮点 |
-|------|----------|------------|------|
-| DeepSeek-Coder-V2 | 6T | 强 repo 级结构保留 | MoE, 21B active / 236B total, 128K context |
-| Qwen2.5-Coder | 5.5T+ | repo 级结构化数据 | 融合 reasoning/math，长文能力强 |
-| StarCoder2 | 4.3T | 部分 repo 结构 | 开源标杆，多机构协作 |
-
-### 4.2 长上下文扩展（Midtrain 阶段）
-
-当前主流做法是在 midtrain 阶段做 **progressive context extension**：
-
-| 方法 | 核心思路 | 支持长度 | 代表 |
-|------|---------|---------|------|
-| NTK-aware RoPE scaling | 修改 RoPE base frequency | 32K-128K | 大多数模型 |
-| YaRN | NTK + attention temperature 调整 | 128K | - |
-| Progressive Extension | 多阶段逐步增长 context length | 256K | 当前最佳实践 |
-| ReRoPE | 回溯式 RoPE | 128K | 新方法 |
-| FluidRoPE | 自适应 base frequency | 4K-200K | 自适应方案 |
-
-**最佳实践：**
-1. **Midtrain 阶段**（而非 post-training）是做 context extension 的首选
-2. **Progressive/incremental scaling** 比一次性扩展更稳定
-3. 用 **repo 级别的真实代码**（跨文件依赖）作为长文训练数据，而非 padding
-4. 参考 CodeLongBench 做长文能力评测
-
----
-
-## 五、Scaling Laws 与训练阶段交互（重要新方向）
-
-### 5.1 Code 专用 Scaling Laws
-
-Code 模型的 scaling law 与 NLP 模型有显著差异：
-
-| 发现 | 说明 |
-|------|------|
-| Diminishing returns 更早出现 | 同样算力下，code 模型比 NLP 模型更早触及瓶颈 |
-| **质量 > 数量** | 500B 精选 tokens 可匹敌 2T+ 未经筛选的 tokens |
-| 最优 data mix 随模型规模变化 | 大模型需要更多 code，小模型需要更多 general text |
-| 合成 code 数据有安全上限 | ~15% 比例，超过引入分布偏移 |
-
-### 5.2 编程语言多样性的 Scaling Law
-
-**必读：** *Scaling Laws for Code: Every Programming Language Matters* ([2506.16327](https://arxiv.org/abs/2506.16327), 中国人民大学, 2025.06)
-
-核心发现：
-- **多语言预训练始终优于单语言预训练**
-- 新增语言的收益呈**对数递减**
-- **语言相似性**是关键因素 — 添加相似语言（如 Java+Kotlin）的收益高于添加不相关语言
-- 对制定 code data mixing 策略有直接指导意义
-
-### 5.3 Pre-training、Mid-training、RL 的交互
-
-**必读：** *On the Interplay of Pre-Training, Mid-Training, and RL on Reasoning Language Models* ([2507.14320](https://arxiv.org/abs/2507.14320), 浙大 & 阿里巴巴, 2025.07)
-
-核心发现：
-- 三个训练阶段（pre-training → mid-training/SFT → RL）的**数据质量与组成**显著影响最终推理能力
-- Mid-training 阶段的 reasoning data 质量比数量更重要
-- RL 可以弥补 pre-training 的不足，但**无法完全替代**高质量的 pre-training 数据
-- 对设计 code+reasoning 模型的训练 pipeline 有直接参考价值
-
-### 5.4 通过持续预训练 Scaling Agent
-
-**必读：** *Scaling Agents via Continual Pre-training* ([2506.03318](https://arxiv.org/abs/2506.03318), 清华 & 微软, 2025.06)
-
-核心发现：
-- 提出 **AgentCPT** 框架，在 base LM 上持续预训练大规模 agent 轨迹数据
-- 在 WebArena、SWE-bench Verified、TAU-bench 上达到开源 SOTA
-- **数据量和计算量的 scaling 都可预测**
-- 对 code agent 能力的训练有直接参考价值
-
----
-
-## 六、Code 新范式探索
-
-### 6.1 Code World Models（代码世界模型）
-
-**必读：** *CWM: An Open-Weights LLM for Research on Code Generation with World Models* ([2506.04566](https://arxiv.org/abs/2506.04566), Google DeepMind, 2025.06)
-
-核心思路：
-- 训练 LLM **模拟代码执行**，生成 Python 程序的逐 token 执行轨迹
-- 在 CRUXEval、MBPP-Exec、HumanEval-Exec 上达到 SOTA
-- 超越远大于自己的模型
-- 代表了 code 模型的新方向：从「生成代码」到「理解代码执行过程」
-
-### 6.2 Project 级代码补全的预训练
-
-**必读：** *On Pretraining for Project-Level Code Completion* ([2504.02220](https://arxiv.org/abs/2504.02220), 南京大学, 2025.04)
-
-核心思路：
-- 提出 **RepoCoder-2.0**，聚焦 project 级跨文件代码补全的预训练方法论
-- 研究如何在预训练阶段有效组织跨文件上下文
-- 对 repo 级 code 模型的数据组织有直接指导意义
-
----
-
-## 七、必读论文清单
-
-### Tier 1：必读（做 code 预训练前必须了解）
-
-| # | 论文 | 链接 | 核心价值 |
-|---|------|------|---------|
-| 1 | **StarCoder2** (BigCode) | [2402.19173](https://arxiv.org/abs/2402.19173) | The Stack v2 数据管线全流程，事实标准 |
-| 2 | **DeepSeek-Coder-V2** | [2405.04448](https://arxiv.org/abs/2405.04448) | 6T tokens, repo 级结构, MoE + code 预训练范式 |
-| 3 | **OpenCoder** | [2411.06485](https://arxiv.org/abs/2411.06485) | 完全可复现的开源 cookbook，8B 打平 70B |
-| 4 | **Qwen2.5-Coder** 技术报告 | [2412.14586](https://arxiv.org/abs/2412.14586) | 三阶段课程学习，code+math+text 融合 |
-| 5 | **The Llama 4 Herd** (Meta) | [2601.11659](https://arxiv.org/abs/2601.11659) | Code 45% 混合比例, 分阶段课程学习（已撤回） |
-
-### Tier 2：重要（最新进展 & 训练策略）
-
-| # | 论文 | 链接 | 核心价值 |
-|---|------|------|---------|
-| 6 | **CodeGeeX4** (GLM/智谱) | [2505.17448](https://arxiv.org/abs/2505.17448) | 统一预训练 code+math+text，9B 达 SOTA |
-| 7 | **Kimi K2** (Moonshot) | [2507.02847](https://arxiv.org/abs/2507.02847) | 1T MoE, 合成数据驱动, agent 能力 |
-| 8 | **Scaling Laws for Code: Every Programming Language Matters** | [2506.16327](https://arxiv.org/abs/2506.16327) | 编程语言多样性 scaling law，多语言 vs 单语言 |
-| 9 | **On the Interplay of Pre-Training, Mid-Training, and RL** | [2507.14320](https://arxiv.org/abs/2507.14320) | 三阶段训练交互，数据质量 > 数量 |
-| 10 | **Scaling Agents via Continual Pre-training** | [2506.03318](https://arxiv.org/abs/2506.03318) | AgentCPT 框架，持续预训练 scaling agent |
-
-### Tier 3：前沿探索（新方向）
-
-| # | 论文 | 链接 | 核心价值 |
-|---|------|------|---------|
-| 11 | **CWM: Code World Models** (DeepMind) | [2506.04566](https://arxiv.org/abs/2506.04566) | 代码执行模拟，新范式 |
-| 12 | **On Pretraining for Project-Level Code Completion** (NJU) | [2504.02220](https://arxiv.org/abs/2504.02220) | Repo 级跨文件补全预训练 |
-| 13 | **MiniMax-01** | [2503.21404](https://arxiv.org/abs/2503.21404) | 混合注意力，400 万 context |
-| 14 | **CodeMixer: Data Mixing Strategies** | - | 系统 data mixing 策略研究 |
-| 15 | **Contamination in Code LLM Benchmarks: A Systematic Audit** | - | Benchmark 污染审计 |
-
-### Tier 4：背景 Survey
-
-| # | 论文 | 核心价值 |
-|---|------|---------|
-| 16 | **A Survey on Data Selection for Language Models** (2025) | 数据选择全景 |
-| 17 | **Code LLMs: A Comprehensive Survey** (2025) | Code LLM 全生命周期 survey |
-| 18 | **Data Curation for LLMs: A Comprehensive Survey** (2025) | 数据优化综合 survey，含 code case study |
-
----
-
-## 八、实操建议
-
-### 数据管线
-1. **先读 OpenCoder + Qwen2.5-Coder** — OpenCoder 给完全可复现的 pipeline，Qwen 给三阶段课程学习细节
-2. **Decontamination 是第一步不是最后一步** — 先排除 benchmark leakage 再谈优化
-3. **从「轻度过滤」开始**，不要一上来就重度清洗 — 2025 年的共识是宁可多留
-4. **分阶段课程学习**：训练后期提高 code 比例，这是业界标准做法
-
-### Repo 级 & 长文
-5. **Repo 级别的数据组织**是 code 模型的核心竞争力，参考 *On Pretraining for Project-Level Code Completion*
-6. **Midtrain 阶段做 progressive context extension**，用真实 repo 代码而非 padding
-
-### Scaling & 新方向
-7. 关注 **code 专用 scaling law**（*Every Programming Language Matters*），不要直接套用 Chinchilla
-8. 读 *Interplay of Pre-Training, Mid-Training, and RL* 理解训练阶段间的交互
-9. 关注 **CWM 世界模型**方向 — 从生成代码到理解执行
-
-### 路线图建议
-```
-入门（1-2 天）: StarCoder2 → OpenCoder（建立 pipeline 直觉）
-核心（3-5 天）: Qwen2.5-Coder → DeepSeek-Coder-V2 → CodeGeeX4（掌握课程学习 + 混合策略）
-进阶（1 周）  : Every Programming Language Matters → Interplay 论文 → AgentCPT（理解 scaling + 阶段交互）
-前沿          : CWM → Project-Level Pretraining（探索新方向）
+```bash
+python3 audit.py reproduction.zip > counts.csv
 ```
 
----
+输入包沿用[代码组织一文](code-data-and-intelligence.html)的文件清单和版本。Python、Java、C++ 各 8 个仓库。原脚本剔除了部分第三方目录、大文件和无法解析的文件，按代码片段分别用 `cl100k_base` 计数。本文从保留下来的 15,688,405 个 token 出发，第一版删除 6,942,907 个。
 
-## 参考资料
+原图用 Tree-sitter 提取调用名，在同一仓库只找到一个同名定义时才连边。本次在**过滤前**固定这张图，剔除同文件调用，检查过滤后两端是否都在。重复调用按位置计数。动态分派、重载、同名外部函数和别名都可能造成误配或漏配，匹配也没有验证一条测试是否真的执行。所有比例只描述这批图上的候选关系。
 
-### 技术报告
-- [StarCoder2](https://arxiv.org/abs/2402.19173) | [DeepSeek-Coder-V2](https://arxiv.org/abs/2405.04448) | [OpenCoder](https://arxiv.org/abs/2411.06485)
-- [Qwen2.5-Coder](https://arxiv.org/abs/2412.14586) | [CodeGeeX4](https://arxiv.org/abs/2505.17448) | [Llama 4](https://arxiv.org/abs/2601.11659)
-- [Kimi K2](https://arxiv.org/abs/2507.02847) | [MiniMax-01](https://arxiv.org/abs/2503.21404)
+目录规则忽略大小写，按目录分量完整匹配。扩展规则仅多加 `testing`。图 1 采用第一版，CSV 的 `directory` 与 `expanded` 分别对应两版。脚本也会打印下文 Qwen 表格的复算结果。
 
-### 关键研究论文
-- [Scaling Laws for Code: Every Programming Language Matters](https://arxiv.org/abs/2506.16327)
-- [On the Interplay of Pre-Training, Mid-Training, and RL](https://arxiv.org/abs/2507.14320)
-- [Scaling Agents via Continual Pre-training](https://arxiv.org/abs/2506.03318)
-- [CWM: Code World Models](https://arxiv.org/abs/2506.04566)
-- [On Pretraining for Project-Level Code Completion](https://arxiv.org/abs/2504.02220)
+</details>
 
-### 数据集
-- [The Stack v2 & StarCoder2](https://huggingface.co/bigcode/starcoder2) | [Dolma](https://github.com/allenai/dolma)
-- [FineWeb-Edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu) | [BigCode Project](https://github.com/bigcode-project)
+**还不能据此说代码能力下降了 3.59 个百分点。** 这次测量停在数据侧。调用和定义即使都留下，也未必会落进同一个训练窗口。下一步要看实际拼接，再看模型是否学会。
 
-### 分析博客
-- [Sebastian Raschka 博客](https://sebastianraschka.com/blog/) — LLM 训练细节分析的最佳独立来源
+## 留下更多代码，为什么反而可能学得更少？
+
+保住调用关系，一个容易想到的办法是按整个仓库去重。代价在于，同一个库被复制到很多不同项目后，仓库整体看起来不同，内部的大段实现却可能完全一样。
+
+[OpenCoder 第 6.1 节、表 9 和图 8](https://arxiv.org/html/2411.04905v1#S6.SS1)给出了一组直接对照。团队从 RefineCode 的 Python 语料出发，在文件级去重后留下 32.74B token，仓库级去重后留下 99.47B。后者接近前者的三倍。两组 1.5B 模型的 HumanEval、MBPP 曲线却是文件级去重一组更好。作者在仓库级结果中仍找到约 52B token 对应的文件与另一文件逐字符相同。
+
+同一报告还有两个容易被忽略的结果。
+
+- [第 6.3 节](https://arxiv.org/html/2411.04905v1#S6.SS3)比较是否只保留至少 5 颗星的仓库。按星数过滤的一组训练 loss 更低，下游表现反而更差。换了训练分布，两个训练 loss 所度量的题目难度也变了。
+- [第 6.2 节](https://arxiv.org/html/2411.04905v1#S6.SS2)在退火阶段同时移除了算法语料和合成数据，性能下降。一次拿掉两类数据，只能说明这组改动的影响。想知道合成数据单独贡献多少，还要把算法语料固定住。
+
+我会把“内容出现几次”和“文件与谁一起出现”分开处理。先为相同文件建立一个内容条目，保留每个仓库的路径和引用。组装训练样本时，可以限制公共库反复成为预测目标的次数，同时允许它作为不同调用点的上下文。这样做还需要支付上下文 token 的计算成本，是否值得，要通过等预算实验决定。
+
+## 报告里写了 6T，模型到底读了多少代码？
+
+把训练量和语料规模混在一起，容易误判下一步该继续收集，还是调整采样。下面从三份公开报告里各取一组能对上分母的数字。
+
+| 报告与定位 | 训练阶段和实际读入 | 能核对的语料信息 |
+|---|---|---|
+| [StarCoder2 表 7、第 6.3 节](https://arxiv.org/pdf/2402.19173#page=21) | 3B、7B、15B 基础阶段各读 3.1T、3.5T、4.1T。长上下文阶段各追加 200B | 基础阶段各约 4.98、5.31、4.49 轮。还包含 PR、Notebook 和文档 |
+| [DeepSeek-Coder-V2 第 2、3 节](https://arxiv.org/html/2406.11931v1) | 从已训练 4.2T 的中间检查点继续训练 6T，累计 10.2T | 新阶段源码、数学、自然语言占 60%、10%、30%。另披露来自 GitHub 与 Common Crawl 的约 1.17T 代码相关语料 |
+| [Qwen2.5-Coder 第 3.1、3.2 节](https://arxiv.org/html/2409.12186v2#S3) | 文件级 5.2T，仓库级约 300B，之后做指令微调 | 代码数据含文本与代码关联材料、合成内容等。各阶段独立去重后的语料量没有在这里完整列出 |
+
+以 DeepSeek-Coder-V2 为例。按照新增训练量和配方，源码累计读入约为 **6T × 60% = 3.6T**。如果用 10.2T 作分母，就顺便假定前 4.2T 也采用相同的代码配方。若再用 3.6T 除以 1.17T，得到约 3.08。即使语料范围与分词完全对齐，这个商也只是整体读入与存量之比，无法说明某一份文件出现过几次。
+
+更有用的是报告里的[表 1](https://arxiv.org/html/2406.11931v1#S2.T1)。这是单独做的 1B 模型对照，和最终发布的大模型要分开读。
+
+| 1B 模型条件 | Python | Bash | JavaScript | 八种语言平均 | MBPP |
+|---|---:|---:|---:|---:|---:|
+| 旧语料，1T | 30.5 | 9.5 | 28.6 | 26.7 | 44.6 |
+| 新语料，1T | 36.0 | 6.3 | 38.5 | 31.2 | 49.0 |
+| 新语料，2T | 37.2 | 12.0 | 32.9 | 32.0 | 54.0 |
+
+表中单位为百分数。前两行比较同样训练量下替换整套语料的结果，均值提高 4.5 个百分点，Bash 下降 3.2 个百分点。后两行看同一套新语料继续训练，Bash 回升了，JavaScript 又掉了 5.6 个百分点。只保留平均值，两个需要查样本的问题都消失了。
+
+## 代码占比越高，代码能力越强吗？
+
+[Qwen2.5-Coder v2 的表 3](https://arxiv.org/pdf/2409.12186v2#page=6)比较了 7B 模型的三种数据混合方案。先只看比例记载一致的两组。
+
+| 代码 / 文本 / 数学 | Common | BCB | MATH | GSM8K | MMLU | CEval | HellaSwag |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 100 / 0 / 0 | 49.8 | 40.3 | 10.3 | 23.8 | 42.8 | 35.9 | 58.3 |
+| 70 / 20 / 10 | 48.3 | 38.3 | 33.2 | 64.5 | 62.9 | 64.0 | 73.5 |
+
+按原表 Coding 下的两列等权算，纯代码为 45.05，混合配方为 43.30。把七列都等权算，结果变成 37.3 和 55.0，排序反转。团队最终采用 70 / 20 / 10。若读者关心的是两项代码成绩，和关心综合能力的人完全可能作出不同选择。
+
+复算时有两处值得保留在表注里。纯代码行原表的 Average 印为 31.3，七个展示值的算术平均为 37.3。中间组在正文写作 85 / 10 / 5，表中却为 85 / 15 / 5，后者合计为 105。这里保留原始差异，不推测作者的本意。表 3 比较候选配方，真正的训练日程应查第 3.2 节。
+
+## 如果只能验证一次过滤策略
+
+回到开头。假设有人建议去掉测试，我会让这条规则和两个对照一起进入实验。
+
+| 组别 | 对测试文件的处理 | 要回答的问题 |
+|---|---|---|
+| 保留 | 沿用当前采样 | 现有训练配方的表现如何 |
+| 目录过滤 | 删除匹配目录，按约定的语言和仓库配额补足训练量 | 同样预算下，把测试换成其他材料值不值 |
+| 随机过滤 | 在每个仓库内匹配预期删除比例，多次抽取，用同样规则补足 | 目录选择本身带来多少额外变化 |
+
+配额不足的仓库要事先决定是重采样还是退出对照，并报告重复读入量。三组共享起点、分词、训练步数、拼接方式和目标掩码。评测项目与训练按仓库家族和时间切分，再检查题面、解法和测试是否泄漏。[Qwen2.5-Coder 第 5 节](https://arxiv.org/html/2409.12186v2#S5)的词级 10-gram 检查可以作为一层筛查，重命名或改写后的相似解仍要另查。
+
+最有区分力的切片，是只在测试里出现过边界用法的接口。先在留出仓库中按这个条件标记题目，再分别测跨文件补全、边界测试生成和普通函数生成，保留逐题结果与多次运行的波动。如果目录组与随机组相近，我会优先追查覆盖面和重复率。如果目录组主要输在边界测试上，下一轮才值得专门保留这类用例。
+
+这也是我对“先删哪些文件”的回答。**先数一数，删掉这个文件后，有多少接口还剩下一条看得见的用法。** 这个数能决定先拿哪条过滤规则做实验，最终是否采用仍要由同预算的模型比较回答。
+
+*2026-12-29 修订。更正旧版文献与训练配比，撤去缺少依据的比例上限。本文新增仓库统计与表格复算，模型分数来自所引报告，最后的训练对照是实验设计。训练全流程另见[代码数据综述](code-data.html)。*

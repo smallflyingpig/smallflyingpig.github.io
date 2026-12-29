@@ -3,7 +3,11 @@ title: Scaling Managed Agents: Decoupling the Brain from the Hands
 date: 2026-02-01
 category: note
 tags: [智能体, 工程架构]
-excerpt: 解读 Managed Agents 的“脑手分离”架构，梳理推理、执行与会话状态的解耦方式，以及接口设计、故障恢复和凭证隔离。
+excerpt: 托管 Agent 把容器启动推迟到第一次工具调用后，用户为何更早看到输出？沿着同一条测试请求，区分会话恢复、沙箱重建与任务完成时间。
+cover: ../assets/covers/managed-agents.webp
+cover_alt: 紫色轨道和蓝色执行单元分置两侧，金色双线上的方块表示跨边界传递的消息。
+cover_width: 1774
+cover_height: 887
 ---
 
 # Scaling Managed Agents: Decoupling the Brain from the Hands
@@ -12,8 +16,8 @@ excerpt: 解读 Managed Agents 的“脑手分离”架构，梳理推理、执�
 - **标题**: Scaling Managed Agents: Decoupling the Brain from the Hands
 - **作者**: Lance Martin, Gabe Cemaj, Michael Cohen
 - **机构**: Anthropic
-- **发表时间**: 2026年2月4日
-- **论文链接**: https://www.anthropic.com/engineering/managed-agents
+- 本站日期按旧笔记的归档月份保留。Anthropic [工程原文](https://www.anthropic.com/research/managed-agents)发布于 2026 年 4 月 8 日。
+- 2026 年 12 月 29 日复核了原文日期、凭证隔离的范围和首 token 延迟的口径。下文的接口写法沿用工程文章中的示意，具体调用请查文末的产品文档。
 
 ## 一、研究背景与动机
 
@@ -27,9 +31,9 @@ Agent 系统设计中存在一个反复出现的核心问题：**Harness（控�
 
 1. **提出"脑手分离"架构范式**：将 Agent 的 Brain（推理）、Hands（执行）、Session（状态）解耦为独立接口，各组件可独立替换和故障恢复
 2. **设计面向未来的稳定接口**：借鉴操作系统虚拟化硬件的思路（process、file 抽象），定义了 Session、Harness、Sandbox 三大抽象，使其能适应未知模型的未来需求
-3. **实现凭证隔离的安全边界**：通过 Auth-bundled-with-resources 和 Vault-stored credentials 两种模式，确保 Agent 永远不直接接触敏感凭证
-4. **将 Session 作为外部上下文对象**：突破上下文窗口限制，Session Log 作为持久化的上下文对象，支持灵活的位置切片查询
-5. **验证多脑多手的扩展性**：解耦后 p50 TTFT 降低约 60%，p95 TTFT 降低超过 90%
+3. **实现凭证隔离的安全边界**：通过 Auth-bundled-with-resources 和 Vault-stored credentials 两种模式，让 Git 与 MCP 的调用路径不必把长期访问令牌交给模型
+4. **将 Session 作为外部上下文对象**：把历史事件保存在模型窗口之外，按位置检索当前需要的片段
+5. **报告首 token 延迟变化**：解耦后 p50 TTFT 降低约 60%，p95 TTFT 降低超过 90%
 
 ## 三、方法详解
 
@@ -52,7 +56,7 @@ Managed Agents 将同样的模式应用于 Agent 组件虚拟化：
 **初始架构（单容器耦合）**：Session、Harness、Sandbox 全部运行在一个容器中。优势是直接系统调用，无需服务边界设计；但形成了"宠物"——一个不可丢失的手工照料实例。
 
 **问题**：
-- 容器故障 = Session 丢失，无响应容器需要人工修复
+- 会话依赖原容器存活，无响应容器可能需要人工修复
 - 调试几乎不可能——只有 WebSocket 事件流，无法定位故障位置
 - 基础设施锁定——需要访问 VPC 的客户必须网络对等或自行运行 Harness
 
@@ -71,7 +75,7 @@ Harness 本身也变成了"牲畜"。由于 Session Log 驻留在 Harness 之外
 - `getSession(id)` — 检索事件日志
 - `emitEvent(id, event)` — 在 Agent 循环中持久记录事件
 
-Harness 从最后一个事件恢复执行。
+新的 Harness 依据已持久化的事件重新构造上下文。如果上一条命令已经执行但结果没有写入日志，恢复时仍需核实文件和外部系统的状态。
 
 ### 3.5 安全边界：凭证隔离
 
@@ -109,7 +113,7 @@ Managed Agents 中，**Session Log 作为持久化的上下文对象存在于上
 - Harness 不知道 Sandbox 是"容器、手机还是 Pokémon 模拟器"
 - Brain 之间可互相转移 Hands
 
-## 四、实验设计与结果
+## 四、原文报告的延迟和架构变化
 
 ### 性能优化结果
 
@@ -129,13 +133,11 @@ Managed Agents 中，**Session Log 作为持久化的上下文对象存在于上
 | 扩展模式 | 单实例瓶颈 | 多脑多手弹性扩展 |
 | TTFT 开销 | 全量容器启动成本 | 按需供给、即时推理 |
 
-## 五、关键创新点
+## 五、换成独立组件后，哪些问题还在？
 
-1. **"脑手分离"架构范式**：借鉴操作系统虚拟化思路，将 Agent 分解为 Session/Harness/Sandbox 三大抽象接口，实现面向未来模型能力的架构弹性
-2. **Harness 无状态化**：Harness 作为无状态的"牲畜"，通过 Session Log 持久化实现故障恢复，彻底解决了单点故障问题
-3. **Session Log 作为外部上下文对象**：突破了上下文窗口的硬限制，将上下文管理从"不可逆裁剪"转变为"可编程查询"
-4. **凭证隔离的安全设计**：Auth-bundled-with-resources + Vault proxy 双模式，从架构层面消除了 Prompt 注入窃取凭证的风险
-5. **统一工具接口**：`execute(name, input) → string` 的极简抽象，使 Harness 对底层执行环境完全无感知，实现了真正的可替换性
+- **故障恢复。** 替换执行进程依赖会话日志可读。存储服务故障、事件漏写和重复执行仍要各自处理。
+- **上下文容量。** 历史可以比窗口长，本次推理仍受模型容量约束。能否从日志里取回关键事件，会直接影响后续决策。
+- **凭证隔离。** 代理保管令牌可以降低凭证直接泄露的风险。已授权的操作仍可能被误用，具体工具还需要权限和审批检查。
 
 ## 六、局限性与未来工作
 
@@ -155,7 +157,7 @@ Managed Agents 中，**Session Log 作为持久化的上下文对象存在于上
 ## 七、个人思考
 
 ### 核心洞见
-这篇文章最深刻的洞见是：**Harness 编码的模型能力假设会过时**。这不是一个工程问题，而是一个架构哲学问题。当模型能力持续快速演进时，系统的设计必须面向"未知的未来"，而非"已知的现在"。这与操作系统设计中"为未写的程序而设计"的思路高度一致。
+用同一套 Harness 换模型时，我会先列出为了旧模型增加的补偿措施。比如为控制上下文长度而强制重置，对照一次重置前后的完成率、重复读取量和错误恢复情况，就能判断这段逻辑是否值得保留。
 
 ### 与相关工作的联系
 - 与微服务架构的"数据库每服务一个"原则类似，解耦的本质是消除共享状态带来的耦合
@@ -168,38 +170,18 @@ Managed Agents 中，**Session Log 作为持久化的上下文对象存在于上
 3. **安全从架构入手**：凭证隔离应作为架构约束而非补丁
 4. **面向扩展设计**：假设未来的模型比现在更强，系统不应因模型能力提升而产生冗余开销
 
-## 脑图结构
+## 首个 token 提前了，交付时间呢？
 
-```mermaid
-mindmap
-  root((Managed Agents))
-    设计哲学
-      为未知程序而设计
-      接口固执 实现开放
-      模型假设会过时
-    三大抽象
-      Session 追加日志
-      Harness 无状态循环
-      Sandbox 可替换执行环境
-    脑手分离
-      Harness离开容器
-      容器变牲畜
-      Harness自身无状态化
-    安全边界
-      Auth捆绑于资源
-      Vault存储凭证
-      代理模式隔离
-    上下文管理
-      Session Log外部上下文
-      getEvents位置切片
-      上下文管理推入Harness
-    多脑多手
-      p50 TTFT降低60%
-      p95 TTFT降低90%
-      统一execute接口
-```
+比较同一条“解释需求，如果有必要就运行测试”的请求。下表按[原文对按需启动容器的说明](https://www.anthropic.com/research/managed-agents)重排两条时序。
 
-> 💡 **提示**：可将上述 Mermaid 代码粘贴到 [Mermaid Live Editor](https://mermaid.live/) 或支持 Mermaid 的编辑器中查看
+| 观察点 | 先启动容器 | 按需准备沙箱 |
+|---|---|---|
+| 开始推理之前 | 等待包含控制循环的环境可用 | 拉取会话事件后可以开始推理 |
+| 发出第一段解释 | 已承担环境启动开销 | 可能还没有申请执行环境 |
+| 需要运行测试时 | 环境已经可用 | 此时可能需要等待容器 |
+| 完成请求 | 等待工具与模型后续处理 | 也要等待工具与模型后续处理 |
+
+文中 p50 和 p95 的下降指首 token 等待时间。要判断交付是否更快，可以把无需工具、立即调用工具、推理多轮后才调用工具的请求分开，同时记录首 token、首次工具结果和任务完成三个时间点。原文报告了两个分位数的相对变化，无法据此还原每条请求的耗时。
 
 ## 相关论文
 
@@ -213,5 +195,4 @@ mindmap
 
 - [Operating Systems: Three Easy Pieces](https://pages.cs.wisc.edu/~remzi/OSTEP/) — 操作系统虚拟化设计的经典参考
 - [Event Sourcing Pattern](https://martinfowler.com/eaaDev/EventSourcing.html) — 与 Session Log 设计思路一致
-- [Google Cloud：Best practices for operating containers](https://cloud.google.com/architecture/best-practices-for-operating-containers) — 可替换基础设施与容器运维实践
 - [Managed Agents Documentation](https://platform.claude.com/docs/en/managed-agents/overview) — Anthropic 官方文档

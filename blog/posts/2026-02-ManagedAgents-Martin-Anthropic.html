@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Scaling Managed Agents: Decoupling the Brain from the Hands - Jiguo Li</title>
-<meta name="description" content="解读 Managed Agents 的“脑手分离”架构，梳理推理、执行与会话状态的解耦方式，以及接口设计、故障恢复和凭证隔离。">
+<meta name="description" content="托管 Agent 把容器启动推迟到第一次工具调用后，用户为何更早看到输出？沿着同一条测试请求，区分会话恢复、沙箱重建与任务完成时间。">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&amp;family=Source+Serif+4:wght@600;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/main.css">
 <link rel="stylesheet" href="../../css/blog.css">
@@ -61,12 +61,12 @@ MathJax = {
 <li><a href="#37-多脑多手">3.7 多脑多手</a></li>
 </ul>
 </li>
-<li><a href="#四实验设计与结果">四、实验设计与结果</a><ul>
+<li><a href="#四原文报告的延迟和架构变化">四、原文报告的延迟和架构变化</a><ul>
 <li><a href="#性能优化结果">性能优化结果</a></li>
 <li><a href="#架构对比">架构对比</a></li>
 </ul>
 </li>
-<li><a href="#五关键创新点">五、关键创新点</a></li>
+<li><a href="#五换成独立组件后哪些问题还在">五、换成独立组件后，哪些问题还在？</a></li>
 <li><a href="#六局限性与未来工作">六、局限性与未来工作</a><ul>
 <li><a href="#文章未深入讨论的局限">文章未深入讨论的局限</a></li>
 <li><a href="#未来方向">未来方向</a></li>
@@ -78,7 +78,7 @@ MathJax = {
 <li><a href="#对-agent-系统设计的启示">对 Agent 系统设计的启示</a></li>
 </ul>
 </li>
-<li><a href="#脑图结构">脑图结构</a></li>
+<li><a href="#首个-token-提前了交付时间呢">首个 token 提前了，交付时间呢？</a></li>
 <li><a href="#相关论文">相关论文</a></li>
 <li><a href="#参考文献">参考文献</a></li>
 </ul>
@@ -90,14 +90,15 @@ MathJax = {
           <div class="blog-card-meta"><time class="blog-card-date" datetime="2026-02-01">2026-02-01</time><span class="blog-card-cat note">论文笔记</span></div>
           <div class="blog-card-tags"><span class="tag-item">智能体</span> <span class="tag-item">工程架构</span></div>
         </header>
+        <img class="blog-detail-cover" src="../assets/covers/managed-agents.webp" alt="紫色轨道和蓝色执行单元分置两侧，金色双线上的方块表示跨边界传递的消息。" width="1774" height="887" fetchpriority="high">
         <div class="math-render-warning" id="mathRenderWarning" role="status">公式组件加载失败，请刷新页面后重试。</div>
         <div class="blog-detail-body"><h2 id="基本信息">基本信息<a class="headerlink" href="#基本信息" title="本节链接">&para;</a></h2>
 <ul>
 <li><strong>标题</strong>: Scaling Managed Agents: Decoupling the Brain from the Hands</li>
 <li><strong>作者</strong>: Lance Martin, Gabe Cemaj, Michael Cohen</li>
 <li><strong>机构</strong>: Anthropic</li>
-<li><strong>发表时间</strong>: 2026年2月4日</li>
-<li><strong>论文链接</strong>: https://www.anthropic.com/engineering/managed-agents</li>
+<li>本站日期按旧笔记的归档月份保留。Anthropic <a href="https://www.anthropic.com/research/managed-agents">工程原文</a>发布于 2026 年 4 月 8 日。</li>
+<li>2026 年 12 月 29 日复核了原文日期、凭证隔离的范围和首 token 延迟的口径。下文的接口写法沿用工程文章中的示意，具体调用请查文末的产品文档。</li>
 </ul>
 <h2 id="一研究背景与动机">一、研究背景与动机<a class="headerlink" href="#一研究背景与动机" title="本节链接">&para;</a></h2>
 <p>Agent 系统设计中存在一个反复出现的核心问题：<strong>Harness（控制框架）会编码关于模型能力局限性的假设，而这些假设随着模型能力提升而过时（go stale）</strong>。</p>
@@ -107,9 +108,9 @@ MathJax = {
 <ol>
 <li><strong>提出"脑手分离"架构范式</strong>：将 Agent 的 Brain（推理）、Hands（执行）、Session（状态）解耦为独立接口，各组件可独立替换和故障恢复</li>
 <li><strong>设计面向未来的稳定接口</strong>：借鉴操作系统虚拟化硬件的思路（process、file 抽象），定义了 Session、Harness、Sandbox 三大抽象，使其能适应未知模型的未来需求</li>
-<li><strong>实现凭证隔离的安全边界</strong>：通过 Auth-bundled-with-resources 和 Vault-stored credentials 两种模式，确保 Agent 永远不直接接触敏感凭证</li>
-<li><strong>将 Session 作为外部上下文对象</strong>：突破上下文窗口限制，Session Log 作为持久化的上下文对象，支持灵活的位置切片查询</li>
-<li><strong>验证多脑多手的扩展性</strong>：解耦后 p50 TTFT 降低约 60%，p95 TTFT 降低超过 90%</li>
+<li><strong>实现凭证隔离的安全边界</strong>：通过 Auth-bundled-with-resources 和 Vault-stored credentials 两种模式，让 Git 与 MCP 的调用路径不必把长期访问令牌交给模型</li>
+<li><strong>将 Session 作为外部上下文对象</strong>：把历史事件保存在模型窗口之外，按位置检索当前需要的片段</li>
+<li><strong>报告首 token 延迟变化</strong>：解耦后 p50 TTFT 降低约 60%，p95 TTFT 降低超过 90%</li>
 </ol>
 <h2 id="三方法详解">三、方法详解<a class="headerlink" href="#三方法详解" title="本节链接">&para;</a></h2>
 <h3 id="31-设计哲学为未知的程序而设计">3.1 设计哲学：为未知的程序而设计<a class="headerlink" href="#31-设计哲学为未知的程序而设计" title="本节链接">&para;</a></h3>
@@ -145,7 +146,7 @@ MathJax = {
 <h3 id="32-从宠物到牲畜的架构演进">3.2 从"宠物"到"牲畜"的架构演进<a class="headerlink" href="#32-从宠物到牲畜的架构演进" title="本节链接">&para;</a></h3>
 <p><strong>初始架构（单容器耦合）</strong>：Session、Harness、Sandbox 全部运行在一个容器中。优势是直接系统调用，无需服务边界设计；但形成了"宠物"——一个不可丢失的手工照料实例。</p>
 <p><strong>问题</strong>：<br />
-- 容器故障 = Session 丢失，无响应容器需要人工修复<br />
+- 会话依赖原容器存活，无响应容器可能需要人工修复<br />
 - 调试几乎不可能——只有 WebSocket 事件流，无法定位故障位置<br />
 - 基础设施锁定——需要访问 VPC 的客户必须网络对等或自行运行 Harness</p>
 <p><strong>解耦架构</strong>：将 Brain、Hands、Session 分离为独立接口，各自可独立故障和替换。</p>
@@ -157,7 +158,7 @@ MathJax = {
 - <code>wake(sessionId)</code> — 重启一个新的 Harness<br />
 - <code>getSession(id)</code> — 检索事件日志<br />
 - <code>emitEvent(id, event)</code> — 在 Agent 循环中持久记录事件</p>
-<p>Harness 从最后一个事件恢复执行。</p>
+<p>新的 Harness 依据已持久化的事件重新构造上下文。如果上一条命令已经执行但结果没有写入日志，恢复时仍需核实文件和外部系统的状态。</p>
 <h3 id="35-安全边界凭证隔离">3.5 安全边界：凭证隔离<a class="headerlink" href="#35-安全边界凭证隔离" title="本节链接">&para;</a></h3>
 <p>耦合设计中，Claude 生成的不可信代码与凭证运行在同一容器中。Prompt 注入可诱导 Claude 读取自身环境变量，提取 Token 来生成无限制会话。</p>
 <p><strong>两种凭证隔离模式</strong>：</p>
@@ -185,7 +186,7 @@ MathJax = {
 - 统一接口 <code>execute(name, input) → string</code> 支持任何自定义工具、MCP Server 或 Anthropic 自有工具<br />
 - Harness 不知道 Sandbox 是"容器、手机还是 Pokémon 模拟器"<br />
 - Brain 之间可互相转移 Hands</p>
-<h2 id="四实验设计与结果">四、实验设计与结果<a class="headerlink" href="#四实验设计与结果" title="本节链接">&para;</a></h2>
+<h2 id="四原文报告的延迟和架构变化">四、原文报告的延迟和架构变化<a class="headerlink" href="#四原文报告的延迟和架构变化" title="本节链接">&para;</a></h2>
 <h3 id="性能优化结果">性能优化结果<a class="headerlink" href="#性能优化结果" title="本节链接">&para;</a></h3>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -247,14 +248,12 @@ MathJax = {
 </tr>
 </tbody>
 </table></div>
-<h2 id="五关键创新点">五、关键创新点<a class="headerlink" href="#五关键创新点" title="本节链接">&para;</a></h2>
-<ol>
-<li><strong>"脑手分离"架构范式</strong>：借鉴操作系统虚拟化思路，将 Agent 分解为 Session/Harness/Sandbox 三大抽象接口，实现面向未来模型能力的架构弹性</li>
-<li><strong>Harness 无状态化</strong>：Harness 作为无状态的"牲畜"，通过 Session Log 持久化实现故障恢复，彻底解决了单点故障问题</li>
-<li><strong>Session Log 作为外部上下文对象</strong>：突破了上下文窗口的硬限制，将上下文管理从"不可逆裁剪"转变为"可编程查询"</li>
-<li><strong>凭证隔离的安全设计</strong>：Auth-bundled-with-resources + Vault proxy 双模式，从架构层面消除了 Prompt 注入窃取凭证的风险</li>
-<li><strong>统一工具接口</strong>：<code>execute(name, input) → string</code> 的极简抽象，使 Harness 对底层执行环境完全无感知，实现了真正的可替换性</li>
-</ol>
+<h2 id="五换成独立组件后哪些问题还在">五、换成独立组件后，哪些问题还在？<a class="headerlink" href="#五换成独立组件后哪些问题还在" title="本节链接">&para;</a></h2>
+<ul>
+<li><strong>故障恢复。</strong> 替换执行进程依赖会话日志可读。存储服务故障、事件漏写和重复执行仍要各自处理。</li>
+<li><strong>上下文容量。</strong> 历史可以比窗口长，本次推理仍受模型容量约束。能否从日志里取回关键事件，会直接影响后续决策。</li>
+<li><strong>凭证隔离。</strong> 代理保管令牌可以降低凭证直接泄露的风险。已授权的操作仍可能被误用，具体工具还需要权限和审批检查。</li>
+</ul>
 <h2 id="六局限性与未来工作">六、局限性与未来工作<a class="headerlink" href="#六局限性与未来工作" title="本节链接">&para;</a></h2>
 <h3 id="文章未深入讨论的局限">文章未深入讨论的局限<a class="headerlink" href="#文章未深入讨论的局限" title="本节链接">&para;</a></h3>
 <ol>
@@ -271,7 +270,7 @@ MathJax = {
 </ol>
 <h2 id="七个人思考">七、个人思考<a class="headerlink" href="#七个人思考" title="本节链接">&para;</a></h2>
 <h3 id="核心洞见">核心洞见<a class="headerlink" href="#核心洞见" title="本节链接">&para;</a></h3>
-<p>这篇文章最深刻的洞见是：<strong>Harness 编码的模型能力假设会过时</strong>。这不是一个工程问题，而是一个架构哲学问题。当模型能力持续快速演进时，系统的设计必须面向"未知的未来"，而非"已知的现在"。这与操作系统设计中"为未写的程序而设计"的思路高度一致。</p>
+<p>用同一套 Harness 换模型时，我会先列出为了旧模型增加的补偿措施。比如为控制上下文长度而强制重置，对照一次重置前后的完成率、重复读取量和错误恢复情况，就能判断这段逻辑是否值得保留。</p>
 <h3 id="与相关工作的联系">与相关工作的联系<a class="headerlink" href="#与相关工作的联系" title="本节链接">&para;</a></h3>
 <ul>
 <li>与微服务架构的"数据库每服务一个"原则类似，解耦的本质是消除共享状态带来的耦合</li>
@@ -285,37 +284,40 @@ MathJax = {
 <li><strong>安全从架构入手</strong>：凭证隔离应作为架构约束而非补丁</li>
 <li><strong>面向扩展设计</strong>：假设未来的模型比现在更强，系统不应因模型能力提升而产生冗余开销</li>
 </ol>
-<h2 id="脑图结构">脑图结构<a class="headerlink" href="#脑图结构" title="本节链接">&para;</a></h2>
-<pre><code class="language-mermaid">mindmap
-  root((Managed Agents))
-    设计哲学
-      为未知程序而设计
-      接口固执 实现开放
-      模型假设会过时
-    三大抽象
-      Session 追加日志
-      Harness 无状态循环
-      Sandbox 可替换执行环境
-    脑手分离
-      Harness离开容器
-      容器变牲畜
-      Harness自身无状态化
-    安全边界
-      Auth捆绑于资源
-      Vault存储凭证
-      代理模式隔离
-    上下文管理
-      Session Log外部上下文
-      getEvents位置切片
-      上下文管理推入Harness
-    多脑多手
-      p50 TTFT降低60%
-      p95 TTFT降低90%
-      统一execute接口
-</code></pre>
-<blockquote>
-<p>💡 <strong>提示</strong>：可将上述 Mermaid 代码粘贴到 <a href="https://mermaid.live/">Mermaid Live Editor</a> 或支持 Mermaid 的编辑器中查看</p>
-</blockquote>
+<h2 id="首个-token-提前了交付时间呢">首个 token 提前了，交付时间呢？<a class="headerlink" href="#首个-token-提前了交付时间呢" title="本节链接">&para;</a></h2>
+<p>比较同一条“解释需求，如果有必要就运行测试”的请求。下表按<a href="https://www.anthropic.com/research/managed-agents">原文对按需启动容器的说明</a>重排两条时序。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>观察点</th>
+<th>先启动容器</th>
+<th>按需准备沙箱</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>开始推理之前</td>
+<td>等待包含控制循环的环境可用</td>
+<td>拉取会话事件后可以开始推理</td>
+</tr>
+<tr>
+<td>发出第一段解释</td>
+<td>已承担环境启动开销</td>
+<td>可能还没有申请执行环境</td>
+</tr>
+<tr>
+<td>需要运行测试时</td>
+<td>环境已经可用</td>
+<td>此时可能需要等待容器</td>
+</tr>
+<tr>
+<td>完成请求</td>
+<td>等待工具与模型后续处理</td>
+<td>也要等待工具与模型后续处理</td>
+</tr>
+</tbody>
+</table></div>
+<p>文中 p50 和 p95 的下降指首 token 等待时间。要判断交付是否更快，可以把无需工具、立即调用工具、推理多轮后才调用工具的请求分开，同时记录首 token、首次工具结果和任务完成三个时间点。原文报告了两个分位数的相对变化，无法据此还原每条请求的耗时。</p>
 <h2 id="相关论文">相关论文<a class="headerlink" href="#相关论文" title="本节链接">&para;</a></h2>
 <ul>
 <li><a href="https://arxiv.org/abs/2212.08073">Constitutional AI: Harmlessness from AI Feedback</a> — Anthropic 对齐方法论，Agent 安全的基础</li>
@@ -328,7 +330,6 @@ MathJax = {
 <ul>
 <li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">Operating Systems: Three Easy Pieces</a> — 操作系统虚拟化设计的经典参考</li>
 <li><a href="https://martinfowler.com/eaaDev/EventSourcing.html">Event Sourcing Pattern</a> — 与 Session Log 设计思路一致</li>
-<li><a href="https://cloud.google.com/architecture/best-practices-for-operating-containers">Google Cloud：Best practices for operating containers</a> — 可替换基础设施与容器运维实践</li>
 <li><a href="https://platform.claude.com/docs/en/managed-agents/overview">Managed Agents Documentation</a> — Anthropic 官方文档</li>
 </ul></div>
         <a href="../index.html" class="blog-back">← 返回博客列表</a>

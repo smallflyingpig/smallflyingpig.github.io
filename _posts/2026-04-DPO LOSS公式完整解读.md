@@ -1,187 +1,101 @@
 ---
-title: DPO LOSS公式完整解读
+title: DPO 损失下降，偏好回答的概率一定会上升吗？
 date: 2026-04-01
 category: longform
 tags: [强化学习, DPO]
-excerpt: 从符号含义和数值示例理解 DPO 损失，逐步推导偏好优化目标，并解释参考策略、概率比与温度参数的作用。
+excerpt: 让两条回答的概率一起下降，为什么损失还会变小？用一对偏好样本手算两种 β，推导归一化项如何抵消，再看训练日志里还该记什么。
+cover: ../assets/covers/dpo-loss.webp
+cover_alt: 蓝、橙两束点阵从相近的位置向下展开，橙色一束降得更多，终点间距拉大。
+cover_width: 1774
+cover_height: 887
 ---
 
-# DPO LOSS公式完整解读
+对同一个问题，两条回答的概率一起下降，DPO 损失还能变小吗？先把它算出来。这个反例也解释了为什么训练日志里最好分开记录两条回答的 log probability。
 
-## 一、公式
+## 一对回答贡献多少损失
 
-$$\mathcal{L}_{DPO} = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma \left( \beta \log \frac{\pi_\theta(y_w|x)}{\pi_{ref}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{ref}(y_l|x)} \right) \right]$$
+给定输入 $x$，标注者更喜欢 $y_w$，另一条回答记为 $y_l$。用 $\pi_\theta$ 表示当前策略，$\pi_{\mathrm{ref}}$ 表示固定的参考策略。下文用自然对数，$\beta>0$。
 
-## 二、符号说明
+把 [DPO 论文式 7](https://arxiv.org/pdf/2305.18290#page=4) 拆成两步。先计算一条完整回答相对参考模型的对数概率变化。
 
-| 符号 | 含义 |
-|------|------|
-| $x$ | 用户输入（prompt） |
-| $y_w$ | 偏好回复（chosen / winner） |
-| $y_l$ | 非偏好回复（rejected / loser） |
-| $\pi_\theta$ | 当前策略（正在优化的模型） |
-| $\pi_{ref}$ | 参考策略（SFT 模型，固定不变） |
-| $\sigma(\cdot)$ | Sigmoid 函数 $\frac{1}{1+e^{-x}}$ |
-| $\beta$ | 温度参数，控制 KL 约束强度 |
+$$s(y)=\log\frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}$$
 
-## 三、直观理解
+再比较两条回答，令 $\Delta=s(y_w)-s(y_l)$。单对偏好样本的负对数似然为
 
-### 简化为三个关键部分
+$$\ell=-\log\sigma(\beta\Delta)$$
 
-```
-损失 = -log(sigmoid( 偏好回复的提升  -  非偏好回复的提升 ))
-                         ↑                      ↑
-                    想让它大                想让它小
-```
+$$\ell=\log(1+\exp(-\beta\Delta))$$
 
-### 符号含义对照
+这里 $\sigma$ 是 sigmoid 函数。训练时把样本损失取平均。固定 $\beta$ 后，单个样本的损失随 $\Delta$ 增大而下降。把两个对数合并，就能看出 $\Delta$ 比较的是当前策略与参考策略各自的**两条回答的概率比**。
 
-| 符号 | 直观含义 |
-|------|----------|
-| $\log \frac{\pi_\theta(y_w)}{\pi_{ref}(y_w)}$ | 偏好回复的概率提升了多少 |
-| $\log \frac{\pi_\theta(y_l)}{\pi_{ref}(y_l)}$ | 非偏好回复的概率提升了多少 |
-| 两者相减 | 偏好回复比非偏好回复"好多少" |
-| $\sigma(\cdot)$ | 把差异映射到 [0,1] 区间 |
-| $-\log(\cdot)$ | 让括号内越大越好 |
+## 两条概率都下跌，损失也能下降
 
-### 优化目标
+参考模型把 0.3 的概率给偏好回答，把 0.5 给另一回答，其余回答合计占 0.2。下面构造四组值，把所有其他回答合在一列，以便检查每行之和。
 
-**最小化损失 = 最大化括号内值 = 让偏好回复概率 ↑，非偏好回复概率 ↓**
+| 偏好回答 | 另一回答 | 其他回答 | β | Δ | 单对损失 |
+|---:|---:|---:|---:|---:|---:|
+| 0.3 | 0.5 | 0.2 | 1 | 0 | 0.693147 |
+| 0.5 | 0.3 | 0.2 | 1 | 1.021651 | 0.307485 |
+| 0.5 | 0.3 | 0.2 | 0.1 | 1.021651 | 0.643369 |
+| 0.2 | 0.1 | 0.7 | 1 | 1.203973 | 0.262364 |
 
-```
-初始状态:
-  P(偏好回复) = 30%     P(非偏好回复) = 50%
+第二行把两条回答的概率互换。代入未舍入的数值，
 
-优化后:
-  P(偏好回复) = 50% ↑   P(非偏好回复) = 30% ↓
+$$\Delta=2\log(5/3)$$
+
+$$\ell=\log(1+9/25)\approx0.307485$$
+
+再看最后一行。偏好回答的概率从 0.3 降到 0.2，另一条从 0.5 降到 0.1。两者之比从 0.6 升到 2。相对优势增加得比第二行还多，损失也更小。**单看损失，分辨不出多出的概率质量去了哪里。**
+
+```python
+from math import exp, log, log1p
+
+for w, l, beta in [(0.3, 0.5, 1), (0.5, 0.3, 1),
+                   (0.5, 0.3, 0.1), (0.2, 0.1, 1)]:
+    gap = log(w / 0.3) - log(l / 0.5)
+    print(f"{log1p(exp(-beta * gap)):.6f}")
 ```
 
-## 四、具体数值例子
+实际语言模型给完整序列的概率往往极小。计算 $s(y)$ 时，把回答各位置的条件对数概率相加，保持两模型的分词、回答起点、结束符和掩码一致。改用按长度平均的分数会改写目标，尤其会影响长短悬殊的配对。
 
-假设参考模型 $\pi_{ref}$ 和当前模型 $\pi_\theta$ 对两个回复的概率：
+## β 变大时发生什么
 
-| | $\pi_{ref}$ | $\pi_\theta$ (初始) | $\pi_\theta$ (优化后) |
-|--|-------------|---------------------|----------------------|
-| $y_w$ (偏好) | 0.3 | 0.3 | **0.5** ↑ |
-| $y_l$ (非偏好) | 0.5 | 0.5 | **0.3** ↓ |
+第二、三行只改了 $\beta$。对已经分对的这对回答，增大它会降低当前损失。若 $\Delta$ 为负，结果恰好反过来。比较训练曲线前，应先确认两次训练的 $\beta$ 是否一致。
 
-计算 log ratio：
+在下面的奖励优化问题中，$\beta$ 乘在 KL 项上。固定奖励函数并求精确最优解时，较大的 $\beta$ 使策略更靠近参考分布。在有限数据上做梯度更新时，实际移动了多少还要看学习率、步数和偏好数据。
 
-- 初始：$\log\frac{\pi_\theta(y_w)}{\pi_{ref}(y_w)} = \log\frac{0.3}{0.3} = 0$
-- 初始：$\log\frac{\pi_\theta(y_l)}{\pi_{ref}(y_l)} = \log\frac{0.5}{0.5} = 0$
-- 优化后：$\log\frac{\pi_\theta(y_w)}{\pi_{ref}(y_w)} = \log\frac{0.5}{0.3} \approx 0.51$
-- 优化后：$\log\frac{\pi_\theta(y_l)}{\pi_{ref}(y_l)} = \log\frac{0.3}{0.5} \approx -0.51$
+<details markdown="1">
+<summary>展开推导，为什么归一化常数会消失</summary>
 
-损失变化：
+固定一个输入 $x$，在参考策略有支持的回答上，最大化期望奖励减去 KL 惩罚。
 
-- 初始：$-\log\sigma(0 - 0) = -\log(0.5) \approx 0.69$
-- 优化后：$-\log\sigma(0.51 - (-0.51)) = -\log\sigma(1.02) \approx 0.26$ ✓ 损失降低
+$$\max_\pi\ \mathbb{E}_{y\sim\pi}[r(x,y)]-\beta D_{\mathrm{KL}}(\pi\|\pi_{\mathrm{ref}})$$
 
-## 五、β 的作用
+引入拉格朗日乘子 $\lambda(x)$ 约束概率之和为 1。对每个回答的概率求偏导并令其为零，得到
 
-| β 值 | 效果 |
-|------|------|
-| β 大 | 越保守，模型变化小（强 KL 约束） |
-| β 小 | 越激进，模型可能过拟合偏好数据 |
-| 典型值 | 0.1 ~ 0.5 |
+$$r(x,y)-\beta\log\frac{\pi(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}-\beta+\lambda(x)=0.$$
 
-## 六、完整推导过程
+移项后取指数。所有只依赖 $x$ 的因子归到归一化常数中。
 
-### Step 1: KL 约束下的最优策略
+$$Z(x)=\sum_y \pi_{\mathrm{ref}}(y\mid x)e^{r(x,y)/\beta}$$
 
-**原始优化目标：**
+$$\pi^*(y\mid x)=\frac{\pi_{\mathrm{ref}}(y\mid x)e^{r(x,y)/\beta}}{Z(x)}$$
 
-$$\max_\pi \mathbb{E}_{x \sim \mathcal{D}, y \sim \pi(\cdot|x)}[r(x,y)] - \beta \cdot \mathbb{E}_{x \sim \mathcal{D}}[\text{KL}(\pi(\cdot|x) || \pi_{ref}(\cdot|x))]$$
+由此反解奖励。
 
-**KL 散度定义：**
+$$r(x,y)=\beta\log\frac{\pi^*(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}+\beta\log Z(x)$$
 
-$$\text{KL}(\pi || \pi_{ref}) = \sum_y \pi(y|x) \log \frac{\pi(y|x)}{\pi_{ref}(y|x)}$$
+Bradley–Terry 模型用奖励差描述成对偏好，$P(y_w\succ y_l\mid x)=\sigma(r_w-r_l)$。两条回答共享输入，$\beta\log Z(x)$ 在相减时抵消。用待训练的策略参数化上式中的最优策略，就得到开头的 $\sigma(\beta\Delta)$。最后对观测到的偏好标签取负对数似然。
 
-**展开 KL 项：**
+</details>
 
-注意：$y$ 是从 $\pi(\cdot|x)$ 采样的，所以：
+## 和 PPO 的关系
 
-$$\sum_y \pi(y|x) \log \frac{\pi(y|x)}{\pi_{ref}(y|x)} = \mathbb{E}_{y \sim \pi(\cdot|x)}\left[\log \frac{\pi(y|x)}{\pi_{ref}(y|x)}\right]$$
+上面推导所用的是带 KL 正则的奖励目标。[PPO 的剪切目标](https://arxiv.org/pdf/1707.06347#page=3)描述了优化策略的一种方法。在常见的 RLHF 流程里，可以训练一个奖励模型，在线采样后用 PPO 更新策略。DPO 用策略与参考模型的对数概率比表示隐式奖励，直接对给定的偏好配对做分类。二者所需的数据、采样步骤和可见的训练信号不同。
 
-**更严谨的优化目标写法：**
+如果训练日志显示平均损失下降，可以接着把偏好与非偏好回答的平均对数概率分开画，再按回答长度分组。要判断生成质量是否改善，还得让新策略实际生成回答。关于原论文怎样比较任务奖励、KL 和生成质量，见[实验解读](2023-05-DPO-Rafailov-Stanford.html)。
 
-$$\max_\pi \mathbb{E}_{x \sim \mathcal{D}} \left[ \mathbb{E}_{y \sim \pi(\cdot|x)}[r(x,y)] - \beta \cdot \text{KL}(\pi(\cdot|x) || \pi_{ref}(\cdot|x)) \right]$$
-
-展开 KL：
-
-$$= \max_\pi \mathbb{E}_{x \sim \mathcal{D}} \left[ \mathbb{E}_{y \sim \pi}[r(x,y)] - \beta \cdot \mathbb{E}_{y \sim \pi}\left[\log \frac{\pi(y|x)}{\pi_{ref}(y|x)}\right] \right]$$
-
-合并期望：
-
-$$= \max_\pi \mathbb{E}_{x \sim \mathcal{D}, y \sim \pi} \left[ r(x,y) - \beta \log \frac{\pi(y|x)}{\pi_{ref}(y|x)} \right]$$
-
-### Step 2: 用拉格朗日乘子法求最优解
-
-引入拉格朗日乘子 $\lambda(x)$ 保证 $\sum_y \pi(y|x) = 1$：
-
-$$\mathcal{L} = \sum_y \pi(y|x) \left[ r(x,y) - \beta \log \frac{\pi(y|x)}{\pi_{ref}(y|x)} \right] + \lambda(x) \left( \sum_y \pi(y|x) - 1 \right)$$
-
-对 $\pi(y|x)$ 求偏导：
-
-$$\frac{\partial \mathcal{L}}{\partial \pi(y|x)} = r(x,y) - \beta \log \frac{\pi(y|x)}{\pi_{ref}(y|x)} - \beta + \lambda(x) = 0$$
-
-解得：
-
-$$\log \frac{\pi(y|x)}{\pi_{ref}(y|x)} = \frac{r(x,y)}{\beta} + \frac{\lambda(x) - \beta}{\beta}$$
-
-$$\pi(y|x) = \pi_{ref}(y|x) \cdot e^{r(x,y)/\beta} \cdot e^{(\lambda(x) - \beta)/\beta}$$
-
-利用归一化条件 $\sum_y \pi(y|x) = 1$，设 $Z(x) = \sum_y \pi_{ref}(y|x) e^{r(x,y)/\beta}$：
-
-$$\boxed{\pi^*(y|x) = \frac{1}{Z(x)} \pi_{ref}(y|x) \cdot e^{r(x,y)/\beta}}$$
-
-### Step 3: 反解奖励函数
-
-从最优策略表达式中反解奖励函数：
-
-$$r(x,y) = \beta \log \frac{\pi^*(y|x)}{\pi_{ref}(y|x)} + \beta \log Z(x)$$
-
-**关键洞察**：$\beta \log Z(x)$ 只与 $x$ 有关，与 $y$ 无关，在 Bradley-Terry 模型中会消掉！
-
-### Step 4: 代入 Bradley-Terry 模型
-
-人类偏好概率：
-
-$$p(y_w \succ y_l | x) = \sigma(r(x, y_w) - r(x, y_l))$$
-
-代入隐式奖励（$Z(x)$ 项消掉）：
-
-$$p(y_w \succ y_l | x) = \sigma\left(\beta \log \frac{\pi(y_w|x)}{\pi_{ref}(y_w|x)} - \beta \log \frac{\pi(y_l|x)}{\pi_{ref}(y_l|x)}\right)$$
-
-### Step 5: 最大似然估计
-
-最大化偏好数据的对数似然：
-
-$$\mathcal{L}_{DPO} = -\mathbb{E}\left[\log p(y_w \succ y_l | x)\right]$$
-
-得到最终公式：
-
-$$\boxed{\mathcal{L}_{DPO} = -\mathbb{E}\left[\log \sigma\left(\beta \log \frac{\pi_\theta(y_w|x)}{\pi_{ref}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{ref}(y_l|x)}\right)\right]}$$
-
-## 七、与 PPO 的联系
-
-PPO 优化目标：
-
-$$\max_\pi \mathbb{E}[r(x,y)] - \beta \cdot \text{KL}(\pi || \pi_{ref})$$
-
-DPO 的 $\beta \log \frac{\pi}{\pi_{ref}}$ 正是这个 KL 约束下最优奖励函数的**闭式解**。
-
-| 方面 | PPO | DPO |
-|------|-----|-----|
-| 奖励模型 | 需要显式训练 | 不需要（隐式） |
-| 参考模型 | 需要（KL 约束） | 需要（计算对数比率） |
-| 价值模型 | 需要（优势估计） | 不需要 |
-| 训练稳定性 | 需要精细调参 | 相对稳定 |
-| 计算开销 | 高 | 低 |
-
-## 八、一句话总结
-
-**DPO 通过对比"偏好回复的概率提升"和"非偏好回复的概率降低"，直接优化人类偏好，无需显式奖励模型。**
+*2026-12-29 修订。更正交换两条概率时的损失，补充两条概率同时下降的反例。*
 
 ## 参考文献
 

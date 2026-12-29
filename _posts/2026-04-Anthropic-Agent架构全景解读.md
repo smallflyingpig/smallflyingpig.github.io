@@ -3,13 +3,25 @@ title: Anthropic Agent 架构全景解读
 date: 2026-04-01
 category: longform
 tags: [智能体, 工程架构]
-excerpt: 从工具调用、自主循环与状态管理出发，梳理 Anthropic Agent 架构中 Harness、Session 和 Sandbox 等模块的职责与协作关系。
+excerpt: 在编辑代码后、运行测试前重启一个 Agent，哪些状态还能找回来？沿着一次仓库修改，区分 Claude API、Agent SDK、托管服务和应用各自的职责。
+cover: ../assets/covers/agent-architecture.webp
+cover_alt: 橙色事件序列穿过工具循环和两段分开的执行网格，延续到画面两端。
+cover_width: 1774
+cover_height: 887
 ---
 
 # Anthropic Agent 架构全景解读
 
-> 本文基于 Anthropic 官方论文 *Scaling Managed Agents: Decoupling the Brain from the Hands*（2026.02）及 Claude Agent SDK 文档，系统梳理 Agent 架构中各模块的定义、边界与协作关系。
-> 前置要求：了解 LLM 基础概念（Token、上下文窗口、Tool Use / Function Calling），知道 ReAct 范式即可。
+一次代码编辑任务中，模型提出读文件，应用决定能否执行，执行环境返回内容，下一轮模型才看见结果。要弄清任务中断后还能恢复什么，先把这几个边界分开。
+
+| 讨论对象 | 负责的部分 | 要单独检查的条件 |
+|---|---|---|
+| [Claude API 的工具调用](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) | 传递工具定义、调用请求和结果 | 使用客户端工具时，应用负责实际执行 |
+| [Claude Agent SDK](https://platform.claude.com/docs/en/agent-sdk/overview) | 提供运行循环、工具、权限与钩子等封装 | 版本、运行时、配置和工作目录 |
+| [Managed Agents 的工程实现](https://www.anthropic.com/research/managed-agents) | 托管会话、控制循环与沙箱的解耦 | 文中描述的是 2026 年 4 月 8 日披露的系统设计 |
+| 本文的示意实现 | 把日志、记忆和工具串成一个仓库编辑例子 | 函数名与流程图用于解释职责，实际接口以相应版本的文档为准 |
+
+*2026-12-29 修订。区分托管服务、SDK 和客户端的职责，更新上下文与记忆的说明。*
 
 ---
 
@@ -42,16 +54,9 @@ Agent 在此基础上加了三样东西：
 
 它不是一个函数或一个类，而是一整套基础设施的统称。类比：HTTP 服务器不是某个函数，而是监听端口、解析请求、路由分发、返回响应的整个运行时。
 
-### 2.2 Anthropic 官方定义（来自论文）
+### 2.2 托管服务怎样组织控制循环
 
-论文中对 Harness 的精确定义：
-
-> **Harness = 调用 Claude 并路由工具调用的循环。无状态、可重启。**
-
-关键属性：
-- **无状态**：Harness 内部不保存任何需要存活的数据。所有状态外置到 Session Log。
-- **可重启**：Harness 挂了，启动一个新的，从 Session Log 最后一个事件继续执行。
-- **模型无关的接口**：对接口形状保持固执（opinionated），对接口背后的实现保持开放。
+在 [Anthropic 的工程文章](https://www.anthropic.com/research/managed-agents) 中，Harness 负责调用模型、路由工具请求。团队将需要持久保存的状态放入独立的会话日志，这样控制循环可以重启。
 
 ### 2.3 Harness 包含哪些子模块？
 
@@ -85,25 +90,18 @@ Agent 在此基础上加了三样东西：
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
-逐个解释：
-
 ### 2.3.1 Agentic Loop（智能体循环）
 
-Harness 的心脏。每一轮（turn）的执行流程：
+下面用客户端文件工具演示一个同步循环。分支依据 [Messages API 的停止原因](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons)选取，只列这次编辑常用的几种情况。
 
-```
-1. 将当前消息列表发送给 Claude API（POST /v1/messages）
-2. 接收响应，检查 stop_reason：
-   - "end_turn"     → 任务完成，退出循环
-   - "tool_use"     → 有工具需要调用，继续
-   - "pause_turn"   → 服务端工具达到迭代上限，重新发送继续
-   - "max_tokens"   → 输出被截断，增大 max_tokens 重试
-3. 执行工具调用，收集结果
-4. 将工具结果追加到消息列表
-5. 回到步骤 1
-```
+| 返回值 | 应用接下来做什么 |
+|---|---|
+| `tool_use` | 检查权限，执行相应客户端工具，按调用 ID 传回结果 |
+| `pause_turn` | 服务端工具循环达到本轮上限，带回已收到的助手内容继续请求 |
+| `max_tokens` | 检查是否截断了工具参数。缺少完整参数时先处理截断，再决定是否重试 |
+| `end_turn` | 模型结束这轮回复。应用仍要核对任务验收结果，以及是否还有未完成的异步操作 |
 
-这不是什么复杂算法，就是一个 `while True` 循环。真正的复杂性在于循环内部各模块的协作。
+例如，模型在最后一句说“测试已经运行”，日志却没有对应工具的退出码。此时只能确认回复结束，不能由停止原因推断出测试通过。
 
 ### 2.3.2 Tool Registry（工具注册与路由）
 
@@ -151,7 +149,7 @@ Permission System 检查
             └── "bypassPermissions" → 跳过（仅限可信环境）
 ```
 
-论文中的安全设计更进一步：凭证与执行环境隔离，Agent 永远不直接接触敏感 Token。
+工程文章中的安全设计更进一步：凭证与执行环境隔离，Agent 永远不直接接触敏感 Token。
 
 ### 2.3.4 Hooks（钩子 / 中间件）
 
@@ -181,11 +179,11 @@ Claude 决定调用工具
 
 ### 2.3.5 Context Management（上下文管理）
 
-Agent 执行长任务时，对话历史会超出上下文窗口（200K token）。Harness 需要处理这个问题：
+[上下文容量](https://platform.claude.com/docs/en/build-with-claude/context-windows)随模型与配置变化。历史越长，越需要给工具结果和新输出留出位置。
 
-- **Compaction（压缩）**：当接近上下文窗口上限时，自动将早期上下文摘要化，用压缩块替代原始内容。压缩块必须传回 API，否则上下文状态丢失。
-- **Prompt Caching（缓存）**：对不变的 system prompt 和工具定义做前缀缓存，减少重复计费。缓存是前缀匹配，任意字节变化都会失效。
-- **Session Log 作为外部上下文**（论文核心设计）：Session Log 持久化在 Harness 之外，通过 `getEvents(start, end)` 按位置切片查询。上下文窗口里只放"当前需要的片段"，而不是全部历史。
+- 应用可以压缩旧消息。需要继续使用的摘要和工具状态要能随下一轮请求恢复。
+- 前缀缓存可以复用相同前缀的计算，无法扩大模型本身的上下文容量。
+- Managed Agents 另存 Session Log，控制循环按需读取相关事件。
 
 ### 2.3.6 Subagent Management（子 Agent 管理）
 
@@ -198,20 +196,14 @@ spawn code-reviewer agent（独立 prompt + 工具集 + 权限）
     ↓
 子 Agent 独立执行 Agentic Loop
     ↓
-返回结果给主 Agent
+返回审阅结果给主 Agent
 ```
 
-每个子 Agent 有自己的：
-- `prompt`：专门化的指令
-- `tools`：受限的工具子集
-- `permission_mode`：独立的权限策略
-- `cwd`：独立的工作目录
+子 Agent 的提示和工具权限取决于 SDK 与应用配置。工程文章还讨论了执行环境的交接。是否共享一个工作目录、如何隔离并发写入，要看具体实现。
 
-子 Agent 之间可以转移 Hands（执行环境），实现并行协作。
+### 2.3.7 会话日志的读写
 
-### 2.3.7 Session I/O（会话日志读写）
-
- Harness 通过 Session I/O 与外部 Session Log 交互：
+以下是说明职责的伪代码。
 
 ```
 emitEvent(sessionId, event)  → 写入一条事件
@@ -220,7 +212,7 @@ getEvents(sessionId, start, end) → 按位置切片读取
 wake(sessionId)              → 从最后事件恢复执行
 ```
 
-Session Log 是 Agent 的"单一事实来源"——所有操作、工具调用、中间结果都追加记录于此。
+在这个示意实现里，控制循环把完成的工具调用和返回值写入会话日志。能恢复到哪一步取决于实际落盘的事件。日志能描述一次文件修改，文件内容还需要工作区持久化或另行恢复。
 
 ### 2.3.8 Memory（记忆模块）
 
@@ -230,26 +222,11 @@ Memory 是 Harness 中一个特殊的横切模块，它让 Agent 具备**跨会�
 
 | 维度 | Session | Memory |
 |------|---------|--------|
-| 生命周期 | 单次任务会话内 | 跨会话持久化 |
-| 内容 | 完整的执行轨迹（工具调用、中间结果） | 结构化的知识（用户偏好、项目背景） |
-| 写入方式 | 自动追加（每轮都记录） | Agent 主动决定何时写入 |
-| 读取方式 | 按位置切片恢复上下文 | 启动时自动加载相关的记忆片段 |
+| 内容 | 某次任务中的操作与工具返回 | 需要跨任务复用的信息 |
+| 写入方式 | 运行时按事件记录 | 按记忆策略选择与写入 |
+| 读取方式 | 按事件位置恢复 | 显式调用工具，或由应用选择性加载 |
 
-**Memory 的运作机制：**
-
-```
-会话开始
-    ↓
-Harness 扫描 memory 目录，加载相关记忆文件
-    ↓
-注入 system prompt（作为上下文的一部分）
-    ↓
-Agent 执行过程中，通过 memory tool 读写记忆
-    ↓
-会话结束，记忆文件持久化到磁盘
-    ↓
-下次会话启动时，新的 Harness 实例重新加载这些记忆
-```
+以 [Claude API 的 Memory 工具](https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool) 为例，工具在客户端执行。模型可以请求读取和修改文件，应用负责存储、权限与隔离。一次任务结束后，还要由应用保存相应内容，后续会话才能继续读取。启动时预加载哪些记忆，取决于产品设计。
 
 Memory tool（`memory_20250818`）提供的操作：`view`、`create`、`str_replace`、`insert`、`delete`、`rename`——本质上是一个文件系统 CRUD 接口，但语义上是"Agent 的长期记忆"。
 
@@ -257,7 +234,7 @@ Memory tool（`memory_20250818`）提供的操作：`view`、`create`、`str_rep
 
 ## 三、三大抽象：Session / Harness / Sandbox
 
-论文将整个 Agent 系统提炼为三个核心抽象。它们之间的关系：
+工程文章将整个 Agent 系统提炼为三个核心抽象。它们之间的关系：
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -329,15 +306,15 @@ Tool Use 是 LLM 的一种能力（类似于"人类会使用锤子"），Harness
 ### 4.4 Session vs Memory vs Context Window
 
 ```
-Context Window:  当前一轮 API 调用中 LLM 能看到的 token 窗口（200K）
-Session:         完整的任务执行历史日志（可能远超 200K）
+Context Window:  一轮调用中可用的上下文，容量取决于模型
+Session:         可持续追加的会话历史，总长度可能超过单次调用容量
 Memory:          跨多次会话持久化的结构化知识
 ```
 
 三者的关系：
-- Context Window 是"工作台"，只放当前需要的东西
-- Session 是"项目档案柜"，存着完整的执行记录
-- Memory 是"个人笔记本"，记着用户偏好和经验教训
+- Context Window 包含这次推理实际读到的内容
+- Session 保留应用或托管服务已记录的会话事件
+- Memory 可以存储跨会话需要复用的项目约定
 
 ### 4.5 Tool Use vs MCP vs Custom Tools
 
@@ -364,7 +341,7 @@ Tool 是"做事"，Subagent 是"负责一个子项目"。当你需要并行处�
 
 ## 五、端到端数据流
 
-一个完整的 Agent 执行流程，标注了每个阶段涉及的模块：
+下面是一种示意实现。假设应用已配置记忆加载与权限检查，实际调用顺序需按所用 SDK 验证。
 
 ```
 用户输入: "帮我重构这个项目的认证模块"
@@ -415,54 +392,20 @@ Tool 是"做事"，Subagent 是"负责一个子项目"。当你需要并行处�
 
 ---
 
-## 六、脑图
+## 六、怎样验证会话是否真的恢复了
 
-```mermaid
-mindmap
-  root((Agent 架构))
-    三大抽象
-      Session 追加日志
-        持久化 可恢复
-        外部上下文对象
-        getEvents 位置切片
-      Harness 无状态循环
-        Agentic Loop 核心
-        Tool Registry 路由
-        Permission 权限
-        Hooks 中间件
-        Context Mgmt 上下文
-        Subagent 子Agent
-        Memory 记忆
-      Sandbox 可替换环境
-        execute name input string
-        容器 手机 模拟器
-        可多实例 Many Hands
-    核心概念边界
-      Harness vs LLM
-        LLM 一问一答
-        Harness 自主循环
-      Harness vs Agentic Loop
-        Loop 是 Harness 的子模块
-      Tool Use vs MCP
-        能力 vs 协议 vs 实现
-      Session vs Memory
-        单会话执行日志 vs 跨会话知识
-      Subagent vs Tool
-        子项目 vs 函数调用
-    设计哲学
-      为未知程序而设计
-      接口固执 实现开放
-      模型假设会过时
-      脑手分离
-      无状态优先
-```
+假设应用已经修改了文件，尚未运行测试便重启。把同一个会话交给新进程，分别检查三个结果。
 
----
+1. 日志能否读出上次编辑的是哪个文件、哪段内容？
+2. 新沙箱里的文件是否已经包含该改动，还是需要恢复工作区？
+3. 如果日志只记了“准备跑测试”，新进程会重新执行，还是把它当成已通过？
+
+第一项验证事件持久化，第二项检查工作区，第三项检查执行状态。即使模型可以复述上轮操作，也要核对磁盘和测试退出码。
 
 ## 参考文献
 
-- [Scaling Managed Agents: Decoupling the Brain from the Hands](https://www.anthropic.com/engineering/managed-agents) — Anthropic, 2026.02（本文核心参考）
-- [Building Effective Agents with Claude](https://www.anthropic.com/research/building-effective-agents) — Anthropic, 2025.06
+- [Scaling Managed Agents: Decoupling the Brain from the Hands](https://www.anthropic.com/research/managed-agents) — Anthropic, 2026.04
+- [Building Effective Agents with Claude](https://www.anthropic.com/research/building-effective-agents) — Anthropic, 2024.12
 - [Claude 3.7 Sonnet and Claude Code](https://www.anthropic.com/news/claude-3-7-sonnet) — Anthropic, 2025.02
 - [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) — Agentic Loop 的理论基础
 - [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) — 工具接入协议

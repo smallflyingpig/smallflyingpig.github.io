@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 373" width="800" height="373" role="img" aria-labelledby="title">
+<title id="title">同一张表里，GPT-5.2 相对 Claude Opus 4.5 的解决率差从正 5.1 变成负 3.8 个百分点。点为解决率，线段为原文 95% 置信区间。</title>
+<style>text{font-family:Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect x="0" y="0" width="800" height="373" rx="10" fill="#f6f7f6"/>
+<rect x="0" y="0" width="5" height="373" rx="0" fill="#0b756e"/>
+<text x="32" y="40" text-anchor="start" font-size="23" font-weight="700" fill="#192f44">换一个比较条件，排名就变了</text>
+<text x="32" y="71" text-anchor="start" font-size="16" font-weight="400" fill="#475c6e">任务解决率  ·  横线为论文报告的 95% 置信区间</text>
+<text x="290" y="101" text-anchor="middle" font-size="15" font-weight="500" fill="#475c6e">50%</text>
+<line x1="290" y1="111" x2="290" y2="333" stroke="#d4dedf" stroke-width="1" stroke-dasharray="3 4" />
+<text x="411.471" y="101" text-anchor="middle" font-size="15" font-weight="500" fill="#475c6e">55%</text>
+<line x1="411.471" y1="111" x2="411.471" y2="333" stroke="#d4dedf" stroke-width="1" stroke-dasharray="3 4" />
+<text x="532.941" y="101" text-anchor="middle" font-size="15" font-weight="500" fill="#475c6e">60%</text>
+<line x1="532.941" y1="111" x2="532.941" y2="333" stroke="#d4dedf" stroke-width="1" stroke-dasharray="3 4" />
+<text x="654.412" y="101" text-anchor="middle" font-size="15" font-weight="500" fill="#475c6e">65%</text>
+<line x1="654.412" y1="111" x2="654.412" y2="333" stroke="#d4dedf" stroke-width="1" stroke-dasharray="3 4" />
+<rect x="28" y="111" width="744" height="32" rx="4" fill="#d8eee9"/>
+<text x="36" y="132" text-anchor="start" font-size="17" font-weight="700" fill="#192f44">每个模型取最高分</text>
+<text x="764" y="132" text-anchor="end" font-size="17" font-weight="650" fill="#0b756e">GPT-5.2 领先 5.1 个百分点</text>
+<text x="35" y="172" text-anchor="start" font-size="17" font-weight="650" fill="#0b756e">GPT-5.2</text>
+<text x="138" y="172" text-anchor="start" font-size="16" font-weight="400" fill="#475c6e">Codex CLI</text>
+<line x1="530.512" y1="167" x2="676.276" y2="167" stroke="#0b756e" stroke-width="2.5" stroke-dasharray="none" />
+<line x1="530.512" y1="162" x2="530.512" y2="172" stroke="#0b756e" stroke-width="1.7" stroke-dasharray="none" />
+<line x1="676.276" y1="162" x2="676.276" y2="172" stroke="#0b756e" stroke-width="1.7" stroke-dasharray="none" />
+<circle cx="603.394" cy="167" r="5.5" fill="#0b756e" />
+<text x="764" y="172" text-anchor="end" font-size="17" font-weight="700" fill="#0b756e">62.9%</text>
+<text x="35" y="208" text-anchor="start" font-size="17" font-weight="650" fill="#345b86">Opus 4.5</text>
+<text x="138" y="208" text-anchor="start" font-size="16" font-weight="400" fill="#475c6e">Terminus 2</text>
+<line x1="418.759" y1="203" x2="540.229" y2="203" stroke="#345b86" stroke-width="2.5" stroke-dasharray="none" />
+<line x1="418.759" y1="198" x2="418.759" y2="208" stroke="#345b86" stroke-width="1.7" stroke-dasharray="none" />
+<line x1="540.229" y1="198" x2="540.229" y2="208" stroke="#345b86" stroke-width="1.7" stroke-dasharray="none" />
+<circle cx="479.494" cy="203" r="5.5" fill="#345b86" />
+<text x="764" y="208" text-anchor="end" font-size="17" font-weight="700" fill="#345b86">57.8%</text>
+<rect x="28" y="230" width="744" height="32" rx="4" fill="#e3ecf4"/>
+<text x="36" y="251" text-anchor="start" font-size="17" font-weight="700" fill="#192f44">固定 Terminus 2</text>
+<text x="764" y="251" text-anchor="end" font-size="17" font-weight="650" fill="#345b86">Opus 4.5 领先 3.8 个百分点</text>
+<text x="35" y="291" text-anchor="start" font-size="17" font-weight="650" fill="#0b756e">GPT-5.2</text>
+<text x="138" y="291" text-anchor="start" font-size="16" font-weight="400" fill="#475c6e">Terminus 2</text>
+<line x1="316.724" y1="286" x2="457.629" y2="286" stroke="#0b756e" stroke-width="2.5" stroke-dasharray="none" />
+<line x1="316.724" y1="281" x2="316.724" y2="291" stroke="#0b756e" stroke-width="1.7" stroke-dasharray="none" />
+<line x1="457.629" y1="281" x2="457.629" y2="291" stroke="#0b756e" stroke-width="1.7" stroke-dasharray="none" />
+<circle cx="387.176" cy="286" r="5.5" fill="#0b756e" />
+<text x="764" y="291" text-anchor="end" font-size="17" font-weight="700" fill="#0b756e">54.0%</text>
+<text x="35" y="327" text-anchor="start" font-size="17" font-weight="650" fill="#345b86">Opus 4.5</text>
+<text x="138" y="327" text-anchor="start" font-size="16" font-weight="400" fill="#475c6e">Terminus 2</text>
+<line x1="418.759" y1="322" x2="540.229" y2="322" stroke="#345b86" stroke-width="2.5" stroke-dasharray="none" />
+<line x1="418.759" y1="317" x2="418.759" y2="327" stroke="#345b86" stroke-width="1.7" stroke-dasharray="none" />
+<line x1="540.229" y1="317" x2="540.229" y2="327" stroke="#345b86" stroke-width="1.7" stroke-dasharray="none" />
+<circle cx="479.494" cy="322" r="5.5" fill="#345b86" />
+<text x="764" y="327" text-anchor="end" font-size="17" font-weight="700" fill="#345b86">57.8%</text>
+<text x="32" y="353" text-anchor="start" font-size="15" font-weight="400" fill="#475c6e">Terminal-Bench 2.0  ·  论文 v1，附录 A.1 表 2</text>
+</svg>

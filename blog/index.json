@@ -39,14 +39,14 @@
     "slug": "code-data-and-intelligence"
   },
   {
-    "title": "World Model：过去、现在和未来",
+    "title": "世界模型能预测下一帧，就能帮机械臂抓住杯子吗？",
     "date": "2026-04-01",
     "category": "longform",
     "tags": [
       "世界模型",
       "视觉生成"
     ],
-    "excerpt": "梳理世界模型要解决的问题、主要技术路线与代表工作，比较潜在动力学、JEPA、扩散和自回归方法，并讨论规划与具身智能中的挑战。",
+    "excerpt": "从 Dreamer、Sora、Genie 到 V-JEPA 2，沿着一只杯子的抓放实验，区分画面预测、动作规划和策略评估。再用一个可交互的反例，检验误差更小的模型是否会选对动作。",
     "slug": "2026-04-World Model：过去、现在和未来"
   },
   {
@@ -58,29 +58,29 @@
       "PPO",
       "GRPO"
     ],
-    "excerpt": "通过十个核心问题对比 PPO 与 GRPO，解析采样、奖励、优势估计和策略更新流程，以及 Critic、KL 约束与训练稳定性。",
+    "excerpt": "从三组 log probability 到一次参数更新，逐步计算组内优势、正负优势的剪切目标和 KL 估计，解释为何概率比超过边界仍可能有梯度。",
     "slug": "2026-04-LLM RL PPO&GRPO 十问十答"
   },
   {
-    "title": "DPO LOSS公式完整解读",
+    "title": "DPO 损失下降，偏好回答的概率一定会上升吗？",
     "date": "2026-04-01",
     "category": "longform",
     "tags": [
       "强化学习",
       "DPO"
     ],
-    "excerpt": "从符号含义和数值示例理解 DPO 损失，逐步推导偏好优化目标，并解释参考策略、概率比与温度参数的作用。",
+    "excerpt": "让两条回答的概率一起下降，为什么损失还会变小？用一对偏好样本手算两种 β，推导归一化项如何抵消，再看训练日志里还该记什么。",
     "slug": "2026-04-DPO LOSS公式完整解读"
   },
   {
-    "title": "Code 预训练数据优化：最新进展与关键文献",
+    "title": "代码预训练该留下哪些文件？从 24 个仓库读懂去重、过滤与配比",
     "date": "2026-04-01",
     "category": "longform",
     "tags": [
       "代码预训练",
       "数据质量"
     ],
-    "excerpt": "围绕代码预训练数据，整理主流模型技术报告与关键文献，比较数据混合、仓库级组织、去重、质量过滤和 Scaling Laws。",
+    "excerpt": "删除测试目录省下了 44% 的 token，也带走了 68% 的跨文件候选调用。和等预算随机过滤比，代价还有多大？再用四份技术报告拆开语料规模、重复采样和模型收益。",
     "slug": "2026-04-CodePretrainData-Survey"
   },
   {
@@ -91,11 +91,11 @@
       "智能体",
       "工程架构"
     ],
-    "excerpt": "从工具调用、自主循环与状态管理出发，梳理 Anthropic Agent 架构中 Harness、Session 和 Sandbox 等模块的职责与协作关系。",
+    "excerpt": "在编辑代码后、运行测试前重启一个 Agent，哪些状态还能找回来？沿着一次仓库修改，区分 Claude API、Agent SDK、托管服务和应用各自的职责。",
     "slug": "2026-04-Anthropic-Agent架构全景解读"
   },
   {
-    "title": "TERMINALBENCH: A BENCHMARK FOR END-TO-END EVALUATION OF LLM AGENTS ON TERMINAL TASKS",
+    "title": "Terminal-Bench 2.0 上，为什么换个 Agent 框架，模型排名就反了？",
     "date": "2026-03-01",
     "category": "note",
     "tags": [
@@ -103,7 +103,7 @@
       "评测",
       "TerminalBench"
     ],
-    "excerpt": "介绍 TerminalBench 如何在真实终端环境中评估 LLM Agent，梳理任务设计、评测流程与指标，以及模型能力的局限。",
+    "excerpt": "同一张表里，GPT-5.2 可以领先 5.1 个百分点，也可以落后 3.8 个百分点。用一次 Git 恢复实验，拆开任务验收、多次运行计分和模型选型。",
     "slug": "2026-03-TerminalBench-Berkeley"
   },
   {
@@ -114,7 +114,7 @@
       "智能体",
       "工程架构"
     ],
-    "excerpt": "解读 Managed Agents 的“脑手分离”架构，梳理推理、执行与会话状态的解耦方式，以及接口设计、故障恢复和凭证隔离。",
+    "excerpt": "托管 Agent 把容器启动推迟到第一次工具调用后，用户为何更早看到输出？沿着同一条测试请求，区分会话恢复、沙箱重建与任务完成时间。",
     "slug": "2026-02-ManagedAgents-Martin-Anthropic"
   },
   {
@@ -125,29 +125,29 @@
       "智能体",
       "评测"
     ],
-    "excerpt": "讨论计算资源、运行时限制与基础设施故障如何影响 Agent 编码评测，梳理实验发现及评估环境标准化的建议。",
+    "excerpt": "同一套 Agent 在 Terminal-Bench 2.0 上只改运行资源，解决率能相差 6 个百分点。分开检查容器故障与做题结果，附复测时要保留的配置记录。",
     "slug": "2026-02-InfraNoise-Segato-Anthropic"
   },
   {
-    "title": "LongLoRA: Efficient Fine-tuning of Long-Context Large Language Models",
+    "title": "LongLoRA 训到了 100k，模型能从多远找回一句话？",
     "date": "2023-09-01",
     "category": "note",
     "tags": [
       "长上下文",
       "参数高效微调"
     ],
-    "excerpt": "解读 LongLoRA 的长上下文微调方案，介绍低秩适配、移位短注意力与位置编码扩展，以及训练和推理阶段的不同设计。",
+    "excerpt": "一张注意力分组图和四组原论文对照，拆开 LongLoRA 的训练长度、远距离检索、耗时与显存。为什么两种稀疏训练方式成绩相近，换成全注意力后差距却扩大了？",
     "slug": "2023-09-LongLoRA-Chen-CUHK"
   },
   {
-    "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model",
+    "title": "DPO 赢了 PPO 吗？读懂论文里的 61%、58% 和 47%",
     "date": "2023-05-01",
     "category": "note",
     "tags": [
       "强化学习",
       "DPO"
     ],
-    "excerpt": "介绍 DPO 如何从偏好数据直接优化语言模型，推导其目标函数，并比较它与传统 RLHF、PPO 在训练流程和计算开销上的差异。",
+    "excerpt": "同一篇 DPO 论文里，摘要胜率有三个看似冲突的数字。逐项核对对手、采样温度和评审，再用 100 个虚构排序和两组等损失策略，检验这些结果能说明什么。",
     "slug": "2023-05-DPO-Rafailov-Stanford"
   },
   {
@@ -158,7 +158,7 @@
       "推理",
       "思维链"
     ],
-    "excerpt": "梳理思维链提示如何利用包含中间推理步骤的示例，改善大语言模型的算术、常识与符号推理，并讨论适用条件和局限。",
+    "excerpt": "同一个 PaLM 62B，思维链在 GSM8K 上提高 20.3 个百分点，在 SVAMP 上却低了 1.5 个百分点。把模型规模、任务和计算器分开，重读原始对照。",
     "slug": "2022-01-Chain-of-Thought-Wei-Google"
   },
   {
@@ -169,7 +169,7 @@
       "参数高效微调",
       "LoRA"
     ],
-    "excerpt": "解读 LoRA 如何通过低秩矩阵实现参数高效微调，梳理其设计动机、权重合并方式，以及与 Adapter、Prefix Tuning 的差异。",
+    "excerpt": "LoRA 的摘要说参数少了一万倍，表 4 却能算出约 3.7 万倍。用 GPT-3 的层数、秩和目标矩阵复算两档预算，区分参数量、显存、吞吐和部署开销。",
     "slug": "2021-06-LoRA-Hu-Microsoft"
   }
 ]

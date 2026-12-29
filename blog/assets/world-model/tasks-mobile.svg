@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 388" width="360" height="388" role="img" aria-labelledby="title">
+<title id="title">V-JEPA 2-AC 在两个实验室、七种条件中每十次尝试的成功数</title>
+<style>text{font-family:Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect x="0" y="0" width="360" height="388" rx="10" fill="#f6f7f6"/>
+<rect x="0" y="0" width="5" height="388" rx="0" fill="#0b756e"/>
+<text x="18" y="33" text-anchor="start" font-size="17" font-weight="700" fill="#192f44">到达、抓取和抓放的实测成功次数</text>
+<text x="106" y="64" text-anchor="start" font-size="14" font-weight="600" fill="#0b756e">实验室 1</text>
+<text x="229" y="64" text-anchor="start" font-size="14" font-weight="600" fill="#345b86">实验室 2</text>
+<text x="18" y="95" text-anchor="start" font-size="14" font-weight="500" fill="#192f44">到达</text>
+<circle cx="109" cy="90" r="3.65" fill="#0b756e" />
+<circle cx="118" cy="90" r="3.65" fill="#0b756e" />
+<circle cx="127" cy="90" r="3.65" fill="#0b756e" />
+<circle cx="136" cy="90" r="3.65" fill="#0b756e" />
+<circle cx="145" cy="90" r="3.65" fill="#0b756e" />
+<circle cx="154" cy="90" r="3.65" fill="#0b756e" />
+<circle cx="163" cy="90" r="3.65" fill="#0b756e" />
+<circle cx="172" cy="90" r="3.65" fill="#0b756e" />
+<circle cx="181" cy="90" r="3.65" fill="#0b756e" />
+<circle cx="190" cy="90" r="3.65" fill="#0b756e" />
+<text x="217" y="95" text-anchor="end" font-size="14" font-weight="650" fill="#0b756e">10</text>
+<circle cx="232" cy="90" r="3.65" fill="#345b86" />
+<circle cx="241" cy="90" r="3.65" fill="#345b86" />
+<circle cx="250" cy="90" r="3.65" fill="#345b86" />
+<circle cx="259" cy="90" r="3.65" fill="#345b86" />
+<circle cx="268" cy="90" r="3.65" fill="#345b86" />
+<circle cx="277" cy="90" r="3.65" fill="#345b86" />
+<circle cx="286" cy="90" r="3.65" fill="#345b86" />
+<circle cx="295" cy="90" r="3.65" fill="#345b86" />
+<circle cx="304" cy="90" r="3.65" fill="#345b86" />
+<circle cx="313" cy="90" r="3.65" fill="#345b86" />
+<text x="340" y="95" text-anchor="end" font-size="14" font-weight="650" fill="#345b86">10</text>
+<line x1="18" y1="109" x2="342" y2="109" stroke="#d4dedf" stroke-width="1" stroke-dasharray="none" />
+<text x="18" y="134" text-anchor="start" font-size="14" font-weight="500" fill="#192f44">抓杯子</text>
+<circle cx="109" cy="129" r="3.65" fill="#0b756e" />
+<circle cx="118" cy="129" r="3.65" fill="#0b756e" />
+<circle cx="127" cy="129" r="3.65" fill="#0b756e" />
+<circle cx="136" cy="129" r="3.65" fill="#0b756e" />
+<circle cx="145" cy="129" r="3.65" fill="#0b756e" />
+<circle cx="154" cy="129" r="3.65" fill="#0b756e" />
+<circle cx="163" cy="129" r="3.65" fill="#0b756e" />
+<circle cx="172" cy="129" r="3.65" fill="#d4dee2" />
+<circle cx="181" cy="129" r="3.65" fill="#d4dee2" />
+<circle cx="190" cy="129" r="3.65" fill="#d4dee2" />
+<text x="217" y="134" text-anchor="end" font-size="14" font-weight="650" fill="#0b756e">7</text>
+<circle cx="232" cy="129" r="3.65" fill="#345b86" />
+<circle cx="241" cy="129" r="3.65" fill="#345b86" />
+<circle cx="250" cy="129" r="3.65" fill="#345b86" />
+<circle cx="259" cy="129" r="3.65" fill="#345b86" />
+<circle cx="268" cy="129" r="3.65" fill="#345b86" />
+<circle cx="277" cy="129" r="3.65" fill="#345b86" />
+<circle cx="286" cy="129" r="3.65" fill="#d4dee2" />
+<circle cx="295" cy="129" r="3.65" fill="#d4dee2" />
+<circle cx="304" cy="129" r="3.65" fill="#d4dee2" />
+<circle cx="313" cy="129" r="3.65" fill="#d4dee2" />
+<text x="340" y="134" text-anchor="end" font-size="14" font-weight="650" fill="#345b86">6</text>
+<text x="18" y="173" text-anchor="start" font-size="14" font-weight="500" fill="#192f44">抓盒子</text>
+<circle cx="109" cy="168" r="3.65" fill="#0b756e" />
+<circle cx="118" cy="168" r="3.65" fill="#0b756e" />
+<circle cx="127" cy="168" r="3.65" fill="#0b756e" />
+<circle cx="136" cy="168" r="3.65" fill="#d4dee2" />
+<circle cx="145" cy="168" r="3.65" fill="#d4dee2" />
+<circle cx="154" cy="168" r="3.65" fill="#d4dee2" />
+<circle cx="163" cy="168" r="3.65" fill="#d4dee2" />
+<circle cx="172" cy="168" r="3.65" fill="#d4dee2" />
+<circle cx="181" cy="168" r="3.65" fill="#d4dee2" />
+<circle cx="190" cy="168" r="3.65" fill="#d4dee2" />
+<text x="217" y="173" text-anchor="end" font-size="14" font-weight="650" fill="#0b756e">3</text>
+<circle cx="232" cy="168" r="3.65" fill="#345b86" />
+<circle cx="241" cy="168" r="3.65" fill="#345b86" />
+<circle cx="250" cy="168" r="3.65" fill="#d4dee2" />
+<circle cx="259" cy="168" r="3.65" fill="#d4dee2" />
+<circle cx="268" cy="168" r="3.65" fill="#d4dee2" />
+<circle cx="277" cy="168" r="3.65" fill="#d4dee2" />
+<circle cx="286" cy="168" r="3.65" fill="#d4dee2" />
+<circle cx="295" cy="168" r="3.65" fill="#d4dee2" />
+<circle cx="304" cy="168" r="3.65" fill="#d4dee2" />
+<circle cx="313" cy="168" r="3.65" fill="#d4dee2" />
+<text x="340" y="173" text-anchor="end" font-size="14" font-weight="650" fill="#345b86">2</text>
+<line x1="18" y1="187" x2="342" y2="187" stroke="#d4dedf" stroke-width="1" stroke-dasharray="none" />
+<text x="18" y="212" text-anchor="start" font-size="14" font-weight="500" fill="#192f44">持杯移动</text>
+<circle cx="109" cy="207" r="3.65" fill="#0b756e" />
+<circle cx="118" cy="207" r="3.65" fill="#0b756e" />
+<circle cx="127" cy="207" r="3.65" fill="#0b756e" />
+<circle cx="136" cy="207" r="3.65" fill="#0b756e" />
+<circle cx="145" cy="207" r="3.65" fill="#0b756e" />
+<circle cx="154" cy="207" r="3.65" fill="#0b756e" />
+<circle cx="163" cy="207" r="3.65" fill="#0b756e" />
+<circle cx="172" cy="207" r="3.65" fill="#0b756e" />
+<circle cx="181" cy="207" r="3.65" fill="#0b756e" />
+<circle cx="190" cy="207" r="3.65" fill="#d4dee2" />
+<text x="217" y="212" text-anchor="end" font-size="14" font-weight="650" fill="#0b756e">9</text>
+<circle cx="232" cy="207" r="3.65" fill="#345b86" />
+<circle cx="241" cy="207" r="3.65" fill="#345b86" />
+<circle cx="250" cy="207" r="3.65" fill="#345b86" />
+<circle cx="259" cy="207" r="3.65" fill="#345b86" />
+<circle cx="268" cy="207" r="3.65" fill="#345b86" />
+<circle cx="277" cy="207" r="3.65" fill="#345b86" />
+<circle cx="286" cy="207" r="3.65" fill="#d4dee2" />
+<circle cx="295" cy="207" r="3.65" fill="#d4dee2" />
+<circle cx="304" cy="207" r="3.65" fill="#d4dee2" />
+<circle cx="313" cy="207" r="3.65" fill="#d4dee2" />
+<text x="340" y="212" text-anchor="end" font-size="14" font-weight="650" fill="#345b86">6</text>
+<text x="18" y="251" text-anchor="start" font-size="14" font-weight="500" fill="#192f44">持盒移动</text>
+<circle cx="109" cy="246" r="3.65" fill="#0b756e" />
+<circle cx="118" cy="246" r="3.65" fill="#0b756e" />
+<circle cx="127" cy="246" r="3.65" fill="#0b756e" />
+<circle cx="136" cy="246" r="3.65" fill="#0b756e" />
+<circle cx="145" cy="246" r="3.65" fill="#0b756e" />
+<circle cx="154" cy="246" r="3.65" fill="#0b756e" />
+<circle cx="163" cy="246" r="3.65" fill="#0b756e" />
+<circle cx="172" cy="246" r="3.65" fill="#0b756e" />
+<circle cx="181" cy="246" r="3.65" fill="#d4dee2" />
+<circle cx="190" cy="246" r="3.65" fill="#d4dee2" />
+<text x="217" y="251" text-anchor="end" font-size="14" font-weight="650" fill="#0b756e">8</text>
+<circle cx="232" cy="246" r="3.65" fill="#345b86" />
+<circle cx="241" cy="246" r="3.65" fill="#345b86" />
+<circle cx="250" cy="246" r="3.65" fill="#345b86" />
+<circle cx="259" cy="246" r="3.65" fill="#345b86" />
+<circle cx="268" cy="246" r="3.65" fill="#345b86" />
+<circle cx="277" cy="246" r="3.65" fill="#345b86" />
+<circle cx="286" cy="246" r="3.65" fill="#345b86" />
+<circle cx="295" cy="246" r="3.65" fill="#d4dee2" />
+<circle cx="304" cy="246" r="3.65" fill="#d4dee2" />
+<circle cx="313" cy="246" r="3.65" fill="#d4dee2" />
+<text x="340" y="251" text-anchor="end" font-size="14" font-weight="650" fill="#345b86">7</text>
+<line x1="18" y1="265" x2="342" y2="265" stroke="#d4dedf" stroke-width="1" stroke-dasharray="none" />
+<text x="18" y="290" text-anchor="start" font-size="14" font-weight="500" fill="#192f44">抓放杯子</text>
+<circle cx="109" cy="285" r="3.65" fill="#0b756e" />
+<circle cx="118" cy="285" r="3.65" fill="#0b756e" />
+<circle cx="127" cy="285" r="3.65" fill="#0b756e" />
+<circle cx="136" cy="285" r="3.65" fill="#0b756e" />
+<circle cx="145" cy="285" r="3.65" fill="#0b756e" />
+<circle cx="154" cy="285" r="3.65" fill="#0b756e" />
+<circle cx="163" cy="285" r="3.65" fill="#0b756e" />
+<circle cx="172" cy="285" r="3.65" fill="#0b756e" />
+<circle cx="181" cy="285" r="3.65" fill="#d4dee2" />
+<circle cx="190" cy="285" r="3.65" fill="#d4dee2" />
+<text x="217" y="290" text-anchor="end" font-size="14" font-weight="650" fill="#0b756e">8</text>
+<circle cx="232" cy="285" r="3.65" fill="#345b86" />
+<circle cx="241" cy="285" r="3.65" fill="#345b86" />
+<circle cx="250" cy="285" r="3.65" fill="#345b86" />
+<circle cx="259" cy="285" r="3.65" fill="#345b86" />
+<circle cx="268" cy="285" r="3.65" fill="#345b86" />
+<circle cx="277" cy="285" r="3.65" fill="#345b86" />
+<circle cx="286" cy="285" r="3.65" fill="#345b86" />
+<circle cx="295" cy="285" r="3.65" fill="#345b86" />
+<circle cx="304" cy="285" r="3.65" fill="#d4dee2" />
+<circle cx="313" cy="285" r="3.65" fill="#d4dee2" />
+<text x="340" y="290" text-anchor="end" font-size="14" font-weight="650" fill="#345b86">8</text>
+<text x="18" y="329" text-anchor="start" font-size="14" font-weight="500" fill="#192f44">抓放盒子</text>
+<circle cx="109" cy="324" r="3.65" fill="#0b756e" />
+<circle cx="118" cy="324" r="3.65" fill="#0b756e" />
+<circle cx="127" cy="324" r="3.65" fill="#0b756e" />
+<circle cx="136" cy="324" r="3.65" fill="#0b756e" />
+<circle cx="145" cy="324" r="3.65" fill="#0b756e" />
+<circle cx="154" cy="324" r="3.65" fill="#0b756e" />
+<circle cx="163" cy="324" r="3.65" fill="#0b756e" />
+<circle cx="172" cy="324" r="3.65" fill="#0b756e" />
+<circle cx="181" cy="324" r="3.65" fill="#d4dee2" />
+<circle cx="190" cy="324" r="3.65" fill="#d4dee2" />
+<text x="217" y="329" text-anchor="end" font-size="14" font-weight="650" fill="#0b756e">8</text>
+<circle cx="232" cy="324" r="3.65" fill="#345b86" />
+<circle cx="241" cy="324" r="3.65" fill="#345b86" />
+<circle cx="250" cy="324" r="3.65" fill="#345b86" />
+<circle cx="259" cy="324" r="3.65" fill="#345b86" />
+<circle cx="268" cy="324" r="3.65" fill="#345b86" />
+<circle cx="277" cy="324" r="3.65" fill="#d4dee2" />
+<circle cx="286" cy="324" r="3.65" fill="#d4dee2" />
+<circle cx="295" cy="324" r="3.65" fill="#d4dee2" />
+<circle cx="304" cy="324" r="3.65" fill="#d4dee2" />
+<circle cx="313" cy="324" r="3.65" fill="#d4dee2" />
+<text x="340" y="329" text-anchor="end" font-size="14" font-weight="650" fill="#345b86">5</text>
+<text x="18" y="367" text-anchor="start" font-size="12.5" font-weight="400" fill="#475c6e">每格共 10 次，深色点为成功次数。各行独立评测。</text>
+</svg>

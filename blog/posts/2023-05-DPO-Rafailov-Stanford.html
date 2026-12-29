@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Direct Preference Optimization: Your Language Model is Secretly a Reward Model - Jiguo Li</title>
-<meta name="description" content="介绍 DPO 如何从偏好数据直接优化语言模型，推导其目标函数，并比较它与传统 RLHF、PPO 在训练流程和计算开销上的差异。">
+<title>DPO 赢了 PPO 吗？读懂论文里的 61%、58% 和 47% - Jiguo Li</title>
+<meta name="description" content="同一篇 DPO 论文里，摘要胜率有三个看似冲突的数字。逐项核对对手、采样温度和评审，再用 100 个虚构排序和两组等损失策略，检验这些结果能说明什么。">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&amp;family=Source+Serif+4:wght@600;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/main.css">
 <link rel="stylesheet" href="../../css/blog.css">
@@ -48,286 +48,187 @@ MathJax = {
 <main class="reading">
     <nav class="article-toc" aria-label="文章目录"><details open><summary class="article-toc-label">本文目录</summary><div class="toc">
 <ul>
-<li><a href="#基本信息">基本信息</a></li>
-<li><a href="#一研究背景与动机">一、研究背景与动机</a><ul>
-<li><a href="#背景">背景</a></li>
-<li><a href="#动机">动机</a></li>
+<li><a href="#61-的对手是谁">61% 的对手是谁？</a><ul>
+<li><a href="#先做一个可以改答案的实验">先做一个可以改答案的实验</a></li>
 </ul>
 </li>
-<li><a href="#二核心贡献">二、核心贡献</a></li>
-<li><a href="#三方法详解">三、方法详解</a><ul>
-<li><a href="#31-传统-rlhf-回顾">3.1 传统 RLHF 回顾</a></li>
-<li><a href="#32-dpo-的核心洞察">3.2 DPO 的核心洞察</a></li>
-<li><a href="#33-dpo-算法流程">3.3 DPO 算法流程</a></li>
-<li><a href="#34-dpo-vs-ppo-对比">3.4 DPO vs PPO 对比</a></li>
+<li><a href="#58-和-47-为什么跨过了胜负线">58% 和 47% 为什么跨过了胜负线？</a><ul>
+<li><a href="#272-不是评审人数">272 不是评审人数</a></li>
 </ul>
 </li>
-<li><a href="#四实验设计与结果">四、实验设计与结果</a><ul>
-<li><a href="#41-实验任务">4.1 实验任务</a></li>
-<li><a href="#42-评估方法">4.2 评估方法</a></li>
-<li><a href="#43-主要结果">4.3 主要结果</a></li>
-<li><a href="#44-关键发现">4.4 关键发现</a></li>
+<li><a href="#从训练目标回看这场比较">从训练目标回看这场比较</a><ul>
+<li><a href="#同一个偏好损失可以对应多大的-kl">同一个偏好损失，可以对应多大的 KL？</a></li>
 </ul>
 </li>
-<li><a href="#五关键创新点">五、关键创新点</a></li>
-<li><a href="#六局限性与未来工作">六、局限性与未来工作</a><ul>
-<li><a href="#局限性">局限性</a></li>
-<li><a href="#未来方向">未来方向</a></li>
-</ul>
-</li>
-<li><a href="#七个人思考">七、个人思考</a></li>
-<li><a href="#关键图表">关键图表</a><ul>
-<li><a href="#图1-dpo-与-ppo-流程对比图">图1: DPO 与 PPO 流程对比图</a></li>
-<li><a href="#图2-dpo-梯度分析图">图2: DPO 梯度分析图</a></li>
-<li><a href="#图3-情感控制实验结果">图3: 情感控制实验结果</a></li>
-<li><a href="#表1-tldr-摘要任务结果">表1: TL;DR 摘要任务结果</a></li>
-</ul>
-</li>
-<li><a href="#脑图结构">脑图结构</a></li>
-<li><a href="#相关论文">相关论文</a></li>
-<li><a href="#参考文献">参考文献</a></li>
+<li><a href="#如果只够再做一次评测">如果只够再做一次评测</a></li>
 </ul>
 </div>
 </details></nav>
       <article class="blog-detail-content">
         <header class="blog-detail-header">
-          <h1 class="blog-detail-title">Direct Preference Optimization: Your Language Model is Secretly a Reward Model</h1>
+          <h1 class="blog-detail-title">DPO 赢了 PPO 吗？读懂论文里的 61%、58% 和 47%</h1>
           <div class="blog-card-meta"><time class="blog-card-date" datetime="2023-05-01">2023-05-01</time><span class="blog-card-cat note">论文笔记</span></div>
           <div class="blog-card-tags"><span class="tag-item">强化学习</span> <span class="tag-item">DPO</span></div>
         </header>
+        <img class="blog-detail-cover" src="../assets/covers/dpo-paper.webp" alt="三组青红纹样的主次发生变化，象征不同比较条件下偏好反转，面积不表示实际胜率。" width="1774" height="887" fetchpriority="high">
         <div class="math-render-warning" id="mathRenderWarning" role="status">公式组件加载失败，请刷新页面后重试。</div>
-        <div class="blog-detail-body"><h2 id="基本信息">基本信息<a class="headerlink" href="#基本信息" title="本节链接">&para;</a></h2>
-<ul>
-<li><strong>标题</strong>: Direct Preference Optimization: Your Language Model is Secretly a Reward Model</li>
-<li><strong>作者</strong>: Rafael Rafailov, Joey Hejna, Ryan Dill, Chelsea Finn (Stanford); Scott Emmons, Aviral Kumar, Sergey Levine (UC Berkeley)</li>
-<li><strong>机构</strong>: Stanford University, UC Berkeley</li>
-<li><strong>发表时间</strong>: NeurIPS 2023</li>
-<li><strong>论文链接</strong>: 本地PDF | <a href="https://arxiv.org/abs/2305.18290">arXiv</a></li>
-</ul>
-<h2 id="一研究背景与动机">一、研究背景与动机<a class="headerlink" href="#一研究背景与动机" title="本节链接">&para;</a></h2>
-<h3 id="背景">背景<a class="headerlink" href="#背景" title="本节链接">&para;</a></h3>
-<p>大语言模型的对齐训练主流方法是 <strong>RLHF（Reinforcement Learning from Human Feedback）</strong>，流程为：<br />
-1. <strong>SFT</strong>：有监督微调<br />
-2. <strong>RM</strong>：训练奖励模型（从人类偏好数据学习）<br />
-3. <strong>PPO</strong>：用强化学习优化策略（最大化奖励，同时约束不偏离太远）</p>
-<h3 id="动机">动机<a class="headerlink" href="#动机" title="本节链接">&para;</a></h3>
-<p>传统 RLHF 存在以下问题：<br />
-1. <strong>流程复杂</strong> - 需要训练奖励模型，再用 PPO 优化，工程难度高<br />
-2. <strong>训练不稳定</strong> - PPO 需要精细调参，容易发散<br />
-3. <strong>计算开销大</strong> - 需要同时维护策略模型、奖励模型、参考模型、价值模型<br />
-4. <strong>奖励模型过拟合</strong> - 奖励模型可能与真实人类偏好存在偏差</p>
-<p><strong>核心问题</strong>：能否绕过显式的奖励模型，直接从偏好数据优化语言模型？</p>
-<h2 id="二核心贡献">二、核心贡献<a class="headerlink" href="#二核心贡献" title="本节链接">&para;</a></h2>
-<ol>
-<li><strong>提出 DPO 算法</strong> - 首次实现不依赖奖励模型的直接偏好优化</li>
-<li><strong>理论推导</strong> - 证明奖励函数可以表示为最优策略和参考策略的对数比值</li>
-<li><strong>简化训练流程</strong> - 将 RLHF 的三阶段简化为两阶段（SFT + DPO）</li>
-<li><strong>实验验证</strong> - 在多个任务上证明 DPO 与 PPO 效果相当甚至更好</li>
-</ol>
-<h2 id="三方法详解">三、方法详解<a class="headerlink" href="#三方法详解" title="本节链接">&para;</a></h2>
-<h3 id="31-传统-rlhf-回顾">3.1 传统 RLHF 回顾<a class="headerlink" href="#31-传统-rlhf-回顾" title="本节链接">&para;</a></h3>
-<p><strong>Bradley-Terry 模型</strong>：假设人类偏好服从以下概率模型<br />
-$$p(y_w \succ y_l | x) = \frac{\exp(r(x, y_w))}{\exp(r(x, y_w)) + \exp(r(x, y_l))}$$</p>
-<p>其中 $y_w$ 是偏好回复，$y_l$ 是非偏好回复。</p>
-<p><strong>训练奖励模型</strong>：最大化偏好数据的对数似然<br />
-$$\mathcal{L}_{RM} = -\mathbb{E}[\log \sigma(r(x, y_w) - r(x, y_l))]$$</p>
-<p><strong>PPO 优化</strong>：<br />
-$$\max_\pi \mathbb{E}[r(x, y)] - \beta \mathbb{E}[\text{KL}(\pi || \pi_{ref})]$$</p>
-<h3 id="32-dpo-的核心洞察">3.2 DPO 的核心洞察<a class="headerlink" href="#32-dpo-的核心洞察" title="本节链接">&para;</a></h3>
-<p><strong>关键推导</strong>：从 KL 约束的最优策略出发，可以推导出：</p>
-<p>$$r(x, y) = \beta \log \frac{\pi^*(y|x)}{\pi_{ref}(y|x)} + \beta \log Z(x)$$</p>
-<p>其中 $Z(x)$ 是配分函数（与 $y$ 无关）。</p>
-<p><strong>代入 Bradley-Terry 模型</strong>，得到 DPO 的目标函数：</p>
-<p>$$\mathcal{L}_{DPO}(\pi_\theta; \pi_{ref}) = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma \left( \beta \log \frac{\pi_\theta(y_w|x)}{\pi_{ref}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{ref}(y_l|x)} \right) \right]$$</p>
-<h3 id="33-dpo-算法流程">3.3 DPO 算法流程<a class="headerlink" href="#33-dpo-算法流程" title="本节链接">&para;</a></h3>
-<pre><code>输入：偏好数据集 D = {(x, y_w, y_l)}，参考模型 π_ref，学习率 α，温度参数 β
-
-1. 初始化：π_θ = π_ref（从 SFT 模型开始）
-
-2. 对每个批次 (x, y_w, y_l)：
-   a. 计算对数概率：log π_θ(y_w|x), log π_θ(y_l|x)
-   b. 计算对数比率：log_ratio_w = log π_θ(y_w|x) - log π_ref(y_w|x)
-                 log_ratio_l = log π_θ(y_l|x) - log π_ref(y_l|x)
-   c. 计算损失：loss = -log σ(β × (log_ratio_w - log_ratio_l))
-   d. 更新参数：θ = θ - α × ∇loss
-
-输出：优化后的策略 π_θ
-</code></pre>
-<h3 id="34-dpo-vs-ppo-对比">3.4 DPO vs PPO 对比<a class="headerlink" href="#34-dpo-vs-ppo-对比" title="本节链接">&para;</a></h3>
+        <div class="blog-detail-body"><p>如果给一篇帖子各写两份摘要，一份由 DPO 训练的模型生成，一份由 PPO 训练的模型生成，你更可能喜欢哪一份？</p>
+<p>读 <a href="https://arxiv.org/abs/2305.18290v3">Rafailov 等人的 DPO 论文</a>，很容易记住三个答案。第 6.2 节说 DPO 的胜率约为 <strong>61%</strong>，第 6.4 节的人评给出 <strong>58%</strong>，同页的 GPT-4 评审又给出 <strong>47%</strong>。最后一个数字甚至把胜负翻了过来。</p>
+<p>要回答开头的问题，我会先看 58% 那一格。原因很简单，只有那一格让人直接在两个模型的摘要之间作选择。弄清其余两个数字在测什么，才能判断这个结果有多大用。</p>
+<h2 id="61-的对手是谁">61% 的对手是谁？<a class="headerlink" href="#61-的对手是谁" title="本节链接">&para;</a></h2>
+<p>看<a href="https://arxiv.org/pdf/2305.18290#page=7">图 2 右图</a>和<a href="https://arxiv.org/pdf/2305.18290#page=9">第 6.2 节</a>。作者从同一个经过监督微调的 GPT-J 出发，在 Reddit TL;DR 摘要任务上比较不同训练方法。模型读一篇帖子，生成摘要。GPT-4 收到原帖、模型的摘要和测试集里人写的参考摘要，从中选出更好的摘要。</p>
+<p>在生成温度为 0 时，DPO 对参考摘要的胜率约 61%，PPO 对参考摘要的胜率约 57%。能直接算出的量是<strong>两者对共同对手的胜率相差约 4 个百分点</strong>。如果把两份模型摘要放到一起，评审会怎样选？</p>
+<h3 id="先做一个可以改答案的实验">先做一个可以改答案的实验<a class="headerlink" href="#先做一个可以改答案的实验" title="本节链接">&para;</a></h3>
+<p>把这两个近似百分数当作精确整数，构造 100 篇帖子。假设每篇帖子都能给三份摘要排出严格的先后次序，没有平局，也没有偏好循环。下面是一种满足条件的分法。</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
-<th>方面</th>
-<th>PPO</th>
-<th>DPO</th>
+<th style="text-align: right;">帖子数</th>
+<th>已知排序关系</th>
+<th>DPO 和 PPO 的相对位置</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>奖励模型</td>
-<td>需要显式训练</td>
-<td>不需要</td>
+<td style="text-align: right;">57</td>
+<td>两份都胜过参考摘要</td>
+<td>两种顺序都行</td>
 </tr>
 <tr>
-<td>参考模型</td>
-<td>需要（KL 约束）</td>
-<td>需要（计算对数比率）</td>
+<td style="text-align: right;">4</td>
+<td>DPO 胜过参考摘要，参考摘要胜过 PPO</td>
+<td>DPO 一定在前</td>
 </tr>
 <tr>
-<td>价值模型</td>
-<td>需要（优势估计）</td>
-<td>不需要</td>
-</tr>
-<tr>
-<td>训练稳定性</td>
-<td>需要精细调参</td>
-<td>相对稳定</td>
-</tr>
-<tr>
-<td>计算开销</td>
-<td>高</td>
-<td>低</td>
-</tr>
-<tr>
-<td>理论保证</td>
-<td>强化学习理论</td>
-<td>直接优化偏好似然</td>
+<td style="text-align: right;">39</td>
+<td>两份都输给参考摘要</td>
+<td>两种顺序都行</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="四实验设计与结果">四、实验设计与结果<a class="headerlink" href="#四实验设计与结果" title="本节链接">&para;</a></h2>
-<h3 id="41-实验任务">4.1 实验任务<a class="headerlink" href="#41-实验任务" title="本节链接">&para;</a></h3>
-<ol>
-<li><strong>情感控制</strong> - 控制生成文本的情感倾向（IMDB 数据集）</li>
-<li><strong>摘要生成</strong> - 生成高质量摘要（TL;DR 数据集）</li>
-<li><strong>对话</strong> - 多轮对话响应生成（Anthropic HH 数据集）</li>
-</ol>
-<h3 id="42-评估方法">4.2 评估方法<a class="headerlink" href="#42-评估方法" title="本节链接">&para;</a></h3>
-<ul>
-<li><strong>自动评估</strong>：GPT-4 作为评判，比较生成质量</li>
-<li><strong>人类评估</strong>：人类标注者对生成结果排序</li>
-</ul>
-<h3 id="43-主要结果">4.3 主要结果<a class="headerlink" href="#43-主要结果" title="本节链接">&para;</a></h3>
-<p><strong>情感控制任务</strong>：<br />
-- DPO 达到 91% 的情感准确率<br />
-- PPO 达到 92%，但训练更不稳定<br />
-- DPO 训练时间减少 50%</p>
-<p><strong>摘要生成任务</strong>：<br />
-- DPO 在人类评估中与 PPO 持平<br />
-- GPT-4 评估中 DPO 略优于 PPO</p>
-<p><strong>对话任务</strong>：<br />
-- DPO 在 Anthropic HH 数据集上达到与 PPO 相当的性能<br />
-- DPO 的响应更符合人类偏好</p>
-<h3 id="44-关键发现">4.4 关键发现<a class="headerlink" href="#44-关键发现" title="本节链接">&para;</a></h3>
-<ol>
-<li><strong>$\beta$ 参数</strong>：控制 KL 约束强度，典型值 0.1-0.5</li>
-<li><strong>SFT 初始化</strong>：DPO 需要从好的 SFT 模型开始</li>
-<li><strong>数据质量</strong>：偏好数据质量比数量更重要</li>
-</ol>
-<h2 id="五关键创新点">五、关键创新点<a class="headerlink" href="#五关键创新点" title="本节链接">&para;</a></h2>
-<ol>
-<li><strong>理论突破</strong> - 首次证明奖励函数可以用策略的隐式形式表示，避免了奖励模型的训练</li>
-<li><strong>简化流程</strong> - 将 RLHF 复杂的多模型训练简化为单一模型的监督学习</li>
-<li><strong>稳定性提升</strong> - 去除 RL 训练的不稳定性，更容易复现和调参</li>
-<li><strong>效果相当</strong> - 在多个任务上验证与 PPO 效果相当甚至更好</li>
-</ol>
-<h2 id="六局限性与未来工作">六、局限性与未来工作<a class="headerlink" href="#六局限性与未来工作" title="本节链接">&para;</a></h2>
-<h3 id="局限性">局限性<a class="headerlink" href="#局限性" title="本节链接">&para;</a></h3>
-<ol>
-<li><strong>依赖参考模型</strong> - 需要维护参考模型计算对数概率</li>
-<li><strong>KL 约束隐性</strong> - 无法直接控制 KL 散度的大小</li>
-<li><strong>数据依赖</strong> - 需要高质量的偏好数据对</li>
-<li><strong>理论假设</strong> - Bradley-Terry 模型可能不完全符合真实人类偏好</li>
-</ol>
-<h3 id="未来方向">未来方向<a class="headerlink" href="#未来方向" title="本节链接">&para;</a></h3>
-<ol>
-<li>在线学习版本的 DPO</li>
-<li>结合其他约束方法</li>
-<li>探索非 Bradley-Terry 偏好模型</li>
-<li>扩展到多模态场景</li>
-</ol>
-<h2 id="七个人思考">七、个人思考<a class="headerlink" href="#七个人思考" title="本节链接">&para;</a></h2>
-<p>{待填写：阅读后的个人思考、启发、与相关工作的联系}</p>
-<h2 id="关键图表">关键图表<a class="headerlink" href="#关键图表" title="本节链接">&para;</a></h2>
-<blockquote>
-<p>📌 <strong>待截图</strong>：以下图表需要从 PDF 中手动截取</p>
-</blockquote>
-<h3 id="图1-dpo-与-ppo-流程对比图">图1: DPO 与 PPO 流程对比图<a class="headerlink" href="#图1-dpo-与-ppo-流程对比图" title="本节链接">&para;</a></h3>
-<ul>
-<li><strong>位置</strong>: Figure 1（第 2 页）</li>
-<li><strong>描述</strong>: 左侧展示 RLHF 流程（奖励模型训练 + PPO），右侧展示 DPO 流程（直接优化）</li>
-<li><strong>重要性</strong>: 直观理解 DPO 的简化优势</li>
-</ul>
-<h3 id="图2-dpo-梯度分析图">图2: DPO 梯度分析图<a class="headerlink" href="#图2-dpo-梯度分析图" title="本节链接">&para;</a></h3>
-<ul>
-<li><strong>位置</strong>: Figure 2（第 4 页）</li>
-<li><strong>描述</strong>: 展示 DPO 梯度如何增加偏好样本概率、降低非偏好样本概率</li>
-<li><strong>重要性</strong>: 理解 DPO 优化动态</li>
-</ul>
-<h3 id="图3-情感控制实验结果">图3: 情感控制实验结果<a class="headerlink" href="#图3-情感控制实验结果" title="本节链接">&para;</a></h3>
-<ul>
-<li><strong>位置</strong>: Figure 3（第 5 页）</li>
-<li><strong>描述</strong>: 展示 DPO 和 PPO 在情感控制任务上的性能对比</li>
-<li><strong>重要性</strong>: 验证 DPO 的有效性</li>
-</ul>
-<h3 id="表1-tldr-摘要任务结果">表1: TL;DR 摘要任务结果<a class="headerlink" href="#表1-tldr-摘要任务结果" title="本节链接">&para;</a></h3>
-<ul>
-<li><strong>位置</strong>: Table 1（第 6 页）</li>
-<li><strong>描述</strong>: 人类和 GPT-4 评估的胜率对比</li>
-<li><strong>重要性</strong>: 证明 DPO 在实际任务上的表现</li>
-</ul>
-<h2 id="脑图结构">脑图结构<a class="headerlink" href="#脑图结构" title="本节链接">&para;</a></h2>
-<pre><code class="language-mermaid">mindmap
-  root((DPO 直接偏好优化))
-    研究背景
-      RLHF 主流方法
-      PPO 复杂且不稳定
-      奖励模型过拟合风险
-    核心洞察
-      奖励函数重参数化
-      最优策略与奖励的关系
-      隐式奖励表示
-    方法设计
-      Bradley-Terry 模型
-      对数比率损失函数
-      直接优化策略
-    DPO vs PPO
-      无需奖励模型
-      无需价值模型
-      训练更稳定
-      计算开销更低
-    实验验证
-      情感控制
-      摘要生成
-      对话任务
-    关键参数
-      β 温度参数
-      SFT 初始化
-      数据质量
-    局限性
-      依赖参考模型
-      隐性 KL 约束
-      Bradley-Terry 假设
-</code></pre>
-<blockquote>
-<p>💡 <strong>提示</strong>：可将上述 Mermaid 代码粘贴到 <a href="https://mermaid.live/">Mermaid Live Editor</a> 查看可视化效果</p>
-</blockquote>
-<h2 id="相关论文">相关论文<a class="headerlink" href="#相关论文" title="本节链接">&para;</a></h2>
-<ul>
-<li><strong>RLHF</strong>: Training language models to follow instructions with human feedback (OpenAI, 2022)</li>
-<li><strong>PPO</strong>: Proximal Policy Optimization Algorithms (Schulman et al., 2017)</li>
-<li><strong>Bradley-Terry</strong>: Rank Analysis of Incomplete Block Designs (Bradley &amp; Terry, 1952)</li>
-<li><strong>IPO</strong>: Identity Preference Optimization (Calandriello et al., 2024)</li>
-<li><strong>KTO</strong>: Kahneman-Tversky Optimization (Ethayarajh et al., 2024)</li>
-<li><strong>ORPO</strong>: Monolithic Preference Optimization without Reference Model (Hong et al., 2024)</li>
-</ul>
-<h2 id="参考文献">参考文献<a class="headerlink" href="#参考文献" title="本节链接">&para;</a></h2>
-<ol>
-<li><a href="https://arxiv.org/abs/2203.02155">Ouyang et al. “Training Language Models to Follow Instructions with Human Feedback.”</a>, 2022.</li>
-<li><a href="https://arxiv.org/abs/1707.06347">Schulman et al. “Proximal Policy Optimization Algorithms.”</a>, 2017.</li>
-<li><a href="https://arxiv.org/abs/2009.01325">Stiennon et al. “Learning to Summarize from Human Feedback.”</a>, 2020.</li>
-<li><a href="https://arxiv.org/abs/2204.05862">Bai et al. “Training a Helpful and Harmless Assistant with Reinforcement Learning from Human Feedback.”</a>, 2022.</li>
-</ol></div>
+<p>比如一篇长帖里有一条更正。人写的参考摘要漏掉了这条更正，两份模型摘要都提到了它。到这里，两个模型各得一胜。可其中一份还保留了更正的生效时间，另一份没有。谁写对了这个时间，才可能决定它们直接交手时谁赢。</p>
+<figure id="dpo-rankings" style="margin:1.6em 0;padding:1.15em;background:#f6f7f6;border-left:4px solid #0b756e;border-radius:6px;font-size:.96em;color:#192f44">
+<style>
+#dpo-rankings .duel{display:flex;align-items:baseline;justify-content:space-between;gap:.5em;font-size:.97em}
+#dpo-rankings .score{background:#dce5e9;border-radius:3px;height:.75em;overflow:hidden;margin:.37em 0 1em;position:relative}
+#dpo-rankings .score span{display:block;height:100%;background:#0b756e}
+#dpo-rankings .score i{position:absolute;left:50%;top:0;height:100%;border-left:2px solid #192f44}
+#dpo-rankings .direct{padding-top:.85em;border-top:1px solid #bdcacf;font-weight:650}
+#dpo-rankings [data-adjust]{margin-top:.8em;font-size:.96em}
+#dpo-rankings label{display:block;line-height:1.6}
+#dpo-rankings input{display:block;width:100%;min-height:38px;margin:0;cursor:pointer;accent-color:#0b756e}
+#dpo-rankings input:focus-visible{outline:2px solid #a06a1f;outline-offset:2px}
+#dpo-rankings output{display:block;color:#075d57;font-weight:650}
+#dpo-rankings figcaption{margin-top:.7em;font-size:.86em;line-height:1.6;color:#475c6e}
+</style>
+<div class="duel"><span>DPO 胜过参考摘要</span><b>61%</b></div>
+<div class="score" aria-hidden="true"><span style="width:61%"></span><i></i></div>
+<div class="duel"><span>PPO 胜过参考摘要</span><b>57%</b></div>
+<div class="score" aria-hidden="true"><span style="background:#345b86;width:57%"></span><i></i></div>
+<div class="duel direct"><span>DPO 直接胜过 PPO</span><b data-count>50%</b></div>
+<div class="score" aria-hidden="true" style="background:#345b86"><span data-win style="width:50%"></span><i></i></div>
+<div data-adjust hidden>
+<label for="more-wins">可调整顺序的 96 篇里，让 DPO 赢 <b data-extra>46</b> 篇</label>
+<input type="range" min="0" max="96" value="46" step="1" id="more-wins">
+<output for="more-wins">DPO 胜 50 次，PPO 胜 50 次。</output>
+</div>
+<figcaption>图 1　用 100 篇虚构的帖子做对照。竖线表示 50%。只调换同在参考摘要之上或之下的两份模型摘要，前两行始终不动。</figcaption>
+</figure>
+<script src="../assets/dpo/ranking.js" defer></script>
+
+<p>把可调整的 96 篇全判给 PPO，DPO 只赢 4 次。全判给 DPO，它就赢 100 次。中间任一整数也能构造出来。<strong>即使评审始终前后一致，两条对参考摘要的胜率也不足以判断谁在直接比较中占多数。</strong></p>
+<p>这组极端情况只用来证明信息缺失。4% 到 100% 是构造能达到的范围，和论文实测结果的置信区间无关。</p>
+<h2 id="58-和-47-为什么跨过了胜负线">58% 和 47% 为什么跨过了胜负线？<a class="headerlink" href="#58-和-47-为什么跨过了胜负线" title="本节链接">&para;</a></h2>
+<p><a href="https://arxiv.org/pdf/2305.18290#page=10">第 6.4 节表 2</a>才有我们需要的直接比较。这里连生成配置也变了。DPO 用温度 0.25，PPO 仍用温度 0。以下只读表中 DPO 那一列。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>谁来选</th>
+<th>评审关心什么</th>
+<th style="text-align: right;">DPO 胜率</th>
+<th style="text-align: right;">与人类逐条判断一致的比例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>人类</td>
+<td>两份摘要更喜欢哪一份</td>
+<td style="text-align: right;">58%</td>
+<td style="text-align: right;">65%（人与人）</td>
+</tr>
+<tr>
+<td>GPT-4，简单提示 S</td>
+<td>哪份更好地概括重要信息</td>
+<td style="text-align: right;">47%</td>
+<td style="text-align: right;">70%</td>
+</tr>
+<tr>
+<td>GPT-4，简洁提示 C</td>
+<td>在概括重要信息之外也考虑简洁性</td>
+<td style="text-align: right;">54%</td>
+<td style="text-align: right;">67%</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>表 1　TL;DR 直接比较。胜率列的对手均为 PPO，最后一列比较对同一题作出的选择。人与人一致率只在具备双人标注的比较上计算。</em></p>
+<p>有个细节很容易错过。换成简洁提示后，自动评审与人评的<strong>总胜率差</strong>从 11 个百分点缩小到 4 个百分点，<strong>逐条一致率</strong>却从 70% 降到了 67%。如果你只关心这批样本总共有多少次胜出，C 更接近人评。如果你打算用自动评审逐条筛选偏好对，汇总比例接近还不够。一条错判为赢、另一条错判为输，两次错误就能在总数里互相抵消。</p>
+<h3 id="272-不是评审人数">272 不是评审人数<a class="headerlink" href="#272-不是评审人数" title="本节链接">&para;</a></h3>
+<p>表 2 的表头写了 <code>N respondents</code>，DPO 列是 272。沿着脚注看<a href="https://arxiv.org/pdf/2305.18290#page=27">附录 D.3</a>，整项研究有 25 位志愿者，DPO 对 PPO 抽了 150 对摘要，计划每对分给两人。一名志愿者漏答了这一组，作者记录到 275 条判断，统计时忽略平局。</p>
+<p>因此，表里的 272 应按剔除平局后的有效判断条数来理解。它既不能当成 272 名独立评审，也不能当成 272 篇不同的帖子。若要给 58% 估一个可靠的区间，最好拿到逐条记录，保留同一摘要对和同一评审造成的相关性。</p>
+<p>还有一处容易串图。<a href="https://arxiv.org/pdf/2305.18290#page=8">图 3</a>把任务换成了 Anthropic HH 单轮对话，参照物换成测试集里被标为更好的回答。那条曲线不能补上摘要任务里缺失的对决。</p>
+<h2 id="从训练目标回看这场比较">从训练目标回看这场比较<a class="headerlink" href="#从训练目标回看这场比较" title="本节链接">&para;</a></h2>
+<p>如果关心的是训练算法，为什么还要看<a href="https://arxiv.org/pdf/2305.18290#page=7">图 2 左图</a>？因为即便确认了谁更受欢迎，还剩一个问题。两个策略为了取得这样的结果，各自偏离起点有多远？</p>
+<p>在常见的 RLHF 流程中，可以先用偏好对训练奖励模型，再从当前策略采样，用 PPO 优化带 KL 惩罚的奖励。DPO 利用了<a href="https://arxiv.org/pdf/2305.18290#page=4">论文式 5 到式 7</a>的关系。给定同一条输入，奖励中只依赖输入的归一化项在两份回答相减时抵消。于是可以在已有的偏好对上直接更新策略，不必在这一步另外训练一个奖励模型并在线采样。</p>
+<p>令 $w$ 和 $l$ 分别表示偏好和非偏好回答，省略共同的输入。训练信号取决于两条回答相对于参考策略的对数概率变化之差。</p>
+<p>$$s(y)=\log \frac{\pi_\theta(y)}{\pi_{\mathrm{ref}}(y)}$$</p>
+<p>$$\ell=-\log\sigma\!\left(\beta[s(w)-s(l)]\right)$$</p>
+<p>这里的 $\beta$ 决定训练中这个差值的尺度。前面表格的 0 和 0.25 是生成摘要时的采样温度。两者在不同环节起作用。<a href="2026-04-DPO%20LOSS公式完整解读.html">DPO 损失推导</a>里有完整的代数过程。</p>
+<h3 id="同一个偏好损失可以对应多大的-kl">同一个偏好损失，可以对应多大的 KL？<a class="headerlink" href="#同一个偏好损失可以对应多大的-kl" title="本节链接">&para;</a></h3>
+<p>假设一个输入只允许生成三种回答，训练集中只有一条标注，第一种优于第二种。参考策略的概率依次是 0.30、0.50 和 0.20。取 $\beta=1$，构造两个策略。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>策略</th>
+<th style="text-align: right;">第一种</th>
+<th style="text-align: right;">第二种</th>
+<th style="text-align: right;">第三种</th>
+<th style="text-align: right;">单对 DPO 损失</th>
+<th style="text-align: right;">相对参考策略的 KL（nat）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">0.30</td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">0.307485</td>
+<td style="text-align: right;">0.102165</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">0.15</td>
+<td style="text-align: right;">0.60</td>
+<td style="text-align: right;">0.307485</td>
+<td style="text-align: right;">0.432991</td>
+</tr>
+</tbody>
+</table></div>
+<p>B 把前两种回答的概率同时减半，二者之比仍为 5 比 3。损失没有变化，第三种回答却拿走了更多概率。把三项都带入 $D_{\mathrm{KL}}(\pi\|\pi_{\mathrm{ref}})$，B 的 KL 超过 A 的四倍。第三种回答可能非常好，也可能完全跑题。那条偏好标注没有告诉我们是哪一种。</p>
+<details>
+<summary>复算两组策略，并验证 97 种直接比较结果</summary>
+<p>保存 <a href="../assets/dpo/compare.py">compare.py</a>，运行 <code>python3 compare.py</code>，只需 Python 标准库。脚本为每篇帖子生成一个完整排序，逐一验证 DPO 直接获胜 4 至 100 次时，两者胜过参考摘要的次数始终是 61 和 57。随后用下式对三种回答精确求和。</p>
+<p>$$D_{\mathrm{KL}}(\pi\|\pi_{\mathrm{ref}})=\sum_{i=1}^3 p_i\log(p_i/q_i)$$</p>
+<p>$p_i$ 是候选策略概率，$q_i$ 是参考概率。这里全部使用自然对数。真实语言模型无法这样逐项列出所有完整回答，需要另外说明 KL 的估计方法。</p>
+</details>
+<p><a href="https://arxiv.org/pdf/2305.18290#page=8">第 6.1 节</a>把这个问题放到一个可控环境里。模型续写 IMDb 影评，预训练的情感分类器既提供偏好顺序，也能给生成结果打分。作者共跑了 22 次训练，每 100 步评估平均奖励和序列级 KL。在两种方法都覆盖的 KL 区间，可以沿纵轴比较同样偏离程度下谁取得了更高的奖励。</p>
+<p>在这批实验里，DPO 的奖励与 KL 权衡优于 PPO，甚至优于直接拿到分类器奖励的 PPO-GT。这里的“效率”有明确含义。横轴是 KL，图上没有 GPU 小时，所以无法从这条曲线算出训练时间缩短了多少。</p>
+<h2 id="如果只够再做一次评测">如果只够再做一次评测<a class="headerlink" href="#如果只够再做一次评测" title="本节链接">&para;</a></h2>
+<p>假设我要给摘要产品选择训练方法，我会固定起点模型和留出的帖子，按各自准备上线的配置生成摘要。让评审看原帖，随机交换两份匿名摘要的左右顺序，单列平局，并记录遗漏事实、事实错误和冗长这三类理由。再抽一批人工与自动评审意见相反的样本，看差异究竟来自偏好简洁，还是漏掉了那条更正。</p>
+<p>如果同一份预算要回答的是“哪种算法更会利用偏好数据”，实验就得多控制一层。要匹配可用的偏好对、额外提示、生成预算和参考策略，按相近实测 KL 比较质量，同时报告训练成本。</p>
+<p>所以，论文给开头那个问题的答案是有条件的。在那批摘要、那两种生成温度和那组人评里，DPO 获得了约 58% 的有效选择。把评审换掉，连点估计落在 50% 的哪一侧都可能改变。决定要不要换训练方法之前，我最想先看自己的读者如何选那两份摘要。</p>
+<p><em>2026-12-29 重写。按 DPO 论文 v3 核对图 2、图 3、表 2 和附录 D.3，补充两组可复算的反例，撤去缺乏同条件计时依据的训练加速比例。</em></p></div>
         <a href="../index.html" class="blog-back">← 返回博客列表</a>
       </article>
 </main>
