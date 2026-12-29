@@ -8,7 +8,7 @@
   --divider: #E8E6E1;
   --body: #394550;
   --gold: #946B28;
-  --serif: "Source Serif 4",Georgia,"Noto Serif SC","Songti SC",serif;
+  --serif: "Source Serif 4",Georgia,"Songti SC",SimSun,"Noto Serif CJK SC",serif;
   --sans: "Source Sans 3","PingFang SC","Microsoft YaHei",sans-serif;
 }
 
@@ -135,7 +135,7 @@ h1,h2,h3,.brand,.paper strong { font-family:var(--serif); line-height:1.25; }
 .simple-list li { margin-bottom:8px; }
 .links-cloud,.footer-logos { display:flex; flex-wrap:wrap; gap:12px 24px; }
 .footer-logos { align-items:center; justify-content:center; margin:26px 0; }
-.footer-logo { max-width:88px; max-height:42px; }
+.footer-logo { object-fit:contain; }
 .site-visit-counter { text-align:center; margin:20px 0 50px; }
 @media(max-width:980px) {
   .primary-nav { gap:22px; }

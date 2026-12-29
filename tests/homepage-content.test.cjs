@@ -80,6 +80,38 @@ test('public pages do not expose a CV entry', () => {
   }
 });
 
+test('public pages use system CJK fonts and share the same Latin font request', () => {
+  const files = ['index.html', 'index_ch.html', 'learningagi.html', 'learningagi_ch.html',
+    'blog/index.html', 'build_blog.py', ...readdirSync(path.join(root, 'blog/posts'))
+      .filter(name => name.endsWith('.html') && name !== 'tokenizer-evolution.html')
+      .map(name => 'blog/posts/' + name)];
+  const fonts = files.map(file => {
+    const html = readFileSync(path.join(root, file), 'utf8');
+    const urls = [...html.matchAll(/href="(https:\/\/fonts\.googleapis\.com\/css[^"]+)"/g)];
+    assert.equal(urls.length, 1, file);
+    const url = new URL(urls[0][1].replaceAll('&amp;', '&'));
+    assert.deepEqual(url.searchParams.getAll('family').map(f => f.split(':')[0]),
+      ['Source Serif 4', 'Source Sans 3'], file);
+    assert.equal(url.searchParams.get('display'), 'swap', file);
+    return url.href;
+  });
+  assert.equal(new Set(fonts).size, 1);
+});
+
+test('only deferred, dimensioned logos appear in the collapsed profile section', () => {
+  for (const html of [english, chinese]) {
+    const more = html.match(/<details id="more" class="section">([\s\S]*?)<\/details>/)[1];
+    const logos = more.match(/<img [^>]*class="footer-logo"[^>]*>/g);
+    assert.equal(logos.length, 6);
+    for (const logo of logos) {
+      assert.match(logo, /loading="lazy"/);
+      assert.match(logo, /width="[1-9]\d*"/);
+      assert.match(logo, /height="[1-9]\d*"/);
+    }
+    assert.doesNotMatch(html.match(/<img [^>]*class="portrait"[^>]*>/)[0], /loading="lazy"/);
+  }
+});
+
 test('both homepages provide the same visible site-wide PV badge', () => {
   for (const html of [english, chinese]) {
     assert.match(html, /https:\/\/hits\.sh\/smallflyingpig\.github\.io\.svg\?[^"']*extraCount=10000/);
