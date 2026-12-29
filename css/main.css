@@ -124,7 +124,7 @@ h1,h2,h3,.brand,.paper strong { font-family:var(--serif); line-height:1.25; }
 .timeline details,.bio-content [id],.pub-group { scroll-margin-top:calc(var(--top-nav-height) + 20px); }
 .bio-content .timeline-item { grid-template-columns:9em 1fr; gap:12px; }
 .bio-content p,.timeline-content { text-wrap:pretty; }
-#education a:lang(zh-CN) { display:inline-block; }
+#education a:lang(zh-CN) { word-break:keep-all; }
 #education .timeline-item { grid-template-columns:5em 1fr; }
 .bio-content small { display:block; color:var(--text-muted); font-size:15px; }
 #more { border-block:1px solid var(--divider); }
