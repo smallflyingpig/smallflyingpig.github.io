@@ -66,7 +66,7 @@ MathJax = {
           <div class="blog-card-meta"><time class="blog-card-date" datetime="2023-09-01">2023-09-01</time><span class="blog-card-cat note">论文笔记</span></div>
           <div class="blog-card-tags"><span class="tag-item">长上下文</span> <span class="tag-item">参数高效微调</span></div>
         </header>
-        <img class="blog-detail-cover" src="../assets/covers/longlora.webp" alt="两排蓝绿色局部窗口错位排列，金色细线穿过相邻窗口的交界。" width="1774" height="887" fetchpriority="high">
+        <img class="blog-detail-cover" src="../assets/covers/longlora.webp" alt="红色目标藏在错位排列的长序列中，右侧空心查询框上方的金色虚线向左渐隐，未与目标相接。" width="1774" height="887" fetchpriority="high">
         <div class="math-render-warning" id="mathRenderWarning" role="status">公式组件加载失败，请刷新页面后重试。</div>
         <div class="blog-detail-body"><p>一台 8 卡机器把 7B 模型微调到了 100,000 token。现在有一份接近这个长度的日志，里面只出现过一次请求编号。把日志交给这个模型，它能从头部找回编号吗？</p>
 <p><a href="https://arxiv.org/abs/2309.12307v3">Chen 等人的 LongLoRA 论文</a>给了我们几种容易混淆的数字。表 4 写着 100,000，图 4 的模型训练到了 32,768，图中还有一条把位置插值扩到 48k 的曲线。要判断能不能找回请求编号，先把实验对象分开。</p>

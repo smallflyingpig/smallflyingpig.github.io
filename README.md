@@ -20,6 +20,8 @@ node --test tests/*.test.cjs
 
 The generated HTML under `blog/posts/` is committed so GitHub Pages can serve it directly.
 
+For article covers, see the [illustration and review guide](docs/blog-covers.md).
+
 Both homepages load the three newest posts from `blog/index.json`, excluding the featured essay.
 For new posts, add an optional `title_en: English title` to the Markdown front matter.
 The English homepage uses it when available, otherwise it keeps the original title.

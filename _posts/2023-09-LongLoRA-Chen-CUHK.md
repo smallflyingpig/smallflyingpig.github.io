@@ -5,7 +5,7 @@ category: note
 tags: [长上下文, 参数高效微调]
 excerpt: 一张注意力分组图和四组原论文对照，拆开 LongLoRA 的训练长度、远距离检索、耗时与显存。为什么两种稀疏训练方式成绩相近，换成全注意力后差距却扩大了？
 cover: ../assets/covers/longlora.webp
-cover_alt: 两排蓝绿色局部窗口错位排列，金色细线穿过相邻窗口的交界。
+cover_alt: 红色目标藏在错位排列的长序列中，右侧空心查询框上方的金色虚线向左渐隐，未与目标相接。
 cover_width: 1774
 cover_height: 887
 ---

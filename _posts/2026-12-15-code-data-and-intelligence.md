@@ -4,6 +4,10 @@ date: 2026-12-15
 category: longform
 tags: [代码预训练, 推理, SWE, Code2Video]
 excerpt: 读过代码的模型，关掉 Python 还能更好地推理吗？从预训练、程序执行到智能体的试错，追踪代码怎样改变模型学到的知识、能完成的任务，以及我们判断对错的方式。
+cover: ../assets/covers/code-intelligence.webp
+cover_alt: 离散笔画逐渐展开为紫色网格曲面，琥珀色细线从曲面折返代码序列。
+cover_width: 1774
+cover_height: 887
 ---
 
 买了 17 箱饮料，每箱 24 瓶，搬运时打碎了 9 瓶，还剩多少瓶？

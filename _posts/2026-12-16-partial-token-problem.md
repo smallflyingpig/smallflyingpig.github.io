@@ -4,6 +4,10 @@ date: 2026-12-16
 category: longform
 tags: [Tokenizer, Token 粘连, 代码补全, 大模型评测]
 excerpt: 把换行从题面移到答案，完整程序一个字节都没变，Qwen3 的评分边界错位却从 1 道增至 164 道。从 HumanEval 的配对实验出发，比较 Qwen、DeepSeek 与 Kimi 的 31 份分词器快照，再看 SuperBPE、BytePiece、BLT 和 H-Net 如何选择边界。
+cover: ../assets/covers/partial-token.webp
+cover_alt: 青绿点阵在竖向留白处断开，一个完整的朱红色单元跨过评分边界。
+cover_width: 1774
+cover_height: 887
 ---
 
 评测基座模型时，我遇到过三个让人想把输入逐字打印出来看的现象。
