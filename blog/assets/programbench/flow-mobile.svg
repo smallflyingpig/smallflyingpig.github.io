@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="648" viewBox="0 0 360 648" role="img" aria-labelledby="title desc">
+<title id="title">ProgramBench 的解题和验收流程</title>
+<desc id="desc">解题时可以反复比较参考程序和自己的程序。提交后，评测器在干净环境重新构建，各组隐藏测试分别在独立容器中运行，最后按清单汇总。</desc>
+<style>text{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;fill:#1a354b;font-size:16px;text-anchor:middle}.head{font-weight:700;font-size:18px}.title{font-weight:650}.small{font-size:14px;fill:#40576a}.jade{fill:#116559}.rust{fill:#a63923}.line{fill:none;stroke:#28435b;stroke-width:1.6;marker-end:url(#end)}.loop{fill:none;stroke:#187265;stroke-width:1.7;marker-end:url(#again)}</style>
+<defs><marker id="end" viewBox="0 0 6 6" refX="5.6" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path fill="#28435b" d="M0 0 6 3 0 6Z"/></marker><marker id="again" viewBox="0 0 6 6" refX="5.6" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path fill="#187265" d="M0 0 6 3 0 6Z"/></marker></defs>
+<rect x="0" y="0" width="360" height="648" rx="7" fill="#f9f7f0" stroke="none"/>
+<rect x="0" y="0" width="360" height="284" rx="7" fill="#e9f3ef" stroke="none"/>
+<rect x="0" y="342" width="360" height="306" rx="7" fill="#eef2f5" stroke="none"/>
+<text x="18" y="31" class="head jade" style="text-anchor:start">01   Agent 解题</text>
+<text x="18" y="373" class="head" style="text-anchor:start">02   Verifier 验收</text>
+<text x="254" y="30" class="small jade">可自选输入，反复试验</text>
+<rect x="16" y="48" width="250" height="58" rx="7" fill="#fffefa" stroke="#82b5aa"/>
+<text x="141" y="73" class="title jade">查看参考程序</text>
+<text x="141" y="95" class="small">可执行文件、使用文档</text>
+<rect x="16" y="130" width="250" height="58" rx="7" fill="#fffefa" stroke="#82b5aa"/>
+<text x="141" y="155" class="title jade">构造输入并运行</text>
+<text x="141" y="177" class="small">记录输出、退出码和文件</text>
+<rect x="16" y="212" width="250" height="58" rx="7" fill="#fffefa" stroke="#82b5aa"/>
+<text x="141" y="237" class="title jade">实现并自测</text>
+<text x="141" y="259" class="small">给两个程序相同的输入</text>
+<path d="M141 106 V126" class="line"/>
+<path d="M141 188 V208" class="line"/>
+<path d="M266 241 H335 V159 H270" class="loop"/>
+<text x="301" y="191" class="small jade">有差异</text>
+<text x="301" y="211" class="small jade">再探测</text>
+<path d="M141 270 V278 H34 V341" class="line"/>
+<text x="55" y="307" class="title" style="text-anchor:start">提交源码与 compile.sh</text>
+<text x="55" y="329" class="small rust" style="text-anchor:start">解题时看不到隐藏测试结果</text>
+<rect x="16" y="390" width="328" height="58" rx="7" fill="#fffefa" stroke="#b4c3cc"/>
+<text x="180" y="415" class="title">干净环境重建</text>
+<text x="180" y="437" class="small">运行脚本，保存编译后镜像</text>
+<rect x="16" y="480" width="154" height="36" rx="7" fill="#fffefa" stroke="#b4c3cc"/>
+<text x="93" y="504" class="title">测试分支 A</text>
+<rect x="190" y="480" width="154" height="36" rx="7" fill="#fffefa" stroke="#b4c3cc"/>
+<text x="267" y="504" class="title">测试分支 B</text>
+<path d="M180 448 V463 H93 V476" class="line"/>
+<path d="M180 463 H267 V476" class="line"/>
+<text x="180" y="541" class="small">各分支从同一镜像启动独立容器</text>
+<path d="M180 548 V569" class="line"/>
+<rect x="16" y="573" width="328" height="58" rx="7" fill="#fffefa" stroke="#b4c3cc"/>
+<text x="180" y="598" class="title">按清单计分</text>
+<text x="180" y="620" class="small">对照测试报告与应测项</text>
+</svg>

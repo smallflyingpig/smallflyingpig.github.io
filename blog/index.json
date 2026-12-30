@@ -1,5 +1,20 @@
 [
   {
+    "title": "ProgramBench: 评估与优化",
+    "title_en": "ProgramBench: Evaluation and Optimization",
+    "date": "2026-12-30",
+    "category": "longform",
+    "tags": [
+      "LLM",
+      "Code",
+      "Agent",
+      "Benchmark",
+      "ProgramBench"
+    ],
+    "excerpt": "ProgramBench 要求模型在看不到源码的条件下重写 200 个程序。对照逐题成绩和运行日志，分析哪些失分可以靠改进 Agent 解决，哪些值得投入训练数据和强化学习预算。",
+    "slug": "programbench"
+  },
+  {
     "title": "LLM 训练中的代码数据：现状、挑战与未来方向",
     "date": "2026-12-29",
     "category": "longform",

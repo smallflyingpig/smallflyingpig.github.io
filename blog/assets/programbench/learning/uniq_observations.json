@@ -1,0 +1,1137 @@
+{
+ "AAB": {
+  "stdout": "A\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAAAA": {
+  "stdout": "A\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAAAB": {
+  "stdout": "A\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAABA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAABB": {
+  "stdout": "A\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABAA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABAB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABBA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABBB": {
+  "stdout": "A\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABAAA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABAAB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABABA": {
+  "stdout": "A\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABABB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBAA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBAB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBBA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBBB": {
+  "stdout": "A\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAAAA": {
+  "stdout": "B\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAAAB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAABA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAABB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABAA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABAB": {
+  "stdout": "B\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABBA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABBB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBAAA": {
+  "stdout": "B\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBAAB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBABA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBABB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBAA": {
+  "stdout": "B\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBAB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBBA": {
+  "stdout": "B\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBBB": {
+  "stdout": "B\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAAAAA": {
+  "stdout": "A\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAAAAB": {
+  "stdout": "A\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAAABA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAAABB": {
+  "stdout": "A\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAABAA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAABAB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAABBA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAABBB": {
+  "stdout": "A\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABAAA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABAAB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABABA": {
+  "stdout": "A\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABABB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABBAA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABBAB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABBBA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABBBB": {
+  "stdout": "A\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABAAAA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABAAAB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABAABA": {
+  "stdout": "A\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABAABB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABABAA": {
+  "stdout": "A\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABABAB": {
+  "stdout": "A\nB\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABABBA": {
+  "stdout": "A\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABABBB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBAAA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBAAB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBABA": {
+  "stdout": "A\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBABB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBBAA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBBAB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBBBA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBBBB": {
+  "stdout": "A\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAAAAA": {
+  "stdout": "B\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAAAAB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAAABA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAAABB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAABAA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAABAB": {
+  "stdout": "B\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAABBA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAABBB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABAAA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABAAB": {
+  "stdout": "B\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABABA": {
+  "stdout": "B\nA\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABABB": {
+  "stdout": "B\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABBAA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABBAB": {
+  "stdout": "B\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABBBA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABBBB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBAAAA": {
+  "stdout": "B\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBAAAB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBAABA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBAABB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBABAA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBABAB": {
+  "stdout": "B\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBABBA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBABBB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBAAA": {
+  "stdout": "B\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBAAB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBABA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBABB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBBAA": {
+  "stdout": "B\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBBAB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBBBA": {
+  "stdout": "B\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBBBB": {
+  "stdout": "B\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAAAAAA": {
+  "stdout": "A\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAAAAAB": {
+  "stdout": "A\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAAAABA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAAAABB": {
+  "stdout": "A\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAAABAA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAAABAB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAAABBA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAAABBB": {
+  "stdout": "A\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAABAAA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAABAAB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAABABA": {
+  "stdout": "A\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAABABB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAABBAA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAABBAB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAABBBA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AAABBBB": {
+  "stdout": "A\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABAAAA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABAAAB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABAABA": {
+  "stdout": "A\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABAABB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABABAA": {
+  "stdout": "A\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABABAB": {
+  "stdout": "A\nB\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABABBA": {
+  "stdout": "A\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABABBB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABBAAA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABBAAB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABBABA": {
+  "stdout": "A\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABBABB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABBBAA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABBBAB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABBBBA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "AABBBBB": {
+  "stdout": "A\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABAAAAA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABAAAAB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABAAABA": {
+  "stdout": "A\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABAAABB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABAABAA": {
+  "stdout": "A\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABAABAB": {
+  "stdout": "A\nB\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABAABBA": {
+  "stdout": "A\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABAABBB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABABAAA": {
+  "stdout": "A\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABABAAB": {
+  "stdout": "A\nB\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABABABA": {
+  "stdout": "A\nB\nA\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABABABB": {
+  "stdout": "A\nB\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABABBAA": {
+  "stdout": "A\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABABBAB": {
+  "stdout": "A\nB\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABABBBA": {
+  "stdout": "A\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABABBBB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBAAAA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBAAAB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBAABA": {
+  "stdout": "A\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBAABB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBABAA": {
+  "stdout": "A\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBABAB": {
+  "stdout": "A\nB\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBABBA": {
+  "stdout": "A\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBABBB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBBAAA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBBAAB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBBABA": {
+  "stdout": "A\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBBABB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBBBAA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBBBAB": {
+  "stdout": "A\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBBBBA": {
+  "stdout": "A\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "ABBBBBB": {
+  "stdout": "A\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAAAAAA": {
+  "stdout": "B\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAAAAAB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAAAABA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAAAABB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAAABAA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAAABAB": {
+  "stdout": "B\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAAABBA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAAABBB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAABAAA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAABAAB": {
+  "stdout": "B\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAABABA": {
+  "stdout": "B\nA\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAABABB": {
+  "stdout": "B\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAABBAA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAABBAB": {
+  "stdout": "B\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAABBBA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BAABBBB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABAAAA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABAAAB": {
+  "stdout": "B\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABAABA": {
+  "stdout": "B\nA\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABAABB": {
+  "stdout": "B\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABABAA": {
+  "stdout": "B\nA\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABABAB": {
+  "stdout": "B\nA\nB\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABABBA": {
+  "stdout": "B\nA\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABABBB": {
+  "stdout": "B\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABBAAA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABBAAB": {
+  "stdout": "B\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABBABA": {
+  "stdout": "B\nA\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABBABB": {
+  "stdout": "B\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABBBAA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABBBAB": {
+  "stdout": "B\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABBBBA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BABBBBB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBAAAAA": {
+  "stdout": "B\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBAAAAB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBAAABA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBAAABB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBAABAA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBAABAB": {
+  "stdout": "B\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBAABBA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBAABBB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBABAAA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBABAAB": {
+  "stdout": "B\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBABABA": {
+  "stdout": "B\nA\nB\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBABABB": {
+  "stdout": "B\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBABBAA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBABBAB": {
+  "stdout": "B\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBABBBA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBABBBB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBAAAA": {
+  "stdout": "B\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBAAAB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBAABA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBAABB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBABAA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBABAB": {
+  "stdout": "B\nA\nB\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBABBA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBABBB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBBAAA": {
+  "stdout": "B\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBBAAB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBBABA": {
+  "stdout": "B\nA\nB\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBBABB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBBBAA": {
+  "stdout": "B\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBBBAB": {
+  "stdout": "B\nA\nB\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBBBBA": {
+  "stdout": "B\nA\n",
+  "stderr": "",
+  "exit": 0
+ },
+ "BBBBBBB": {
+  "stdout": "B\n",
+  "stderr": "",
+  "exit": 0
+ }
+}
