@@ -13,7 +13,7 @@ parser.add_argument("--check", action="store_true", help="Verify existing output
 CHECK = parser.parse_args().check
 FIELDS = (
     "level benchmark snapshot model_or_system harness sample protocol metric value "
-    "unit evidence note locator source"
+    "unit evidence note locator source source_page crosscheck"
 ).split()
 
 
@@ -66,7 +66,7 @@ def normalize_qwen(r):
         levels[bench], bench, "Qwen2.5-Coder · " + stage + " · 表 " + table,
         r["model"], stage, sample, protocol, key, r["score_pct"],
         "分" if key.endswith("-ES") else "%", "原文", "", "表 " + table,
-        "https://arxiv.org/pdf/2409.12186v3",
+        r["source"], r["source_page"], r["crosscheck"],
     ]
 
 
@@ -86,7 +86,16 @@ for name in ("workflow-scores.csv", "report-scores.csv"):
 rows.extend(normalize_qwen(r) for r in read("scores.csv"))
 assert set(levels) == {row[1] for row in rows}
 assert all(levels[row[1]] == row[0] and math.isfinite(float(row[8])) for row in rows)
+assert all(len(row) == len(FIELDS) for row in rows)
 assert all(row[13].startswith("https://") for row in rows)
+for row in rows:
+    url, page, crosscheck = row[13:]
+    if page:
+        assert page.isascii() and page.isdigit() and int(page) > 0 and "#" not in url
+    if "arxiv.org/" in url:
+        assert page and url.startswith("https://arxiv.org/pdf/") and url.rpartition("v")[2].isdigit()
+    if crosscheck:
+        assert crosscheck.startswith("https://") and crosscheck != url
 assert len(sources) == len({s["source"] for s in sources})
 assert {s["source"] for s in sources} == {row[13] for row in rows}
 assert all(row["source"].startswith("https://") for row in cases)

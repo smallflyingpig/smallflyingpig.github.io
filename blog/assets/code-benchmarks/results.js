@@ -194,6 +194,9 @@
   function displayValue(r) {
     return r.value+(['%','×'].includes(r.unit)?'':' ')+r.unit;
   }
+  function reference(r) {
+    return r.source_page ? r.source+'#page='+r.source_page : r.source;
+  }
   function scoreTable(slice) {
     const table = make('table');
     table.setAttribute('aria-label',$('heading').textContent);
@@ -222,7 +225,9 @@
       if (r.note) desc.append(make('small',r.note));
       const src=tr.insertCell();
       const loc=r.locator.replace(/\s*\/\s*[\da-f]{8}-[\da-f-]{27}$/i,'');
-      src.append(link(r.evidence,r.source),make('small',loc));
+      const where=r.source_page ? loc+' · PDF 第 '+r.source_page+' 页' : loc;
+      src.append(link(r.evidence,reference(r)),make('small',where));
+      if (r.crosscheck) src.append(link('交叉核对',r.crosscheck));
       if (models) src.append(button('看样例与同组成绩',()=>goToScores(r)));
     }
     return table;
@@ -242,7 +247,8 @@
   function download() {
     const output = subset.map(r => {
       const publication = markers.get(r.benchmark);
-      return {...r, publication_notice:publication?.publication_notice || '', canary:publication?.canary || ''};
+      const ref = mode === 'examples' ? {} : {source_at:reference(r)};
+      return {...r, ...ref, publication_notice:publication?.publication_notice || '', canary:publication?.canary || ''};
     });
     const keys = Object.keys(output[0]);
     const quote = s => '"'+String(s).replaceAll('"','""')+'"';
