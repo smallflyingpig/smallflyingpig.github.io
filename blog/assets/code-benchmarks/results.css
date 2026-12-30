@@ -113,3 +113,5 @@ footer p{font-size:14px;color:var(--muted);margin:10px 0}
   :root{color-scheme:dark;--paper:#1c2931;--bg-primary:#132029;--body:#e0e6eb;--text-primary:#f1f5f9;--green:#91dcc1;--meter:#60b49d;--link:#96cef6;--muted:#b6c4d0;--ink:#e2eef7;--rule:#374c59;--soft:#1b3039;--tint:#344e51;--gold:#ebc289}
 }
 @media print{nav,#control,#pagination,.actions,#shortcuts{display:none}tr,.case{break-inside:avoid}}
+footer details{font-size:14px;overflow-wrap:anywhere}
+footer summary{cursor:pointer}

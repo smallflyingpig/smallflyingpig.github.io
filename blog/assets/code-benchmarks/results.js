@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   const {examples, sources, fields, tokens, rows} = codeBenchmarks;
+  const markers = new Map(examples.filter(e=>e.canary).map(e=>[e.benchmark,e]));
   const data = rows.map(row => Object.fromEntries(fields.map((key, i) => [key, tokens[row[i]]])));
   const $ = id => document.getElementById(id);
   const elements = ['level','source','evidence','benchmark','snapshot','metric','query'];
@@ -20,6 +21,7 @@
   const base = r => r.benchmark;
   const isLimited = r => ['题型说明','未公开原题','官方任务说明'].includes(r.evidence);
   const related = {
+    'Terminal-Bench-Science':'ScienceAgentBench',
     Natural2Code:'HumanEval / HumanEval+', 'OpenAI PRs':'SWE-bench-Live',
     CursorBench:'DeepSWE', 'Expert-SWE':'FrontierSWE', 'Rakuten-SWE-Bench':'SWE-Lancer',
     'Kimi Code Bench':'SWE-Marathon', NL2Repo:'NL2Repo-Bench', CoBench:'SWE-bench',
@@ -80,7 +82,7 @@
     $('evidence').value = ['limited','located'].includes(state.evidence) ? state.evidence : '';
     $('chooseVersion').hidden = $('chooseMetric').hidden = $('sort').hidden = !scores;
     $('queryLabel').textContent = reading ? '搜索评测、题目、验收或出处' : '筛选模型或框架';
-    $('query').placeholder = reading ? '例如  冰川、C#、TB-Science、工单' : '例如  Qwen、Opus、Codex';
+    $('query').placeholder = reading ? '例如  科学计算、C#、TB-Science、工单' : '例如  Qwen、Opus、Codex';
     $('query').value = state.query || '';
     setOptions('level', [['','全部层次'],...Object.entries(labels).map(([l,t]) => [l,l+'  '+t])],state.level);
     const source = $('source').value;
@@ -102,7 +104,7 @@
     $('shortcuts').replaceChildren();
     $('shortcuts').hidden = scores;
     if (!scores) {
-      const options = reading ? ['近邻','工单','冰川','写测试','重现','未公开原题'] : ['Qwen','DeepSeek','LongCat','Kimi','Claude','Gemini','GPT-6','GLM'];
+      const options = reading ? ['近邻','工单','科学计算','写测试','重现','未公开原题'] : ['Qwen','DeepSeek','LongCat','Kimi','Claude','Gemini','GPT-6','GLM'];
       $('shortcuts').append('试试', ...options.map(q => button(q,()=>{ $('query').value=q; refresh(); })));
     }
     refresh(Math.max(0,(parseInt(state.page,10)||1)-1));
@@ -138,6 +140,7 @@
       detail.append(p);
     }
     article.append(detail);
+    if (e.publication_notice) article.append(make('p',e.publication_notice,'aside'));
     if (priv && related[e.benchmark]) {
       const other = related[e.benchmark];
       const p = make('p','可对照另一套评测的公开案例　','aside');
@@ -237,9 +240,13 @@
     save();
   }
   function download() {
-    const keys = Object.keys(subset[0]);
+    const output = subset.map(r => {
+      const publication = markers.get(r.benchmark);
+      return {...r, publication_notice:publication?.publication_notice || '', canary:publication?.canary || ''};
+    });
+    const keys = Object.keys(output[0]);
     const quote = s => '"'+String(s).replaceAll('"','""')+'"';
-    const csv = [keys.join(','),...subset.map(r=>keys.map(k=>quote(r[k])).join(','))].join('\r\n');
+    const csv = [keys.join(','),...output.map(r=>keys.map(k=>quote(r[k])).join(','))].join('\r\n');
     const url = URL.createObjectURL(new Blob(['\uFEFF'+csv+'\r\n'],{type:'text/csv;charset=utf-8;'}));
     const a=make('a');
     a.download='code-benchmarks-'+mode+'.csv'; a.href=url;

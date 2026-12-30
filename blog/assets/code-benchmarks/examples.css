@@ -39,3 +39,4 @@
   .blog-detail-body .benchmark-examples td:nth-child(2)::before{content:'任务'}
   .blog-detail-body .benchmark-examples td:nth-child(3)::before{content:'验收'}
 }
+.blog-detail-body .benchmark-notice{overflow-wrap:anywhere}

@@ -106,35 +106,48 @@ index = (
 )
 print(len(levels), "families,", len(cases), "example entries,", len(rows), "metric values")
 
-# Verify the article's compact interactive table against the downloadable files.
+# Joint frequency tables suffice for the chart. No individual task records.
 def verify_science():
+    from itertools import combinations, product
     import re
-    from collections import Counter
 
-    tasks = read("tb-science-tasks.csv")
     details = read("tb-science-stability.csv")
+    pairs = read("tb-science-tasks.csv")
     labels = [r["system"] + " · " + r["harness"] for r in details]
+    assert len(details) == len(set(labels)) == 18
+    assert len(pairs) == math.comb(len(labels), 2)
+    notes = details[0]["publication_notice"], details[0]["canary"]
+    assert notes[0] and "harbor-canary GUID " in notes[1]
+    distributions = []
+    for rec in details:
+        dist = [int(rec[key + "_of_three"]) for key in ("zero", "one", "two", "three")]
+        assert min(dist) >= 0 and sum(dist) == 70
+        n = sum(k * count for k, count in enumerate(dist))
+        assert n == int(rec["successes_of_210"])
+        assert 70 - dist[0] == int(rec["at_least_once_of_70"])
+        assert round(100 * n / 210, 1) == float(rec["resolution_pct"])
+        distributions.append(dist)
+
+    histograms = {}
+    keys = [f"n{i}{j}" for i, j in product(range(4), repeat=2)]
+    assert list(pairs[0]) == ["system_a", "system_b", *keys, "publication_notice", "canary"]
+    for (a, b), rec in zip(combinations(range(len(labels)), 2), pairs):
+        assert [rec["system_a"], rec["system_b"]] == [labels[a], labels[b]]
+        counts = [int(rec[key]) for key in keys]
+        assert min(counts) >= 0
+        assert [sum(counts[i:i+4]) for i in range(0, 16, 4)] == distributions[a]
+        assert [sum(counts[j::4]) for j in range(4)] == distributions[b]
+        histograms[f"{a},{b}"] = counts
+
+    for rec in details + pairs + [r for r in cases + read("workflow-scores.csv")
+                                   if r["benchmark"] == "Terminal-Bench-Science"]:
+        assert (rec["publication_notice"], rec["canary"]) == notes
     chart = (HERE / "tb-science.js").read_text(encoding="utf-8")
-    assert len(tasks) == len({r["task"] for r in tasks}) == 70
-    assert labels == list(tasks[0])[3:-1] and len(set(labels)) == 18
-    models = json.loads(re.search(r"const models = (\[.*?\]);", chart, re.S)[1])
-    items = json.loads(re.search(r"const tasks = (\[.*?\]);", chart, re.S)[1])
-    prefix = re.search(r"const base = '([^']+)';", chart)[1]
-    assert models == labels and len(items) == len(tasks)
-    for row, (slug, domain, subject, counts) in zip(tasks, items):
-        assert [slug, domain] == [row["task"], row["domain"]]
-        assert row["attempts_per_system"] == "3"
-        assert counts == "".join(row[key] for key in labels)
-        assert len(counts) == 18 and set(counts) <= set("0123")
-        assert row["instruction_url"] == f"{prefix}{domain}-sciences/{subject}/{slug}/instruction.md"
-    for label, record in zip(labels, details):
-        dist = Counter(int(row[label]) for row in tasks)
-        for j, key in enumerate(("zero", "one", "two", "three")):
-            assert dist[j] == int(record[key + "_of_three"])
-        n = sum(k * count for k, count in dist.items())
-        assert n == int(record["successes_of_210"])
-        assert 70 - dist[0] == int(record["at_least_once_of_70"])
-        assert round(100 * n / 210, 1) == float(record["resolution_pct"])
+    for key, values in [("models", labels), ("pairs", histograms)]:
+        pattern = rf"^  const {key} = .*;$"
+        chart, n = re.subn(pattern, lambda _: f"  const {key} = {dump(values)};", chart, flags=re.M)
+        assert n == 1
+    emit("tb-science.js", chart)
 
 
 def render_notes():
@@ -192,7 +205,7 @@ def render_notes():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>代码评测的出处、口径与复算 | Jiguo Li</title>
-<meta name="description" content="代码评测分层、原题与成绩证据索引，附 TB-Science 逐题复算。">
+<meta name="description" content="代码评测分层、原题与成绩证据索引，附 TB-Science 汇总统计复算。">
 <link rel="icon" type="image/svg+xml" href="../../../img/kitten.svg">
 <link rel="stylesheet" href="../../../css/main.css">
 <link rel="stylesheet" href="evidence.css">

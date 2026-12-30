@@ -23,7 +23,7 @@
       "Agent",
       "AI for Science"
     ],
-    "excerpt": "我用七层能力框架梳理了 106 组 Benchmark。对照 HumanEval 的函数题、SWE-bench 的真实工单和 TB-Science 的冰川测高任务，看看各家模型的成绩能说明什么。",
+    "excerpt": "我用七层能力框架梳理了 106 组 Benchmark。对照 HumanEval 的函数题、SWE-bench 的真实工单和 TB-Science 的科学工作流，看看各家模型的成绩能说明什么。",
     "slug": "code-benchmarks"
   },
   {
