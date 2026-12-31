@@ -151,7 +151,6 @@ test('both homepages provide the same visible site-wide PV badge', () => {
     assert.match(html, /https:\/\/hits\.sh\/smallflyingpig\.github\.io\.svg\?[^"']*extraCount=10000/);
     assert.doesNotMatch(html, /busuanzi/);
     assert.doesNotMatch(html, /pageviews\.js/);
-    assert.equal((html.match(/hm\.baidu\.com/g) || []).length, 1);
   }
 });
 

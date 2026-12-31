@@ -35,6 +35,16 @@ Keep the Unicode ranges in `css/fonts.css` with the corresponding files.
 If the Latin filenames change, update their preloads in both homepages,
 both LearningAGI pages, `blog/index.html` and `build_blog.py`, then rebuild the blog.
 
+### Site analytics
+
+Only the English and Chinese homepages and LearningAGI pages load
+[`js/baidu.js`](js/baidu.js). The script checks the production hostname. The
+homepage counter is a separate service. When a browser blocks `unload`, the
+loader temporarily maps Baidu's own exit listener to `pagehide`, leaving visits
+that resume from the back/forward cache open. The adapter is removed after
+load, an error or ten seconds. Retire it when the upstream SDK stops registering
+`unload`. Check the behavior with `node --test tests/baidu.test.cjs`.
+
 ### Homepage writing
 
 Edit [homepage-writing.json](homepage-writing.json) to choose one `featured` slug and
