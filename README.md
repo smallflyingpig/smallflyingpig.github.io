@@ -22,6 +22,19 @@ The generated HTML under `blog/posts/` is committed so GitHub Pages can serve it
 
 For article covers, see the [illustration and review guide](docs/blog-covers.md).
 
+### Local fonts
+
+The site serves [Source Sans 3](fonts/source-sans-3/OFL.txt) and
+[Source Serif 4](fonts/source-serif-4/OFL.txt) from the same origin as each page.
+Chinese text uses the system fonts in `css/main.css`. The build works offline.
+
+The WOFF2 files are unmodified Google Fonts subsets. Source Sans 3 v20 uses
+weights 400–700 and Source Serif 4 v15 uses 600–700. The matching licenses come
+from [Google Fonts at d50d12f](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl).
+Keep the Unicode ranges in `css/fonts.css` with the corresponding files.
+If the Latin filenames change, update their preloads in both homepages,
+both LearningAGI pages, `blog/index.html` and `build_blog.py`, then rebuild the blog.
+
 ### Homepage writing
 
 Edit [homepage-writing.json](homepage-writing.json) to choose one `featured` slug and

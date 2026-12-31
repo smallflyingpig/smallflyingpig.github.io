@@ -80,22 +80,56 @@ test('public pages do not expose a CV entry', () => {
   }
 });
 
-test('public pages use system CJK fonts and share the same Latin font request', () => {
+test('all page depths and the post template preload the same two local Latin fonts', () => {
   const files = ['index.html', 'index_ch.html', 'learningagi.html', 'learningagi_ch.html',
     'blog/index.html', 'build_blog.py', ...readdirSync(path.join(root, 'blog/posts'))
-      .filter(name => name.endsWith('.html') && name !== 'tokenizer-evolution.html')
+      .filter(name => name.endsWith('.html'))
       .map(name => 'blog/posts/' + name)];
-  const fonts = files.map(file => {
+  const stylesheet = path.join(root, 'css/fonts.css');
+  const css = readFileSync(stylesheet, 'utf8');
+  const latin = [...css.matchAll(/url\(([^)]+-latin\.woff2)\)/g)]
+    .map(m => path.resolve(path.dirname(stylesheet), m[1])).sort();
+  assert.equal(latin.length, 2);
+  for (const file of files) {
     const html = readFileSync(path.join(root, file), 'utf8');
-    const urls = [...html.matchAll(/href="(https:\/\/fonts\.googleapis\.com\/css[^"]+)"/g)];
-    assert.equal(urls.length, 1, file);
-    const url = new URL(urls[0][1].replaceAll('&amp;', '&'));
-    assert.deepEqual(url.searchParams.getAll('family').map(f => f.split(':')[0]),
-      ['Source Serif 4', 'Source Sans 3'], file);
-    assert.equal(url.searchParams.get('display'), 'swap', file);
-    return url.href;
-  });
-  assert.equal(new Set(fonts).size, 1);
+    assert.doesNotMatch(html, /fonts\.(?:googleapis|gstatic)\.com/i, file);
+    if (file === 'blog/posts/tokenizer-evolution.html') continue; // redirect only
+    const base = path.join(root, file === 'build_blog.py' ? 'blog/posts' : path.dirname(file));
+    const links = html.match(/<link\b[^>]+>/gi) || [];
+    const target = tag => path.resolve(base, tag.match(/href="([^"]+)"/)[1]);
+    assert.deepEqual(links.filter(tag => tag.includes('rel="stylesheet"') &&
+      tag.includes('css/fonts.css')).map(target), [stylesheet], file);
+    const preloads = links.filter(tag => tag.includes('rel="preload"') && tag.includes('as="font"'));
+    assert.deepEqual(preloads.map(target).sort(), latin, file);
+    for (const preload of preloads) assert.match(preload, /\bcrossorigin\b/, file);
+  }
+});
+
+test('webfonts use licensed local WOFF2 subsets with swap and system CJK fallbacks', () => {
+  const css = readFileSync(path.join(root, 'css/fonts.css'), 'utf8');
+  const main = readFileSync(path.join(root, 'css/main.css'), 'utf8');
+  assert.doesNotMatch(css + main, /fonts\.(?:googleapis|gstatic)\.com|@import/i);
+  assert.match(main, /--sans:[^;]*"Source Sans 3"[^;]*"PingFang SC"/);
+  assert.match(main, /--serif:[^;]*"Source Serif 4"[^;]*"Songti SC"/);
+  const weights = new Map([['Source Sans 3', '400 700'], ['Source Serif 4', '600 700']]);
+  const assets = new Set();
+  for (const face of css.match(/@font-face\s*\{[^}]+\}/g) || []) {
+    const family = face.match(/font-family:\s*['"]([^'"]+)['"]/)[1];
+    assert.ok(weights.has(family), family);
+    assert.equal(face.match(/font-weight:\s*([^;]+)/)[1], weights.get(family));
+    assert.match(face, /font-display:\s*swap;/);
+    assert.match(face, /unicode-range:\s*U\+/);
+    const src = face.match(/src:\s*url\(([^)]+)\)\s*format\(['"]woff2['"]\);/)[1];
+    assert.match(src, /^\.\.\/fonts\/[\w-]+\/[\w-]+\.woff2$/);
+    const file = path.resolve(root, 'css', src);
+    const bytes = readFileSync(file);
+    assert.equal(bytes.toString('ascii', 0, 4), 'wOF2', src);
+    assert.equal(bytes.readUInt32BE(8), bytes.length, src);
+    assert.match(readFileSync(path.join(path.dirname(file), 'OFL.txt'), 'utf8'),
+      /Copyright[\s\S]*SIL OPEN FONT LICENSE Version 1\.1/);
+    assets.add(src);
+  }
+  assert.equal(assets.size, 13);
 });
 
 test('only deferred, dimensioned logos appear in the collapsed profile section', () => {
