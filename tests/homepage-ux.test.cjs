@@ -19,34 +19,48 @@ test('current LLM identity and recent research appear before historical biograph
     ]);
     assert.match(about, /href="#pub"/);
     assert.match(about, /Outstanding Paper/);
-    assert.equal((about.match(/id="distance"/g) || []).length, 1);
-    assert.match(about, /<details[^>]*>\s*<summary>[^<]+<\/summary>\s*<figure class="boundary">/);
     assert.match(html, /class="pub-card pub-featured" id="pub-muse"/);
     assert.match(html, /class="pub-card pub-featured" id="pub-geora"/);
     assert.match(about, /<img [^>]*class="portrait"/);
-    assert.equal((about.match(/class="writing"/g) || []).length, 3);
+    assert.equal((about.match(/class="writing"/g) || []).length, 4);
     assert.ok(html.indexOf('class="writing"') < html.indexOf('id="news"'));
   }
 });
 
-test('both homepages offer the same three distinct fallback posts and load the archive for updates', () => {
-  const links = pages.map(file => {
+test('both static homepages show the same feature, two picks and the two newest remaining posts', () => {
+  const config = JSON.parse(read('homepage-writing.json'));
+  const posts = JSON.parse(read('blog/index.json'));
+  const pinned = [config.featured, ...config.selected];
+  const latest = posts.filter(post => !pinned.includes(post.slug))
+    .sort((a,b) => b.date.localeCompare(a.date)).slice(0, 2);
+  const href = slug => 'blog/posts/' + encodeURIComponent(slug) + '.html';
+  const expected = [...pinned, ...latest.map(p => p.slug)].map(href);
+  assert.equal(new Set(expected).size, 5);
+  for (const file of pages) {
     const html = read(file);
-    assert.match(html, /<script src="\.\/js\/blog\.js(?:\?[^"]*)?"><\/script>/);
+    assert.doesNotMatch(html, /js\/blog\.js|blog\/index\.json/);
     const featured = html.match(/<h2><a href="(blog\/posts\/[^"]+)"/)[1];
-    const recent = html.match(/<div id="recent-writing">([\s\S]*?)<\/div>/)[1];
-    const items = [...recent.matchAll(/class="writing" href="([^"]+)"><time datetime="([\d-]+)">[^<]*<\/time><strong>([^<]+)<\/strong>/g)];
-    assert.equal(new Set(items.map(item => item[1])).size, 3);
-    for (const [,href,,title] of items) {
-      assert.notEqual(href, featured);
-      const heading = read(decodeURIComponent(href)).match(/<h1 class="blog-detail-title">([^<]+)<\/h1>/);
-      assert.ok(heading, href);
-      if (file === 'index.html') assert.doesNotMatch(title, /\p{Script=Han}/u);
-      else assert.equal(title, heading[1], href);
-    }
-    return items.map(([,href,date]) => [href, date]);
-  });
-  assert.deepEqual(links[0], links[1]);
+    const groups = ['selected-writing', 'recent-writing'].map(id => {
+      const contents = html.split('id="' + id + '">')[1].split('</div>')[0];
+      const links = [...contents.matchAll(/class="writing" href="([^"]+)"><strong>(.+?)<\/strong>/g)];
+      assert.equal(links.length, 2);
+      for (const [,url,title] of links) {
+        const post = posts.find(p => href(p.slug) === url);
+        assert.ok(post, url);
+        const heading = read(decodeURIComponent(url)).match(/<h1 class="blog-detail-title">([^<]+)<\/h1>/);
+        assert.ok(heading, url);
+        if (file === 'index.html') {
+          const translated = post.title_en || config.titles_en[post.slug];
+          if (translated) assert.doesNotMatch(title, /\p{Script=Han}/u);
+          else assert.equal(title, '<span lang="zh-CN">' + heading[1] + '</span>', url);
+        } else assert.equal(title, heading[1], url);
+      }
+      return links.map(m => m[1]);
+    });
+    assert.deepEqual([featured, ...groups.flat()], expected);
+    const recent = html.split('id="recent-writing">')[1].split('</div>')[0];
+    assert.deepEqual([...recent.matchAll(/datetime="([^"]+)"/g)].map(m=>m[1]), latest.map(p=>p.date));
+  }
 });
 
 test('contact and compact sections stay aligned on the two homepages', () => {

@@ -22,6 +22,17 @@ The generated HTML under `blog/posts/` is committed so GitHub Pages can serve it
 
 For article covers, see the [illustration and review guide](docs/blog-covers.md).
 
-Both homepages load the three newest posts from `blog/index.json`, excluding the featured essay.
-For new posts, add an optional `title_en: English title` to the Markdown front matter.
-The English homepage uses it when available, otherwise it keeps the original title.
+### Homepage writing
+
+Edit [homepage-writing.json](homepage-writing.json) to choose one `featured` slug and
+two distinct `selected` slugs in display order. Use the exact slugs in `blog/index.json`.
+The blog build fills the last two slots by publication date, skipping these three
+posts. Ties keep the archive order. Commit **both** generated homepages
+(`index.html` and `index_ch.html`) when the selection changes.
+
+For new posts, set `title_en` in the Markdown front matter. Older translations
+can go in `titles_en`; otherwise the original title is shown. A featured post
+can have a bilingual summary, reading time and optional video duration under
+`intros[slug]` (the video needs `id="video"` in the article). Optional demos are
+loaded at build time from `_includes/<slug>.{zh,en}.html`. Do not edit the
+generated `featured`, `selected` or `latest` blocks directly.

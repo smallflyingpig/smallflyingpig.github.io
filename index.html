@@ -33,7 +33,7 @@
     "url": "https://smallflyingpig.github.io/",
     "name": "Jiguo Li | LLM Engineer & AI Researcher",
     "inLanguage": "en",
-    "dateModified": "2026-12-29",
+    "dateModified": "2026-12-31",
     "mainEntity": {
       "@type": "Person",
       "@id": "https://smallflyingpig.github.io/#person",
@@ -63,7 +63,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/main.css?v=20261229-5">
+  <link rel="stylesheet" href="./css/main.css?v=20261231">
   <link rel="icon" type="image/png" sizes="32x32" href="./img/kitten-32.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="./img/kitten.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="./img/kitten-touch.png">
@@ -108,7 +108,8 @@
       <a class="paper" href="https://aclanthology.org/2026.acl-long.1110/"><strong>GeoRA</strong><span>ACL 2026</span><em>Outstanding Paper</em><p>How can low-rank adaptation reduce forgetting?</p></a>
       <a class="paper" href="https://aclanthology.org/2026.findings-emnlp.2249/"><strong>MUSE</strong><span>Findings of EMNLP 2026</span><p>How can a simulated user stay consistent across turns?</p></a>
     </div>
-    <div class="feature">
+    <div class="feature section" id="featured-writing">
+      <!-- featured -->
       <div class="story">
         <div class="story-meta"><b>Featured essay</b><time datetime="2026-12-15">2026.12.15</time>18 min read · Chinese</div>
         <h2><a href="blog/posts/code-data-and-intelligence.html">How code shapes the intelligence of language models</a></h2>
@@ -128,13 +129,27 @@
           <p aria-live="polite">At exactly 1, only the second condition holds.</p>
         </figure>
       </details>
+      <!-- /featured -->
     </div>
-    <div class="recent">
-      <div class="row"><h2>Recent writing <small>in Chinese</small></h2><a href="blog/index.html">All posts</a></div>
-      <div id="recent-writing">
-        <a class="writing" href="blog/posts/code-data.html"><time datetime="2026-12-29">2026.12.29</time><strong>Code data for LLM training: challenges and future directions</strong></a>
-        <a class="writing" href="blog/posts/code-benchmarks.html"><time datetime="2026-12-29">2026.12.29</time><strong>On evaluating the coding skills of LLMs</strong></a>
-        <a class="writing" href="blog/posts/partial-token-problem.html"><time datetime="2026-12-16">2026.12.16</time><strong>Why a single newline can change an LLM’s evaluation score</strong></a>
+    <div class="recent section" id="writing">
+      <div class="row"><h2>Writing <small>in Chinese</small></h2><a href="blog/index.html">All posts</a></div>
+      <div class="writing-group">
+        <h3>Selected</h3>
+        <div id="selected-writing">
+          <!-- selected -->
+          <a class="writing" href="blog/posts/code-benchmarks.html"><strong>Evaluating the coding skills of LLMs</strong></a>
+          <a class="writing" href="blog/posts/2026-04-DPO%20LOSS%E5%85%AC%E5%BC%8F%E5%AE%8C%E6%95%B4%E8%A7%A3%E8%AF%BB.html"><strong>Does lower DPO loss make the preferred answer more likely?</strong></a>
+          <!-- /selected -->
+        </div>
+      </div>
+      <div class="writing-group">
+        <h3>Latest</h3>
+        <div id="recent-writing">
+          <!-- latest -->
+          <a class="writing" href="blog/posts/programbench.html"><strong>ProgramBench: Evaluation and Optimization</strong><time datetime="2026-12-30">2026.12.30</time></a>
+          <a class="writing" href="blog/posts/code-data.html"><strong>Code data for LLMs: challenges and prospects</strong><time datetime="2026-12-29">2026.12.29</time></a>
+          <!-- /latest -->
+        </div>
       </div>
     </div>
   </section>
@@ -288,6 +303,5 @@
   </footer>
 </main>
 <script src="./js/site.js?v=20261229-4"></script>
-<script src="./js/blog.js?v=20261229"></script>
 </body>
 </html>

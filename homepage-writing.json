@@ -1,0 +1,23 @@
+{
+  "featured": "code-data-and-intelligence",
+  "selected": [
+    "code-benchmarks",
+    "2026-04-DPO LOSS公式完整解读"
+  ],
+  "intros": {
+    "code-data-and-intelligence": {
+      "minutes": 18,
+      "break_after_zh": "，",
+      "video": "2:32",
+      "zh": "程序通过了全部 7 个测试，为什么还是错的？从一个等号，谈代码如何帮助模型推理和纠错。",
+      "en": "How can a program pass all seven tests and still be wrong? See how one missing test reveals a mistake and what a model can learn from it."
+    }
+  },
+  "titles_en": {
+    "code-data-and-intelligence": "How code shapes the intelligence of language models",
+    "code-benchmarks": "Evaluating the coding skills of LLMs",
+    "2026-04-DPO LOSS公式完整解读": "Does lower DPO loss make the preferred answer more likely?",
+    "code-data": "Code data for LLMs: challenges and prospects",
+    "partial-token-problem": "Why a single newline can change an LLM’s evaluation score"
+  }
+}

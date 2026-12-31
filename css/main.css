@@ -67,6 +67,7 @@ h1,h2,h3,.brand,.paper strong { font-family:var(--serif); line-height:1.25; }
 .actions a { min-height:40px; gap:7px; }
 .actions span { color:#526574; font-size:14px; font-weight:400; }
 .example { min-width:0; }
+.story:only-child { grid-column:1/-1; }
 .example summary { font-size:15px; font-weight:600; color:var(--link); padding:10px 0; }
 @media (min-width:769px) {
   .example[open] > summary { display:none; }
@@ -88,11 +89,14 @@ h1,h2,h3,.brand,.paper strong { font-family:var(--serif); line-height:1.25; }
 .row a { font-size:15px; white-space:nowrap; }
 .row,.section-title { padding-bottom:7px; }
 .home h2 { font-size:27px; letter-spacing:-.025em; }
-.writing,.paper { color:inherit; display:block; padding:12px 0; }
+.paper { color:inherit; display:block; padding:12px 0; }
 .pub-card+.pub-card { border-top:1px solid var(--divider); }
-.writing { display:flex; align-items:baseline; gap:20px; }
+.writing-group { display:grid; grid-template-columns:4.2em minmax(0,1fr); column-gap:14px; }
+.writing-group + .writing-group { border-top:1px solid var(--divider); }
+.writing-group h3 { color:var(--text-muted); font:600 15px/26px var(--sans); padding-top:9px; }
+.writing { color:inherit; display:flex; justify-content:space-between; align-items:baseline; gap:14px; padding:9px 0; min-height:44px; }
 .writing time,.timeline-date,.blog-card-date { font-size:15px; color:#5c6a76; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.writing strong { display:block; font-size:17px; line-height:1.55; text-wrap:balance; overflow-wrap:anywhere; }
+.writing strong { display:block; font-size:17px; font-weight:600; line-height:1.55; text-wrap:balance; overflow-wrap:anywhere; }
 .paper+.paper { border-top:1px solid var(--divider); }
 .paper strong { font-size:20px; color:var(--link); }
 .paper strong::after { content:" ↗" / ""; font:14px var(--sans); }
@@ -148,8 +152,10 @@ h1,h2,h3,.brand,.paper strong { font-family:var(--serif); line-height:1.25; }
   .feature { padding:24px; gap:3%; grid-template-columns:1fr 1fr; }
   .boundary { padding:20px; }
   .cases code { font-size:13px; }
-  .writing { display:block; padding:11px 0; }
-  .writing time { display:block; }
+  .writing-group { display:block; }
+  .writing-group h3 { padding-top:6px; }
+  .writing { gap:10px; }
+  .writing strong { font-size:16px; }
 }
 @media (max-width: 768px) {
   :root { --top-nav-height:58px; }

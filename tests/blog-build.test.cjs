@@ -194,9 +194,73 @@ test('only posts with math request the external typesetter', () => {
   assert.match(render('公式 $x+y$'), /tex-svg\.js/);
 });
 
-test('each homepage links to the working video and the featured boundary test', () => {
-  for (const page of ['index.html','index_ch.html']) {
-    const home = readFileSync(path.join(root, page), 'utf8');
+test('homepage preserves editorial order and backfills only the latest two distinct articles', () => {
+  const data = runPython(`
+import build_blog as b, json
+posts = [
+    {'slug': s, 'date': '2026-12-' + day, 'title': s}
+    for s, day in [('older', '03'), ('pinned', '30'), ('second', '29'), ('first', '01'),
+                   ('new b', '28'), ('new a', '28')]
+]
+c = {'featured':'pinned', 'selected':['first','second']}
+names = lambda: [p['slug'] for p in b.homepage_posts(posts,c)]
+old = names()
+posts.append({'slug':'tomorrow', 'date':'2026-12-31', 'title':'Tomorrow'})
+print(json.dumps([old,names()]))
+for bad in [['first'],['pinned','second'],['first','first'],['first','missing']]:
+    try: b.homepage_posts(posts, dict(c, selected=bad))
+    except ValueError: continue
+    raise AssertionError(bad)
+`);
+  assert.deepEqual(JSON.parse(data), [
+    ['pinned','first','second','new b','new a'],
+    ['pinned','first','second','tomorrow','new b'],
+  ]);
+});
+
+test('homepage titles are escaped, localized and use one encoded post filename', () => {
+  const html = runPython(`
+import build_blog as b
+p = {'title': '标题 <test>', 'date': '2026-12-31', 'slug': '新 & tests'}
+c = {'intros': {}, 'titles_en': {p['slug']:'Legacy & title'}}
+print(b.home_links([p,dict(p,title_en='New <title>')],c,'en'))
+print(b.home_feature(dict(p,slug='other'),c,'en'))
+`);
+  assert.match(html, /blog\/posts\/%E6%96%B0%20%26%20tests\.html/);
+  assert.match(html, /Legacy &amp; title/);
+  assert.match(html, /New &lt;title&gt;/);
+  assert.match(html, /<span lang="zh-CN">标题 &lt;test&gt;<\/span>/);
+  assert.doesNotMatch(html, /#video|id="distance"/);
+});
+
+test('rebuilding either homepage is idempotent and refuses missing slots', () => {
+  runPython(`
+import build_blog as b, json
+config = json.loads((b.BASE / 'homepage-writing.json').read_text())
+posts = b.homepage_posts(json.loads((b.BLOG / 'index.json').read_text()), config)
+for lang, name in [('zh','index_ch.html'),('en','index.html')]:
+    page = (b.BASE / name).read_text()
+    assert b.render_homepage(page, posts, config, lang) == page, name
+    swapped = b.render_homepage(page, [posts[3],posts[1],posts[2],posts[0],posts[4]], config, lang)
+    assert '#video' not in swapped and 'id="distance"' not in swapped
+    assert b.render_homepage(swapped, posts, config, lang) == page
+    try: b.render_homepage(page.replace('<!-- latest -->',''), posts, config, lang)
+    except ValueError: continue
+    raise AssertionError('missing marker accepted')
+`);
+});
+
+test('the interactive code essay keeps its video and demo even after switching features', () => {
+  const features = JSON.parse(runPython(`
+import build_blog as b, json
+config = json.loads((b.BASE / 'homepage-writing.json').read_text())
+posts = json.loads((b.BLOG / 'index.json').read_text())
+post = next(p for p in posts if p['slug'] == 'code-data-and-intelligence')
+print(json.dumps([b.home_feature(post, config, lang) for lang in ['en','zh']]))
+`));
+  for (const home of features) {
+    assert.equal((home.match(/id="distance"/g) || []).length, 1);
+    assert.match(home, /<details[^>]*>\s*<summary>[^<]+<\/summary>\s*<figure class="boundary">/);
     assert.match(home, /id="distance" min="0" max="2" value="1" step="0.1"/);
     const post = home.match(/href="(blog\/posts\/[^"]+)#video"/)[1];
     const html = readFileSync(path.join(root, post), 'utf8');

@@ -6,6 +6,7 @@ import json
 import re
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import quote
 
 try:
     import markdown
@@ -271,6 +272,106 @@ MathJax = {{
 </body>
 </html>'''
 
+def homepage_posts(posts, config):
+    """Keep the editor's order, then fill the two open slots by publication date."""
+    if not isinstance(config['selected'], list):
+        raise ValueError("Expected a list of selected post slugs")
+    pinned = [config['featured'], *config['selected']]
+    if len(pinned) != 3 or len(set(pinned)) != 3:
+        raise ValueError("Choose one featured and two distinct selected posts")
+    by_slug = {p['slug']: p for p in posts}
+    if len(by_slug) != len(posts):
+        raise ValueError("Duplicate blog slug")
+    for post in posts:
+        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', post['date']) or not post['title'].strip():
+            raise ValueError(f"Invalid date or title for {post['slug']}")
+    for name in pinned:
+        if name not in by_slug:
+            raise ValueError(f"Unknown homepage post: {name}")
+    latest = sorted((p for p in posts if p['slug'] not in pinned),
+                    key=lambda p: p['date'], reverse=True)
+    if len(latest) < 2:
+        raise ValueError("Two additional posts are required for the homepage")
+    return [by_slug[name] for name in pinned] + latest[:2]
+
+
+def post_href(post):
+    return 'blog/posts/' + quote(post['slug'], safe='') + '.html'
+
+
+def home_title(post, config, lang):
+    if lang == 'en':
+        translated = post.get('title_en') or config.get('titles_en', {}).get(post['slug'])
+        if translated:
+            return html.escape(translated)
+        return f'<span lang="zh-CN">{html.escape(post["title"])}</span>'
+    return html.escape(post['title'])
+
+
+def home_links(posts, config, lang, dated=False):
+    links = []
+    for post in posts:
+        date = html.escape(post['date'])
+        stamp = f'<time datetime="{date}">{date.replace("-", ".")}</time>' if dated else ''
+        links.append(f'          <a class="writing" href="{post_href(post)}">'
+                     f'<strong>{home_title(post, config, lang)}</strong>{stamp}</a>')
+    return '\n'.join(links)
+
+
+def home_feature(post, config, lang):
+    zh = lang == 'zh'
+    name = post['slug']
+    intro = config.get('intros', {}).get(name, {})
+    href = post_href(post)
+    label = '主推文章' if zh else 'Featured essay'
+    action = '阅读全文' if zh else 'Read the essay'
+    date = html.escape(post['date'])
+    duration = ''
+    if intro.get('minutes'):
+        minutes = int(intro['minutes'])
+        duration = f'约 {minutes} 分钟阅读' if zh else f'{minutes} min read · Chinese'
+    title = home_title(post, config, lang)
+    if zh and intro.get('break_after_zh'):
+        mark = html.escape(intro['break_after_zh'])
+        title = title.replace(mark, mark + '<br>', 1)
+    summary = f'\n        <p>{html.escape(intro[lang])}</p>' if intro.get(lang) else ''
+    video = ''
+    if intro.get('video'):
+        video_label = '视频导读' if zh else 'Watch intro'
+        video = f'''
+          <a href="{href}#video"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="9" fill="none" stroke="currentColor"/><path d="M8 6l6 4-6 4z" fill="currentColor"/></svg>{video_label} <span>{html.escape(intro['video'])}</span></a>'''
+    example = BASE / '_includes' / f'{name}.{lang}.html'
+    demo = '\n' + example.read_text(encoding='utf-8').rstrip() if example.is_file() else ''
+    return f'''      <div class="story">
+        <div class="story-meta"><b>{label}</b><time datetime="{date}">{date.replace('-', '.')}</time>{duration}</div>
+        <h2><a href="{href}">{title}</a></h2>{summary}
+        <div class="actions"><a href="{href}">{action}</a>{video}
+        </div>
+      </div>{demo}'''
+
+
+def render_homepage(page, posts, config, lang):
+    """Only replace the marked slots; the rest of the homepage stays hand-written."""
+    for slot, content in (
+        ('featured', home_feature(posts[0], config, lang)),
+        ('selected', home_links(posts[1:3], config, lang)),
+        ('latest', home_links(posts[3:], config, lang, dated=True)),
+    ):
+        start = f'<!-- {slot} -->'
+        end = f'<!-- /{slot} -->'
+        if page.count(start) != 1 or page.count(end) != 1:
+            raise ValueError(f"Expected one {slot} slot in {lang} homepage")
+        before, _, tail = page.partition(start)
+        _, marker, after = tail.partition(end)
+        if not marker:
+            raise ValueError(f"Missing closing marker for {slot}")
+        indent = before.rsplit('\n', 1)[-1]
+        if indent.strip():
+            raise ValueError(f"Expected {slot} marker on its own line")
+        page = f'{before}{start}\n{content}\n{indent}{end}{after}'
+    return page
+
+
 def build():
     OUT.mkdir(parents=True, exist_ok=True)
     idx = []
@@ -291,6 +392,17 @@ def build():
             'excerpt': excerpt(m, b),
             'slug': s
         })
+    config = json.loads((BASE / 'homepage-writing.json').read_text(encoding='utf-8'))
+    picks = homepage_posts(idx, config)
+    pages = {}
+    for lang, filename in [('zh', 'index_ch.html'), ('en', 'index.html')]:
+        path = BASE / filename
+        source = path.read_text(encoding='utf-8')
+        rendered = render_homepage(source, picks, config, lang)
+        if source != rendered:
+            pages[path] = rendered
+    for path, content in pages.items():
+        path.write_text(content, encoding='utf-8')
     (BLOG / 'index.json').write_text(json.dumps(idx, indent=2, ensure_ascii=False), encoding='utf-8')
     print(f"Built {len(idx)} posts")
 
