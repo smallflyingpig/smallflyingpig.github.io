@@ -1,5 +1,20 @@
 [
   {
+    "title": "LLM的长上下文高效设计：稀疏Attention, 投机解码，缓存管理与软硬件协同",
+    "title_en": "Efficient Long-Context LLM Design: Sparse Attention, Speculative Decoding, Cache Management, and Hardware–Software Co-Design",
+    "date": "2026-12-31",
+    "category": "longform",
+    "tags": [
+      "LLM",
+      "Inference",
+      "Speculative Decoding",
+      "Sparse Attention",
+      "KV Cache"
+    ],
+    "excerpt": "上下文从 32K 增加到 128K，一次代码补全的计算量、缓存容量和读取量各自增长多少？从这些瓶颈出发，分析稀疏 Attention、投机解码、KV 缓存管理与软硬件协同，再用 Bifocal 检验四条路线能否一起提速。",
+    "slug": "long-context-inference"
+  },
+  {
     "title": "ProgramBench: 评估与优化",
     "title_en": "ProgramBench: Evaluation and Optimization",
     "date": "2026-12-30",
