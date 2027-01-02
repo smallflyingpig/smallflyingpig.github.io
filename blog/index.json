@@ -83,14 +83,17 @@
     "slug": "code-data-and-intelligence"
   },
   {
-    "title": "世界模型能预测下一帧，就能帮机械臂抓住杯子吗？",
+    "title": "World Model：过去、现在和未来",
+    "title_en": "World Models: Past, Present, and Future",
     "date": "2026-04-01",
     "category": "longform",
     "tags": [
       "世界模型",
-      "视觉生成"
+      "强化学习",
+      "视频生成",
+      "具身智能"
     ],
-    "excerpt": "从 Dreamer、Sora、Genie 到 V-JEPA 2，沿着一只杯子的抓放实验，区分画面预测、动作规划和策略评估。再用一个可交互的反例，检验误差更小的模型是否会选对动作。",
+    "excerpt": "机器在行动前能试算哪些未来？从认知地图和 Dyna 讲起，用两条线索比较 Dreamer、V-JEPA、Genie 和 GPT-Ada，再回到真实任务，检验世界模型能帮我们省下多少次试错。",
     "slug": "2026-04-World Model：过去、现在和未来"
   },
   {
